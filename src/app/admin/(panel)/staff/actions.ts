@@ -133,3 +133,23 @@ export async function deleteStaffPaymentAction(paymentId: number) {
   if (r[0].expense_id) await db().query("UPDATE expenses SET is_deleted=1 WHERE id=?", [r[0].expense_id]);
   revalidatePath("/admin", "layout");
 }
+
+/** Mark every active staff member of a branch present for a day — only those not marked yet (existing marks are kept). */
+export async function markAllPresentAction(branchId: number, day: string): Promise<{ ok: boolean; n?: number }> {
+  const s = await requireSession();
+  if (!canAccessBranch(s, branchId) || !/^\d{4}-\d{2}-\d{2}$/.test(day) || day > todayIST()) return { ok: false };
+  const [r] = await db().query<import("mysql2").ResultSetHeader>(
+    `INSERT IGNORE INTO staff_attendance (staff_id, day, status, marked_by)
+     SELECT id, ?, 'present', ? FROM staff WHERE branch_id=? AND is_active=1`, [day, s.uid, branchId]);
+  revalidatePath("/admin", "layout");
+  return { ok: true, n: r.affectedRows };
+}
+
+/** Remove a day's attendance mark (when it was entered by mistake). */
+export async function clearAttendanceAction(staffId: number, day: string): Promise<{ ok: boolean }> {
+  const s = await ownStaff(staffId);
+  if (!s || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return { ok: false };
+  await db().query("DELETE FROM staff_attendance WHERE staff_id=? AND day=?", [staffId, day]);
+  revalidatePath("/admin", "layout");
+  return { ok: true };
+}

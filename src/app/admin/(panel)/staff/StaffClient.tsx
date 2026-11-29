@@ -2,112 +2,241 @@
 
 import { useActionState, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Pencil, Trash2, Wallet } from "lucide-react";
-import { createStaffAction, deleteStaffPaymentAction, markAttendanceAction, payStaffAction, toggleStaffAction, updateStaffAction, type StState } from "./actions";
+import { CheckCheck, CheckCircle2, Loader2, MessageCircle, Pencil, Plus, Trash2, UserMinus, UserPlus, Wallet, X } from "lucide-react";
+import { KIND_LABEL, MODE_LABEL, slipText, waLink, type Kind } from "@/lib/staffSlip";
+import { createStaffAction, deleteStaffPaymentAction, markAllPresentAction, markAttendanceAction, payStaffAction, toggleStaffAction, updateStaffAction, type StState } from "./actions";
 
-const inp = "h-11 w-full rounded-lg border border-[#172B3A]/15 bg-white px-3 outline-none focus:border-[#0EA5A0] focus:ring-2 focus:ring-[#0EA5A0]/20";
-const l = "mb-1 block text-xs font-semibold text-[#7A8794]";
+const inp = "h-12 w-full rounded-xl border border-[#172B3A]/12 bg-white px-3.5 text-base outline-none focus:border-[#0EA5A0] focus:ring-4 focus:ring-[#0EA5A0]/15";
+const l = "mb-1.5 block text-xs font-bold text-[#7A8794]";
+const inr = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
 const Msg = ({ st }: { st: StState }) => <>{st.ok && <span className="text-sm font-bold text-[#16A36A]">{st.ok}</span>}{st.error && <span role="alert" className="text-sm font-bold text-[#DC5252]">{st.error}</span>}</>;
 
-export function NewStaffForm({ branchId, branches }: { branchId: number; branches?: { id: number; name: string }[] }) {
-  const ref = useRef<HTMLFormElement>(null);
-  const [st, action, pending] = useActionState<StState, FormData>(async (p, f) => { const r = await createStaffAction(p, f); if (r.ok) ref.current?.reset(); return r; }, {});
+const COLORS = ["#0EA5A0", "#3B82C4", "#E9A23B", "#8B5CF6", "#DC5252", "#16A36A", "#0F766E", "#C2410C"];
+export function Avatar({ id, name, size = 44 }: { id: number; name: string; size?: number }) {
+  const initials = name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("");
+  return <span className="grid shrink-0 place-items-center rounded-full font-extrabold text-white" style={{ width: size, height: size, background: COLORS[id % COLORS.length], fontSize: size * 0.38 }}>{initials || "?"}</span>;
+}
+
+/** A centred dialog used by the staff screens. */
+function Modal({ title, onClose, children, wide = false }: { title: React.ReactNode; onClose: () => void; children: React.ReactNode; wide?: boolean }) {
   return (
-    <form ref={ref} action={action} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-      {branches ? <label className="block"><span className={l}>शाखा</span><select name="branchId" defaultValue={branchId} className={inp}>{branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label> : <input type="hidden" name="branchId" value={branchId} />}
-      <label className="block"><span className={l}>नाव</span><input name="name" required className={inp} /></label>
-      <label className="block"><span className={l}>मोबाईल</span><input name="phone" inputMode="tel" className={inp} /></label>
-      <label className="block"><span className={l}>काम (कटर / विक्रेता / मदतनीस)</span><input name="title" className={inp} /></label>
-      <label className="block"><span className={l}>मासिक पगार (₹)</span><input name="salary" type="number" min="0" step="0.01" className={inp} /></label>
-      <label className="block"><span className={l}>रुजू झाल्याची तारीख</span><input name="joined" type="date" className={inp} /></label>
-      <div className="flex items-end gap-3 sm:col-span-2 lg:col-span-4"><button disabled={pending} className="h-11 rounded-lg bg-[#0EA5A0] px-5 text-sm font-bold text-white hover:bg-[#071D2B]">कर्मचारी जोडा</button><Msg st={st} /></div>
-    </form>
+    <div className="fixed inset-0 z-[70] grid place-items-center bg-black/50 p-3" onClick={onClose}>
+      <div className={`max-h-[94vh] w-full overflow-y-auto rounded-[26px] bg-white p-5 shadow-2xl sm:p-6 ${wide ? "max-w-2xl" : "max-w-lg"}`} onClick={(e) => e.stopPropagation()}>
+        <div className="mb-4 flex items-center justify-between gap-3 border-b border-[#172B3A]/8 pb-4">
+          <div className="min-w-0 flex-1">{title}</div>
+          <button type="button" onClick={onClose} aria-label="Close" className="grid size-11 shrink-0 place-items-center rounded-full bg-[#F3F1EC] hover:bg-[#E8E4DC]"><X className="size-5" /></button>
+        </div>
+        {children}
+      </div>
+    </div>
   );
 }
 
+/* ------------------------------------------------------------------ new staff */
+export function AddStaffButton({ branchId, branches }: { branchId: number; branches?: { id: number; name: string }[] }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLFormElement>(null);
+  const [st, action, pending] = useActionState<StState, FormData>(async (p, f) => { const r = await createStaffAction(p, f); if (r.ok) { ref.current?.reset(); setOpen(false); } return r; }, {});
+  return (
+    <>
+      <button onClick={() => setOpen(true)} className="flex h-12 items-center gap-2 rounded-xl bg-[#071D2B] px-5 font-extrabold text-white shadow-lg shadow-[#071D2B]/15 hover:bg-[#0EA5A0]"><UserPlus className="size-5" /> नवीन कर्मचारी</button>
+      {open && (
+        <Modal title={<h2 className="text-xl font-extrabold">नवीन कर्मचारी जोडा</h2>} onClose={() => setOpen(false)}>
+          <form ref={ref} action={action} className="grid gap-3 sm:grid-cols-2">
+            {branches ? <label className="block sm:col-span-2"><span className={l}>शाखा</span><select name="branchId" defaultValue={branchId} className={inp}>{branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label> : <input type="hidden" name="branchId" value={branchId} />}
+            <label className="block sm:col-span-2"><span className={l}>नाव</span><input name="name" required autoFocus className={inp} placeholder="पूर्ण नाव" /></label>
+            <label className="block"><span className={l}>मोबाईल (WhatsApp)</span><input name="phone" inputMode="tel" className={inp} placeholder="10 अंकी" /></label>
+            <label className="block"><span className={l}>काम</span><input name="title" list="staff-titles" className={inp} placeholder="कटर / विक्रेता" /></label>
+            <datalist id="staff-titles"><option value="कटर" /><option value="विक्रेता" /><option value="मदतनीस" /><option value="कॅशियर" /><option value="डिलिव्हरी" /></datalist>
+            <label className="block"><span className={l}>मासिक पगार (₹)</span><input name="salary" type="number" min="0" step="0.01" className={inp} /></label>
+            <label className="block"><span className={l}>रुजू झाल्याची तारीख</span><input name="joined" type="date" className={inp} /></label>
+            <div className="flex flex-wrap items-center gap-3 sm:col-span-2"><button disabled={pending} className="flex h-12 items-center gap-2 rounded-xl bg-[#16A36A] px-6 font-extrabold text-white hover:brightness-110">{pending && <Loader2 className="size-4 animate-spin" />} कर्मचारी जोडा</button><Msg st={st} /></div>
+          </form>
+        </Modal>
+      )}
+    </>
+  );
+}
+/** kept for older imports */
+export const NewStaffForm = AddStaffButton;
+
+/* ------------------------------------------------------------------ attendance */
 const OPTS = [["present", "हजर", "bg-[#16A36A] text-white"], ["half", "अर्धा", "bg-amber-400 text-[#071D2B]"], ["absent", "गैरहजर", "bg-[#DC5252] text-white"], ["leave", "रजा", "bg-sky-500 text-white"]] as const;
 
 export function AttendanceButtons({ staffId, day, current }: { staffId: number; day: string; current: string | null }) {
   const router = useRouter();
   const [pending, start] = useTransition();
+  const [cur, setCur] = useState(current);
   return (
-    <div className="flex flex-wrap gap-1.5">
+    <div className="grid grid-cols-4 gap-1.5">
       {OPTS.map(([k, label, on]) => (
-        <button key={k} disabled={pending} onClick={() => start(async () => { await markAttendanceAction(staffId, day, k); router.refresh(); })}
-          className={`!min-h-0 h-10 rounded-lg px-3.5 text-sm font-bold transition ${current === k ? on : "bg-[#172B3A]/6 text-[#172B3A]/70 hover:bg-[#172B3A]/12"}`}>{label}</button>
+        <button key={k} disabled={pending} onClick={() => { setCur(k); start(async () => { await markAttendanceAction(staffId, day, k); router.refresh(); }); }}
+          className={`!min-h-0 h-10 rounded-xl px-2 text-sm font-bold transition ${cur === k ? `${on} shadow-sm` : "bg-[#172B3A]/5 text-[#172B3A]/65 hover:bg-[#172B3A]/10"}`}>{label}</button>
       ))}
     </div>
   );
 }
 
-export function EditStaff({ id, name, phone, title, salary, joined, active }: { id: number; name: string; phone: string; title: string; salary: number; joined: string; active: boolean }) {
-  const [open, setOpen] = useState(false);
-  const [st, action, pending] = useActionState<StState, FormData>(updateStaffAction.bind(null, id), {});
+export function MarkAllPresent({ branchId, day, pending: left }: { branchId: number; day: string; pending: number }) {
+  const router = useRouter();
+  const [busy, start] = useTransition();
+  if (left === 0) return <span className="flex items-center gap-1.5 rounded-full bg-[#16A36A]/10 px-3 py-1.5 text-sm font-bold text-[#16A36A]"><CheckCheck className="size-4" /> सर्वांची हजेरी झाली</span>;
   return (
-    <div>
-      <div className="flex gap-2">
-        <button onClick={() => setOpen((v) => !v)} className="flex !min-h-0 h-9 items-center gap-1.5 rounded-lg border border-[#172B3A]/15 px-3 text-sm font-bold hover:bg-[#172B3A]/5"><Pencil className="size-3.5" /> बदला</button>
-        <form action={toggleStaffAction.bind(null, id)}><button className="!min-h-0 h-9 rounded-lg border border-[#172B3A]/15 px-3 text-sm font-bold hover:bg-[#172B3A]/5">{active ? "कामावरून काढा" : "पुन्हा सुरू"}</button></form>
-      </div>
-      {open && (
-        <form action={action} className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
-          <input name="name" defaultValue={name} required className={inp} aria-label="नाव" /><input name="phone" defaultValue={phone} className={inp} aria-label="मोबाईल" placeholder="मोबाईल" />
-          <input name="title" defaultValue={title} className={inp} aria-label="काम" placeholder="काम" /><input name="salary" type="number" min="0" step="0.01" defaultValue={salary} className={inp} aria-label="पगार" />
-          <input name="joined" type="date" defaultValue={joined} className={inp} aria-label="रुजू तारीख" />
-          <div className="flex items-center gap-3 sm:col-span-2 lg:col-span-5"><button disabled={pending} className="h-10 rounded-lg bg-[#071D2B] px-5 text-sm font-bold text-white hover:bg-[#0EA5A0]">सेव्ह</button><Msg st={st} /></div>
-        </form>
-      )}
-    </div>
+    <button disabled={busy} onClick={() => start(async () => { await markAllPresentAction(branchId, day); router.refresh(); })}
+      className="flex !min-h-0 h-10 items-center gap-2 rounded-xl bg-[#16A36A] px-4 text-sm font-extrabold text-white hover:brightness-110 disabled:opacity-60">
+      {busy ? <Loader2 className="size-4 animate-spin" /> : <CheckCheck className="size-4" />} उरलेल्या {left} जणांना हजर
+    </button>
   );
 }
 
-// ---------------------------------------------------------------------------------------------
-// Advance (उचल) / salary payments
-// ---------------------------------------------------------------------------------------------
-export function PayStaff({ staffId, name, month, today, dueThisMonth, advanceOut }: { staffId: number; name: string; month: string; today: string; dueThisMonth: number; advanceOut: number }) {
+/* ------------------------------------------------------------------ edit / remove */
+export function EditStaff({ id, name, phone, title, salary, joined, active }: { id: number; name: string; phone: string; title: string; salary: number; joined: string; active: boolean }) {
   const [open, setOpen] = useState(false);
-  const [kind, setKind] = useState<"advance" | "salary" | "bonus">("advance");
-  const [recover, setRecover] = useState(String(Math.min(advanceOut, dueThisMonth) || ""));
-  const [amount, setAmount] = useState(String(Math.max(0, Math.round(dueThisMonth - Math.min(advanceOut, dueThisMonth))) || ""));
-  const ref = useRef<HTMLFormElement>(null);
-  const [st, action, pending] = useActionState<StState, FormData>(async (p, f) => { const r = await payStaffAction(staffId, p, f); if (r.ok) { ref.current?.reset(); setOpen(false); } return r; }, {});
-  const seg = (on: boolean) => `!min-h-0 h-10 flex-1 rounded-lg text-sm font-bold ${on ? "bg-[#071D2B] text-white" : "bg-[#172B3A]/6 text-[#172B3A]/70"}`;
+  const [st, action, pending] = useActionState<StState, FormData>(async (p, f) => { const r = await updateStaffAction(id, p, f); if (r.ok) setOpen(false); return r; }, {});
   return (
-    <div>
-      <button onClick={() => setOpen((v) => !v)} className="flex !min-h-0 h-9 items-center gap-1.5 rounded-lg bg-[#0EA5A0] px-3 text-sm font-bold text-white hover:bg-[#071D2B]"><Wallet className="size-3.5" /> पगार / उचल</button>
-      {open && (
-        <form ref={ref} action={action} className="mt-3 w-[min(92vw,420px)] space-y-3 rounded-xl border border-[#172B3A]/10 bg-[#F5F7FA] p-4 text-left">
-          <p className="font-extrabold">{name}</p>
-          <input type="hidden" name="kind" value={kind} />
-          <div className="flex gap-2">
-            <button type="button" onClick={() => setKind("advance")} className={seg(kind === "advance")}>उचल द्या</button>
-            <button type="button" onClick={() => setKind("salary")} className={seg(kind === "salary")}>पगार द्या</button>
-            <button type="button" onClick={() => setKind("bonus")} className={seg(kind === "bonus")}>बोनस</button>
-          </div>
-          {kind === "salary" && (
-            <>
-              <label className="block"><span className={l}>कोणत्या महिन्याचा पगार</span><input name="forMonth" type="month" defaultValue={month} className={inp} /></label>
-              <p className="rounded-lg bg-white px-3 py-2 text-xs font-semibold text-[#172B3A]/75">या महिन्याचा अंदाजे बाकी पगार: <b>₹{Math.round(dueThisMonth).toLocaleString("en-IN")}</b> · बाकी उचल: <b className={advanceOut > 0 ? "text-[#DC5252]" : ""}>₹{Math.round(advanceOut).toLocaleString("en-IN")}</b></p>
-              <label className="block"><span className={l}>उचल कपात (₹)</span><input name="recovered" type="number" min="0" step="0.01" value={recover} onChange={(e) => { setRecover(e.target.value); setAmount(String(Math.max(0, Math.round(dueThisMonth - (Number(e.target.value) || 0))))); }} className={inp} /></label>
-            </>
-          )}
-          <label className="block"><span className={l}>{kind === "salary" ? "प्रत्यक्ष हातात दिलेली रक्कम (₹)" : "रक्कम (₹)"}</span><input name="amount" type="number" min="0" step="0.01" required value={amount} onChange={(e) => setAmount(e.target.value)} className={inp} /></label>
-          <div className="grid grid-cols-2 gap-2">
-            <label className="block"><span className={l}>तारीख</span><input name="day" type="date" defaultValue={today} max={today} required className={inp} /></label>
-            <label className="block"><span className={l}>पद्धत</span><select name="mode" className={inp}><option value="cash">रोख</option><option value="upi">UPI</option><option value="bank">बँक</option></select></label>
-          </div>
-          <label className="block"><span className={l}>टीप</span><input name="note" maxLength={200} className={inp} /></label>
-          <div className="flex flex-wrap items-center gap-3"><button disabled={pending} className="h-10 rounded-lg bg-[#071D2B] px-5 text-sm font-bold text-white hover:bg-[#0EA5A0]">नोंदवा</button><Msg st={st} /></div>
+    <>
+      <div className="flex gap-1">
+        <button onClick={() => setOpen(true)} aria-label="माहिती बदला" title="माहिती बदला" className="grid size-9 !min-h-0 place-items-center rounded-lg text-[#172B3A]/55 hover:bg-[#172B3A]/6 hover:text-[#172B3A]"><Pencil className="size-4" /></button>
+        <form action={toggleStaffAction.bind(null, id)} onSubmit={(e) => { if (active && !window.confirm(`${name} यांना कामावरून काढायचे? त्यांचे जुने खाते तसेच राहील.`)) e.preventDefault(); }}>
+          <button aria-label={active ? "कामावरून काढा" : "पुन्हा सुरू"} title={active ? "कामावरून काढा" : "पुन्हा सुरू"} className={`grid !min-h-0 place-items-center rounded-lg ${active ? "size-9 text-[#172B3A]/55 hover:bg-[#DC5252]/10 hover:text-[#DC5252]" : "h-9 px-3 text-sm font-bold text-[#0B7F7B] ring-1 ring-[#0EA5A0]/40 hover:bg-[#0EA5A0]/8"}`}>{active ? <UserMinus className="size-4" /> : "पुन्हा सुरू करा"}</button>
         </form>
+      </div>
+      {open && (
+        <Modal title={<h2 className="text-xl font-extrabold">माहिती बदला · {name}</h2>} onClose={() => setOpen(false)}>
+          <form action={action} className="grid gap-3 sm:grid-cols-2">
+            <label className="block sm:col-span-2"><span className={l}>नाव</span><input name="name" defaultValue={name} required className={inp} /></label>
+            <label className="block"><span className={l}>मोबाईल</span><input name="phone" defaultValue={phone} className={inp} /></label>
+            <label className="block"><span className={l}>काम</span><input name="title" defaultValue={title} className={inp} /></label>
+            <label className="block"><span className={l}>मासिक पगार (₹)</span><input name="salary" type="number" min="0" step="0.01" defaultValue={salary} className={inp} /></label>
+            <label className="block"><span className={l}>रुजू तारीख</span><input name="joined" type="date" defaultValue={joined} className={inp} /></label>
+            <div className="flex items-center gap-3 sm:col-span-2"><button disabled={pending} className="h-12 rounded-xl bg-[#071D2B] px-6 font-extrabold text-white hover:bg-[#0EA5A0]">सेव्ह करा</button><Msg st={st} /></div>
+          </form>
+        </Modal>
       )}
-    </div>
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ pay salary / advance / bonus */
+
+export function PayStaff({ staffId, name, phone, branch, month, today, earned, settled, advanceOut, initialKind = "salary", label, variant = "primary" }: {
+  staffId: number; name: string; phone?: string | null; branch: string; month: string; today: string;
+  earned: number; settled: number; advanceOut: number; initialKind?: Kind; label?: string; variant?: "primary" | "soft";
+}) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [kind, setKind] = useState<Kind>(initialKind);
+  const due = Math.max(0, Math.round(earned - settled));
+  const defRecover = Math.min(advanceOut, due);
+  const [recover, setRecover] = useState(String(defRecover || ""));
+  const [amount, setAmount] = useState(String(kind === "salary" ? Math.max(0, due - defRecover) || "" : ""));
+  const [mode, setMode] = useState<keyof typeof MODE_LABEL>("cash");
+  const [day, setDay] = useState(today);
+  const [forMonth, setForMonth] = useState(month);
+  const [done, setDone] = useState<{ text: string; amount: number } | null>(null);
+  const [st, action, pending] = useActionState<StState, FormData>(async (p, f) => {
+    const r = await payStaffAction(staffId, p, f);
+    if (r.ok) {
+      const amt = Number(amount) || 0, rec = kind === "salary" ? Number(recover) || 0 : 0;
+      setDone({ amount: amt, text: slipText({ name, kind, amount: amt, recovered: rec, forMonth: kind === "salary" ? forMonth : null, day, mode, branch, advanceLeft: advanceOut + (kind === "advance" ? amt : 0) - rec }) });
+      router.refresh();
+    }
+    return r;
+  }, {});
+  const openAs = (k: Kind) => { setKind(k); setDone(null); setAmount(k === "salary" ? String(Math.max(0, due - defRecover) || "") : ""); setRecover(String(defRecover || "")); setOpen(true); };
+  const switchKind = (k: Kind) => { setKind(k); setAmount(k === "salary" ? String(Math.max(0, due - (Number(recover) || 0)) || "") : ""); };
+  const amt = Number(amount) || 0, rec = Number(recover) || 0;
+  const seg = (on: boolean) => `!min-h-0 h-12 rounded-xl text-base font-extrabold ring-1 transition ${on ? "bg-[#0EA5A0]/10 text-[#0B7F7B] ring-2 ring-[#0B7F7B]" : "bg-white text-[#172B3A]/70 ring-[#172B3A]/12 hover:ring-[#0EA5A0]"}`;
+  const box = (t: string, v: string, cls = "") => <div className="rounded-2xl bg-[#F3F1EC] px-2 py-3 text-center"><p className="text-xs font-bold text-[#172B3A]/60">{t}</p><p className={`text-lg font-extrabold tabular-nums ${cls}`}>{v}</p></div>;
+  const wa = done && phone ? waLink(phone, done.text) : null;
+
+  return (
+    <>
+      <button type="button" onClick={() => openAs(initialKind)}
+        className={variant === "primary"
+          ? "flex !min-h-0 h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#16A36A] px-4 text-sm font-extrabold text-white hover:brightness-110"
+          : "flex !min-h-0 h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-amber-50 px-4 text-sm font-extrabold text-amber-800 ring-1 ring-amber-300 hover:bg-amber-100"}>
+        {variant === "primary" ? <Wallet className="size-4" /> : <Plus className="size-4" />} {label ?? `${KIND_LABEL[initialKind]} द्या`}
+      </button>
+      {open && (
+        <Modal onClose={() => setOpen(false)} title={<div className="flex items-center gap-3"><Avatar id={staffId} name={name} /><div className="min-w-0"><p className="truncate text-xl font-extrabold">{name}</p><p className="text-sm font-semibold text-[#7A8794]">{done ? "नोंद झाली" : `${KIND_LABEL[kind]} द्या`}</p></div></div>}>
+          {done ? (
+            <div className="space-y-4 text-center">
+              <CheckCircle2 className="mx-auto size-16 text-[#16A36A]" />
+              <p className="text-2xl font-extrabold">{inr(done.amount)} {KIND_LABEL[kind]} नोंदवला</p>
+              <p className="text-sm text-[#7A8794]">हा खर्च आजच्या «खर्च» आणि «रोख बंद करणे» मध्ये आपोआप जोडला आहे.</p>
+              <pre className="whitespace-pre-wrap rounded-2xl bg-[#F5F7FA] p-4 text-left font-sans text-sm text-[#172B3A]/80">{done.text}</pre>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {wa ? <a href={wa} target="_blank" rel="noreferrer" className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#25D366] font-extrabold text-white hover:brightness-105"><MessageCircle className="size-5" /> WhatsApp वर स्लिप पाठवा</a>
+                  : <p className="flex h-12 items-center justify-center rounded-xl bg-[#F5F7FA] text-sm font-bold text-[#7A8794]">स्लिपसाठी मोबाईल नंबर जोडा</p>}
+                <button onClick={() => setOpen(false)} className="h-12 rounded-xl bg-[#071D2B] font-extrabold text-white hover:bg-[#0EA5A0]">पूर्ण झाले</button>
+              </div>
+            </div>
+          ) : (
+            <form action={action} className="space-y-4">
+              <input type="hidden" name="kind" value={kind} /><input type="hidden" name="mode" value={mode} />
+              <div className="grid grid-cols-3 gap-2">
+                <button type="button" onClick={() => switchKind("salary")} className={seg(kind === "salary")}>पगार</button>
+                <button type="button" onClick={() => switchKind("advance")} className={seg(kind === "advance")}>उचल</button>
+                <button type="button" onClick={() => switchKind("bonus")} className={seg(kind === "bonus")}>बोनस</button>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2">
+                {box("कमावलेला (अंदाजे)", inr(earned))}
+                {box("आधी दिलेला पगार", inr(settled), "text-[#16A36A]")}
+                {box("उचल बाकी", inr(advanceOut), advanceOut > 0 ? "text-[#DC5252]" : "")}
+              </div>
+
+              {kind === "salary" && (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="block"><span className={l}>कोणत्या महिन्याचा पगार</span><input name="forMonth" type="month" value={forMonth} max={month} onChange={(e) => setForMonth(e.target.value)} className={inp} /></label>
+                  <label className="block">
+                    <span className={l}>उचल कपात (₹) {advanceOut > 0 && <button type="button" onClick={() => { const r = Math.min(advanceOut, due); setRecover(String(r)); setAmount(String(Math.max(0, due - r))); }} className="!min-h-0 ml-1 text-[#0B7F7B] underline">पूर्ण कपात</button>}</span>
+                    <input name="recovered" type="number" min="0" step="0.01" max={advanceOut} value={recover} disabled={advanceOut <= 0} placeholder="0"
+                      onChange={(e) => { setRecover(e.target.value); setAmount(String(Math.max(0, due - (Number(e.target.value) || 0)))); }} className={inp + " disabled:bg-[#F5F7FA]"} />
+                  </label>
+                </div>
+              )}
+
+              <div>
+                <span className={l}>{kind === "salary" ? "हातात द्यायची रक्कम (₹)" : "रक्कम (₹)"}</span>
+                <input name="amount" type="number" min="0" step="0.01" required value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0"
+                  className="h-16 w-full rounded-2xl border border-[#172B3A]/12 bg-white px-5 text-3xl font-extrabold tabular-nums outline-none focus:border-[#0EA5A0] focus:ring-4 focus:ring-[#0EA5A0]/15" />
+                {kind !== "salary" && (
+                  <div className="mt-2 flex flex-wrap gap-2">{[500, 1000, 2000, 5000].map((v) => <button key={v} type="button" onClick={() => setAmount(String(v))} className="!min-h-0 h-9 rounded-full bg-[#0EA5A0]/10 px-4 text-sm font-extrabold text-[#0B7F7B] hover:bg-[#0EA5A0]/20">₹{v.toLocaleString("en-IN")}</button>)}</div>
+                )}
+                {kind === "salary" && rec > 0 && <p className="mt-2 text-sm font-semibold text-[#7A8794]">एकूण पगार {inr(amt + rec)} = हातात {inr(amt)} + उचल कपात {inr(rec)}</p>}
+              </div>
+
+              <div className="grid grid-cols-3 gap-2">
+                {(Object.keys(MODE_LABEL) as (keyof typeof MODE_LABEL)[]).map((m) => <button key={m} type="button" onClick={() => setMode(m)} className={seg(mode === m)}>{MODE_LABEL[m]}</button>)}
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="block"><span className={l}>तारीख</span><input name="day" type="date" value={day} max={today} onChange={(e) => setDay(e.target.value)} required className={inp} /></label>
+                <label className="block"><span className={l}>टीप (ऐच्छिक)</span><input name="note" maxLength={200} className={inp} placeholder="उदा. घरखर्च" /></label>
+              </div>
+              {st.error && <p role="alert" className="rounded-xl bg-[#DC5252]/10 px-3 py-2 text-sm font-bold text-[#DC5252]">{st.error}</p>}
+              <button disabled={pending || (amt <= 0 && !(kind === "salary" && rec > 0))} className="flex h-16 w-full items-center justify-center gap-2 rounded-2xl bg-[#16A36A] text-xl font-extrabold text-white shadow-lg shadow-[#16A36A]/25 hover:brightness-110 disabled:opacity-50">
+                {pending && <Loader2 className="size-5 animate-spin" />} {inr(amt)} {KIND_LABEL[kind]} द्या
+              </button>
+            </form>
+          )}
+        </Modal>
+      )}
+    </>
   );
 }
 
 export function DeletePayment({ id }: { id: number }) {
   return (
     <form action={deleteStaffPaymentAction.bind(null, id)} onSubmit={(e) => { if (!window.confirm("ही नोंद रद्द करायची? जोडलेला खर्चही रद्द होईल.")) e.preventDefault(); }}>
-      <button aria-label="Delete" className="grid size-9 !min-h-0 place-items-center rounded-lg text-[#DC5252] hover:bg-[#DC5252]/10"><Trash2 className="size-4" /></button>
+      <button aria-label="Delete" className="grid size-9 !min-h-0 place-items-center rounded-lg text-[#DC5252]/70 hover:bg-[#DC5252]/10 hover:text-[#DC5252]"><Trash2 className="size-4" /></button>
     </form>
   );
+}
+
+export function SlipButton({ phone, text }: { phone: string | null; text: string }) {
+  const href = phone ? waLink(phone, text) : null;
+  if (!href) return null;
+  return <a href={href} target="_blank" rel="noreferrer" aria-label="WhatsApp स्लिप" title="WhatsApp वर स्लिप पाठवा" className="grid size-9 !min-h-0 place-items-center rounded-lg text-[#25D366] hover:bg-[#25D366]/10"><MessageCircle className="size-4" /></a>;
 }
