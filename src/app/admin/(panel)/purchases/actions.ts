@@ -86,13 +86,13 @@ export async function cancelPurchaseAction(id: number): Promise<{ ok: boolean; e
     const [items] = await conn.query<RowDataPacket[]>("SELECT fish_id, SUM(qty_kg) AS q FROM purchase_items WHERE purchase_id=? GROUP BY fish_id", [id]);
     for (const it of items) {
       const [st] = await conn.query<RowDataPacket[]>(
-        `SELECT s.opening_kg, s.added_kg, s.closing_kg,
+        `SELECT s.opening_kg, s.added_kg, s.transfer_kg, s.closing_kg,
             (SELECT COALESCE(SUM(w.qty_kg),0) FROM wastage w WHERE w.branch_id=s.branch_id AND w.fish_id=s.fish_id AND w.day=s.day AND w.is_deleted=0) AS wastage,
             (SELECT COALESCE(SUM(bi.qty_kg),0) FROM bill_items bi JOIN bills bl ON bl.id=bi.bill_id WHERE bl.branch_id=s.branch_id AND bi.fish_id=s.fish_id AND bl.bill_day=s.day AND bl.is_void=0) AS billed
          FROM stock_days s WHERE s.branch_id=? AND s.fish_id=? AND s.day=? FOR UPDATE`, [pu.branch_id, it.fish_id, day]);
       const row = st[0];
       const q = Number(it.q);
-      const left = row ? Number(row.opening_kg) + Number(row.added_kg) - Number(row.wastage) - Number(row.billed) : 0;
+      const left = row ? Number(row.opening_kg) + Number(row.added_kg) + Number(row.transfer_kg) - Number(row.wastage) - Number(row.billed) : 0;
       if (!row || row.closing_kg !== null || left < q - 1e-9) { await conn.rollback(); return { ok: false, error: "यातला माल आधीच विकला गेला आहे (किंवा क्लोजिंग भरले आहे), म्हणून खरेदी रद्द करता येत नाही." }; }
       await conn.query("UPDATE stock_days SET added_kg=added_kg-?, updated_by=? WHERE branch_id=? AND fish_id=? AND day=?", [q, s.uid, pu.branch_id, it.fish_id, day]);
       await conn.query("INSERT INTO stock_movements (branch_id, fish_id, day, kind, prev_value, new_value, reason, created_by) VALUES (?,?,?,'arrival',?,?,?,?)", [pu.branch_id, it.fish_id, day, Number(row.added_kg), Number(row.added_kg) - q, `खरेदी #${id} रद्द`, s.uid]);

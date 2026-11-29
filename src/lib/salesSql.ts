@@ -17,7 +17,7 @@ export const SALES_JOINS = `
   LEFT JOIN (SELECT DISTINCT branch_id, bill_day AS day FROM bills WHERE is_void=0) bd
     ON bd.branch_id=sd.branch_id AND bd.day=sd.day`;
 
-const CLOSING_SOLD = "(sd.opening_kg+sd.added_kg-COALESCE(w.q,0)-sd.closing_kg)";
+const CLOSING_SOLD = "(sd.opening_kg+sd.added_kg+sd.transfer_kg-COALESCE(w.q,0)-sd.closing_kg)";
 
 export const SOLD = `CASE WHEN bd.day IS NOT NULL THEN COALESCE(bq.kg,0)
   WHEN sd.closing_kg IS NULL THEN 0 ELSE ${CLOSING_SOLD} END`;
@@ -26,4 +26,4 @@ export const SALES = `CASE WHEN bd.day IS NOT NULL THEN COALESCE(bq.amt,0)
   WHEN sd.closing_kg IS NULL THEN 0 ELSE ${CLOSING_SOLD}*sd.price_per_kg END`;
 
 /** Expected remaining according to the books (counter billing days only). */
-export const EXPECTED_LEFT = "(sd.opening_kg+sd.added_kg-COALESCE(w.q,0)-COALESCE(bq.kg,0))";
+export const EXPECTED_LEFT = "(sd.opening_kg+sd.added_kg+sd.transfer_kg-COALESCE(w.q,0)-COALESCE(bq.kg,0))";

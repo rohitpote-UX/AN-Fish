@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
   const d = parsed.data;
 
   const [rows] = await db().query<RowDataPacket[]>(
-    `SELECT b.id AS branch_id, f.id AS fish_id, f.name_mr, s.price_per_kg, s.opening_kg, s.added_kg, s.closing_kg, s.sold_out,
+    `SELECT b.id AS branch_id, f.id AS fish_id, f.name_mr, s.price_per_kg, s.opening_kg, s.added_kg+s.transfer_kg AS added_kg, s.closing_kg, s.sold_out,
             (SELECT COALESCE(SUM(w.qty_kg),0) FROM wastage w WHERE w.branch_id=s.branch_id AND w.fish_id=s.fish_id AND w.day=s.day AND w.is_deleted=0) AS wastage,
             (SELECT COALESCE(SUM(bi.qty_kg),0) FROM bill_items bi JOIN bills bl ON bl.id=bi.bill_id WHERE bl.branch_id=s.branch_id AND bi.fish_id=s.fish_id AND bl.bill_day=s.day AND bl.is_void=0) AS billed
      FROM branches b

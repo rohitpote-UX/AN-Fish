@@ -27,6 +27,7 @@ export const REPORT_LIST: { id: string; title: string; desc: string; headOnly?: 
   { id: "branchwise", title: "शाखानुसार तुलना", desc: "सर्व शाखांची विक्री, वाया गेलेला माल आणि ऑर्डर्स", headOnly: true },
   { id: "bills", title: "काउंटर बिले", desc: "काउंटरवर बनवलेली बिले: रोख / UPI, सूट, रद्द बिले" },
   { id: "orders", title: "ऑर्डर्स", desc: "ग्राहकांच्या ऑर्डर्सची यादी आणि स्थिती" },
+  { id: "transfers", title: "शाखांमधील हस्तांतरण", desc: "कोणत्या शाखेने कोणाला किती माल पाठवला, मिळाला का" },
   { id: "purchases", title: "खरेदी", desc: "पुरवठादारानुसार खरेदी, दिलेले आणि बाकी" },
   { id: "cashclosing", title: "रोख क्लोजिंग", desc: "दिवसअखेर रोख: असायला हवी, मोजलेली, तफावत" },
   { id: "staffpay", title: "पगार / उचल", desc: "कर्मचारीनुसार दिलेला पगार, उचल आणि तारखा" },
@@ -61,8 +62,8 @@ export async function runReport(id: string, r: Range, branchId: number | null): 
     const om = new Map(orders.map((o) => [dayStr(o.d), num(o.n)]));
     // Cash / UPI / other split comes straight from the (non-cancelled) counter bills.
     const pays = await q(
-      `SELECT bill_day AS d, SUM(CASE WHEN payment_mode='cash' THEN total ELSE 0 END) AS cash, SUM(CASE WHEN payment_mode='upi' THEN total ELSE 0 END) AS upi,
-         SUM(CASE WHEN payment_mode='other' THEN total ELSE 0 END) AS other FROM bills
+      `SELECT bill_day AS d, SUM(cash_amount) AS cash, SUM(upi_amount) AS upi,
+         SUM(other_amount) AS other FROM bills
        WHERE is_void=0 AND bill_day BETWEEN ? AND ?${branchId ? " AND branch_id=?" : ""} GROUP BY bill_day`, args());
     const pm = new Map(pays.map((x) => [dayStr(x.d), x]));
     const out = rows.map((x) => ({ day: dayStr(x.day), opening: num(x.opening), added: num(x.added), wastage: num(x.wastage), sold: num(x.sold), sales: num(x.sales), cash: num(pm.get(dayStr(x.day))?.cash), upi: num(pm.get(dayStr(x.day))?.upi), other: num(pm.get(dayStr(x.day))?.other), closing: num(x.closing), orders: om.get(dayStr(x.day)) ?? 0 }));
@@ -77,9 +78,9 @@ export async function runReport(id: string, r: Range, branchId: number | null): 
 
   if (id === "fishwise") {
     const rows = await q(
-      `SELECT f.name_mr AS fish, f.name_en AS fish_en, SUM(sd.added_kg+sd.opening_kg) AS supply, SUM(sd.added_kg) AS added, SUM(COALESCE(w.q,0)) AS wastage,
+      `SELECT f.name_mr AS fish, f.name_en AS fish_en, SUM(sd.added_kg+sd.transfer_kg+sd.opening_kg) AS supply, SUM(sd.added_kg) AS added, SUM(COALESCE(w.q,0)) AS wastage,
          SUM(${SOLD}) AS sold, SUM(${SALES}) AS sales
-       ${BASE} WHERE sd.day BETWEEN ? AND ?${bw} GROUP BY f.id HAVING SUM(sd.opening_kg+sd.added_kg)>0 ORDER BY sales DESC, sold DESC`, args());
+       ${BASE} WHERE sd.day BETWEEN ? AND ?${bw} GROUP BY f.id HAVING SUM(sd.opening_kg+sd.added_kg+sd.transfer_kg)>0 ORDER BY sales DESC, sold DESC`, args());
     const out = rows.map((x) => ({ fish: `${x.fish}`, added: num(x.added), wastage: num(x.wastage), sold: num(x.sold), sales: num(x.sales), avg: num(x.sold) > 0 ? num(x.sales) / num(x.sold) : null }));
     const t = out.reduce((a, x) => ({ added: a.added + x.added, wastage: a.wastage + x.wastage, sold: a.sold + x.sold, sales: a.sales + x.sales }), { added: 0, wastage: 0, sold: 0, sales: 0 });
     return {
@@ -99,8 +100,8 @@ export async function runReport(id: string, r: Range, branchId: number | null): 
        WHERE DATE(CONVERT_TZ(created_at, @@session.time_zone, '+05:30')) BETWEEN ? AND ? GROUP BY branch_id`, [r.from, r.to]);
     const om = new Map(ords.map((o) => [o.branch_id as number, o]));
     const pays = await q(
-      `SELECT branch_id, SUM(CASE WHEN payment_mode='cash' THEN total ELSE 0 END) AS cash, SUM(CASE WHEN payment_mode='upi' THEN total ELSE 0 END) AS upi,
-         SUM(CASE WHEN payment_mode='other' THEN total ELSE 0 END) AS other FROM bills WHERE is_void=0 AND bill_day BETWEEN ? AND ? GROUP BY branch_id`, [r.from, r.to]);
+      `SELECT branch_id, SUM(cash_amount) AS cash, SUM(upi_amount) AS upi,
+         SUM(other_amount) AS other FROM bills WHERE is_void=0 AND bill_day BETWEEN ? AND ? GROUP BY branch_id`, [r.from, r.to]);
     const pm = new Map(pays.map((x) => [x.branch_id as number, x]));
     const out = rows.map((x) => ({ branch: shortBranch(String(x.name)), added: num(x.added), wastage: num(x.wastage), sold: num(x.sold), sales: num(x.sales), cash: num(pm.get(x.id)?.cash), upi: num(pm.get(x.id)?.upi), other: num(pm.get(x.id)?.other), orders: num(om.get(x.id)?.n), done: num(om.get(x.id)?.done) }));
     const t = out.reduce((a, x) => ({ added: a.added + x.added, wastage: a.wastage + x.wastage, sold: a.sold + x.sold, sales: a.sales + x.sales, cash: a.cash + x.cash, upi: a.upi + x.upi, other: a.other + x.other, orders: a.orders + x.orders, done: a.done + x.done }), { added: 0, wastage: 0, sold: 0, sales: 0, cash: 0, upi: 0, other: 0, orders: 0, done: 0 });
@@ -114,16 +115,16 @@ export async function runReport(id: string, r: Range, branchId: number | null): 
 
   if (id === "stockday") {
     const rows = await q(
-      `SELECT sd.day, b.name AS branch, f.name_mr AS fish, sd.price_per_kg AS price, sd.opening_kg AS opening, sd.added_kg AS added,
+      `SELECT sd.day, b.name AS branch, f.name_mr AS fish, sd.price_per_kg AS price, sd.opening_kg AS opening, sd.added_kg AS added, sd.transfer_kg AS transfer,
          COALESCE(w.q,0) AS wastage, ${SOLD} AS sold, ${SALES} AS sales_amt, (bd.day IS NOT NULL) AS uses_bills,
          ${EXPECTED_LEFT} AS expected_left, sd.closing_kg AS closing, sd.sold_out
-       ${BASE} WHERE sd.day BETWEEN ? AND ?${bw} AND (sd.opening_kg>0 OR sd.added_kg>0 OR sd.closing_kg IS NOT NULL OR bq.kg IS NOT NULL)
+       ${BASE} WHERE sd.day BETWEEN ? AND ?${bw} AND (sd.opening_kg>0 OR sd.added_kg>0 OR sd.transfer_kg<>0 OR sd.closing_kg IS NOT NULL OR bq.kg IS NOT NULL)
        ORDER BY sd.day DESC, b.id, f.sort_order LIMIT ${MAX_ROWS + 1}`, args());
     const truncated = rows.length > MAX_ROWS;
     const out = rows.slice(0, MAX_ROWS).map((x) => {
       const known = !!x.uses_bills || x.closing !== null; // sales are known from bills, or once the closing stock is in
       return {
-        day: dayStr(x.day), branch: shortBranch(String(x.branch)), fish: String(x.fish), price: num(x.price), opening: num(x.opening), added: num(x.added), wastage: num(x.wastage),
+        day: dayStr(x.day), branch: shortBranch(String(x.branch)), fish: String(x.fish), price: num(x.price), opening: num(x.opening), added: num(x.added), transfer: num(x.transfer), wastage: num(x.wastage),
         sold: known ? num(x.sold) : null, sales: known ? num(x.sales_amt) : null, closing: x.closing === null ? null : num(x.closing),
         // Counter-billing days only: books say X should be left; the physical count says Y. Positive = stock missing / sold without a bill.
         variance: x.uses_bills && x.closing !== null ? num(x.expected_left) - num(x.closing) : null,
@@ -133,7 +134,7 @@ export async function runReport(id: string, r: Range, branchId: number | null): 
     const t = out.reduce((a, x) => ({ opening: a.opening + x.opening, added: a.added + x.added, wastage: a.wastage + x.wastage, sold: a.sold + (x.sold ?? 0), sales: a.sales + (x.sales ?? 0) }), { opening: 0, added: 0, wastage: 0, sold: 0, sales: 0 });
     return {
       id, title: "दैनिक स्टॉक", truncated,
-      columns: [{ key: "day", label: "तारीख", kind: "date" }, { key: "branch", label: "शाखा", kind: "text" }, { key: "fish", label: "मासा", kind: "text" }, { key: "price", label: "भाव ₹/kg", kind: "inr" }, { key: "opening", label: "सुरुवात (kg)", kind: "kg" }, { key: "added", label: "नवीन आवक (kg)", kind: "kg" }, { key: "wastage", label: "वाया गेले (kg)", kind: "kg" }, { key: "sold", label: "विक्री (kg)", kind: "kg" }, { key: "closing", label: "क्लोजिंग (kg)", kind: "kg" }, { key: "variance", label: "तफावत (kg)", kind: "kg" }, { key: "sales", label: "विक्री रक्कम", kind: "inr" }, { key: "status", label: "स्थिती", kind: "text" }],
+      columns: [{ key: "day", label: "तारीख", kind: "date" }, { key: "branch", label: "शाखा", kind: "text" }, { key: "fish", label: "मासा", kind: "text" }, { key: "price", label: "भाव ₹/kg", kind: "inr" }, { key: "opening", label: "सुरुवात (kg)", kind: "kg" }, { key: "added", label: "नवीन आवक (kg)", kind: "kg" }, { key: "transfer", label: "हस्तांतरण ± (kg)", kind: "kg" }, { key: "wastage", label: "वाया गेले (kg)", kind: "kg" }, { key: "sold", label: "विक्री (kg)", kind: "kg" }, { key: "closing", label: "क्लोजिंग (kg)", kind: "kg" }, { key: "variance", label: "तफावत (kg)", kind: "kg" }, { key: "sales", label: "विक्री रक्कम", kind: "inr" }, { key: "status", label: "स्थिती", kind: "text" }],
       rows: out, totals: { day: "एकूण", opening: t.opening, added: t.added, wastage: t.wastage, sold: t.sold, sales: t.sales },
       summary: [{ label: "सुरुवातीचा स्टॉक", value: fmtKg(t.opening) }, { label: "नवीन आवक", value: fmtKg(t.added) }, { label: "विक्री", value: fmtKg(t.sold) }, { label: "वाया गेले", value: fmtKg(t.wastage) }, { label: "विक्री रक्कम", value: fmtInr(t.sales) }],
     };
@@ -141,25 +142,26 @@ export async function runReport(id: string, r: Range, branchId: number | null): 
 
   if (id === "bills") {
     const rows = await q(
-      `SELECT bl.id, bl.bill_day, bl.bill_no, bl.created_at, b.name AS branch, bl.total, bl.discount, bl.payment_mode, bl.is_void, bl.customer_name,
+      `SELECT bl.id, bl.bill_day, bl.bill_no, bl.created_at, b.name AS branch, bl.total, bl.discount, bl.payment_mode, bl.cash_amount, bl.upi_amount, bl.other_amount, bl.is_void, bl.customer_name,
          GROUP_CONCAT(CONCAT(bi.fish_name, ' ', bi.qty_kg, 'kg') SEPARATOR ', ') AS items
        FROM bills bl JOIN branches b ON b.id=bl.branch_id LEFT JOIN bill_items bi ON bi.bill_id=bl.id
        WHERE bl.bill_day BETWEEN ? AND ?${branchId ? " AND bl.branch_id=?" : ""} GROUP BY bl.id ORDER BY bl.id DESC LIMIT ${MAX_ROWS}`, args());
-    const MODE: Record<string, string> = { cash: "रोख", upi: "UPI", other: "इतर" };
+    const MODE: Record<string, string> = { cash: "रोख", upi: "UPI", other: "इतर", split: "रोख + UPI", unpaid: "पैसे बाकी" };
     const out = rows.map((x) => ({
       day: dayStr(x.bill_day), no: num(x.bill_no),
       time: new Date(x.created_at).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false }),
-      branch: shortBranch(String(x.branch)), items: String(x.items ?? ""), discount: num(x.discount), total: num(x.total),
+      branch: shortBranch(String(x.branch)), items: String(x.items ?? ""), discount: num(x.discount), total: num(x.total), cash: num(x.cash_amount), upi: num(x.upi_amount) + num(x.other_amount),
       mode: MODE[x.payment_mode] ?? x.payment_mode, status: x.is_void ? "रद्द" : "पूर्ण", _void: !!x.is_void, _mode: String(x.payment_mode),
     }));
     const live = out.filter((x) => !x._void);
     const sum = (f: (x: (typeof out)[number]) => boolean) => live.filter(f).reduce((a, x) => a + x.total, 0);
+    const cashT = live.reduce((a, x) => a + x.cash, 0), upiT = live.reduce((a, x) => a + x.upi, 0);
     const rowsOut = out.map(({ _void, _mode, ...rest }) => { void _void; void _mode; return rest; });
     return {
       id, title: "काउंटर बिले",
-      columns: [{ key: "day", label: "तारीख", kind: "date" }, { key: "no", label: "बिल क्र.", kind: "int" }, { key: "time", label: "वेळ", kind: "text" }, { key: "branch", label: "शाखा", kind: "text" }, { key: "items", label: "माल", kind: "text" }, { key: "discount", label: "सूट", kind: "inr" }, { key: "total", label: "रक्कम", kind: "inr" }, { key: "mode", label: "पेमेंट", kind: "text" }, { key: "status", label: "स्थिती", kind: "text" }],
-      rows: rowsOut, totals: { day: "एकूण (रद्द वगळून)", discount: live.reduce((a, x) => a + x.discount, 0), total: sum(() => true) },
-      summary: [{ label: "बिले", value: String(live.length) }, { label: "एकूण विक्री", value: fmtInr(sum(() => true)) }, { label: "रोख", value: fmtInr(sum((x) => x._mode === "cash")) }, { label: "UPI / इतर", value: fmtInr(sum((x) => x._mode !== "cash")) }, { label: "रद्द बिले", value: String(out.length - live.length) }],
+      columns: [{ key: "day", label: "तारीख", kind: "date" }, { key: "no", label: "बिल क्र.", kind: "int" }, { key: "time", label: "वेळ", kind: "text" }, { key: "branch", label: "शाखा", kind: "text" }, { key: "items", label: "माल", kind: "text" }, { key: "discount", label: "सूट", kind: "inr" }, { key: "total", label: "रक्कम", kind: "inr" }, { key: "cash", label: "रोख", kind: "inr" }, { key: "upi", label: "UPI", kind: "inr" }, { key: "mode", label: "पेमेंट", kind: "text" }, { key: "status", label: "स्थिती", kind: "text" }],
+      rows: rowsOut, totals: { day: "एकूण (रद्द वगळून)", discount: live.reduce((a, x) => a + x.discount, 0), total: sum(() => true), cash: cashT, upi: upiT },
+      summary: [{ label: "बिले", value: String(live.length) }, { label: "एकूण विक्री", value: fmtInr(sum(() => true)) }, { label: "रोख", value: fmtInr(cashT) }, { label: "UPI / इतर", value: fmtInr(upiT) }, { label: "पैसे बाकी", value: fmtInr(sum((x) => x._mode === "unpaid")) }, { label: "रद्द बिले", value: String(out.length - live.length) }],
     };
   }
 
@@ -178,6 +180,25 @@ export async function runReport(id: string, r: Range, branchId: number | null): 
       columns: [{ key: "id", label: "ऑर्डर #", kind: "int" }, { key: "date", label: "वेळ", kind: "text" }, { key: "branch", label: "शाखा", kind: "text" }, { key: "customer", label: "ग्राहक", kind: "text" }, { key: "phone", label: "मोबाईल", kind: "text" }, { key: "items", label: "माल", kind: "text" }, { key: "total", label: "अंदाजे रक्कम", kind: "inr" }, { key: "status", label: "स्थिती", kind: "text" }],
       rows: out, totals: { id: "एकूण", total: out.reduce((a, x) => a + x.total, 0) },
       summary: [{ label: "एकूण ऑर्डर्स", value: String(out.length) }, { label: "पूर्ण", value: String(done.length) }, { label: "रद्द", value: String(rows.filter((x) => x.status === "cancelled").length) }, { label: "पूर्ण ऑर्डर्सची रक्कम", value: fmtInr(done.reduce((a, x) => a + num(x.total), 0)) }],
+    };
+  }
+
+  if (id === "transfers") {
+    const rows = await q(
+      `SELECT t.id, t.sent_day, t.received_day, t.status, t.note, fb.name AS from_b, tb.name AS to_b, f.name_mr AS fish, ti.qty_kg
+       FROM stock_transfers t JOIN stock_transfer_items ti ON ti.transfer_id=t.id JOIN fish_items f ON f.id=ti.fish_id
+       JOIN branches fb ON fb.id=t.from_branch_id JOIN branches tb ON tb.id=t.to_branch_id
+       WHERE t.sent_day BETWEEN ? AND ?${branchId ? " AND (t.from_branch_id=? OR t.to_branch_id=?)" : ""} ORDER BY t.id DESC, f.sort_order LIMIT ${MAX_ROWS}`,
+      branchId ? [r.from, r.to, branchId, branchId] : [r.from, r.to]);
+    const ST: Record<string, string> = { in_transit: "वाटेत", received: "मिळाला", cancelled: "रद्द" };
+    const out = rows.map((x) => ({ id: `#${x.id}`, day: dayStr(x.sent_day), from: shortBranch(String(x.from_b)), to: shortBranch(String(x.to_b)), fish: String(x.fish), qty: num(x.qty_kg), status: ST[x.status] ?? x.status, received: x.received_day ? dayStr(x.received_day) : "—", note: x.note ?? "" }));
+    const live = out.filter((x) => x.status !== "रद्द");
+    const kg = live.reduce((a, x) => a + x.qty, 0);
+    return {
+      id, title: "शाखांमधील हस्तांतरण",
+      columns: [{ key: "id", label: "क्र.", kind: "text" }, { key: "day", label: "पाठवले", kind: "date" }, { key: "from", label: "कडून", kind: "text" }, { key: "to", label: "कडे", kind: "text" }, { key: "fish", label: "मासा", kind: "text" }, { key: "qty", label: "प्रमाण (kg)", kind: "kg" }, { key: "status", label: "स्थिती", kind: "text" }, { key: "received", label: "मिळाले", kind: "date" }, { key: "note", label: "टीप", kind: "text" }],
+      rows: out, totals: { id: "एकूण", qty: kg },
+      summary: [{ label: "हस्तांतरणे", value: String(new Set(live.map((x) => x.id)).size) }, { label: "एकूण माल", value: fmtKg(kg) }, { label: "वाटेत", value: fmtKg(live.filter((x) => x.status === "वाटेत").reduce((a, x) => a + x.qty, 0)) }],
     };
   }
 

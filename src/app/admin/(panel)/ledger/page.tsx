@@ -12,6 +12,8 @@ const KIND: Record<string, { t: string; cls: string }> = {
   price: { t: "भाव बदल", cls: "bg-slate-100 text-slate-700" },
   sale: { t: "काउंटर विक्री", cls: "bg-orange-100 text-orange-800" },
   sale_void: { t: "विक्री रद्द", cls: "bg-amber-100 text-amber-800" },
+  transfer_out: { t: "माल पाठवला", cls: "bg-orange-100 text-orange-800" },
+  transfer_in: { t: "माल आला", cls: "bg-cyan-100 text-cyan-800" },
 };
 const PAGE = 25;
 

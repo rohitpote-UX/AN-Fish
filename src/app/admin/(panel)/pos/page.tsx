@@ -1,8 +1,10 @@
 import { redirect } from "next/navigation";
 import type { RowDataPacket } from "mysql2";
 import { db } from "@/lib/db";
-import { adminHref, requireAnySession } from "@/lib/adminAuth";
-import { loadPosFish } from "@/lib/pos";
+import { adminHref, requireAnySession, todayIST } from "@/lib/adminAuth";
+import { loadBills, loadPosFish, sampleBill } from "@/lib/pos";
+import { PrinterSetup } from "./PrinterSetup";
+import { optsFrom } from "@/lib/billRender";
 import { getBranchSettings } from "@/lib/branchSettings";
 import { PosTerminal } from "./PosTerminal";
 
@@ -10,15 +12,18 @@ export default async function PosPage() {
   const s = await requireAnySession();
   // Billing belongs to a single store: counter and branch-admin logins only.
   if ((s.role !== "counter" && s.role !== "branch_admin") || !s.branchId) redirect(await adminHref("/"));
-  const [b] = await db().query<RowDataPacket[]>("SELECT name FROM branches WHERE id=?", [s.branchId]);
-  const [fish, settings] = await Promise.all([loadPosFish(s.branchId), getBranchSettings(s.branchId)]);
+  const [b] = await db().query<RowDataPacket[]>("SELECT id, slug, name, address, whatsapp FROM branches WHERE id=?", [s.branchId]);
+  const [fish, settings, bills] = await Promise.all([loadPosFish(s.branchId), getBranchSettings(s.branchId), loadBills(s.branchId, todayIST())]);
   return (
     <div className="mx-auto max-w-[1500px] space-y-3">
-      <div className="print:hidden">
+      <div className="flex flex-wrap items-start justify-between gap-3 print:hidden">
+        <div>
         <h1 className="text-2xl font-extrabold">बिलिंग (काउंटर)</h1>
-        <p className="text-sm text-[#7A8794]">{String(b[0]?.name ?? "")} · मासा निवडा → वजन टाका → बिल बनवा → प्रिंट करा</p>
+        <p className="text-sm text-[#7A8794]">{String(b[0]?.name ?? "")} · मासा निवडा → वजन टाका → बिल बनवा → प्रिंट करा → पैसे घ्या (रोख / UPI)</p>
+        </div>
+        {b[0] && <PrinterSetup compact sample={sampleBill({ id: b[0].id, slug: b[0].slug, name: String(b[0].name), address: b[0].address, whatsapp: b[0].whatsapp })} opts={optsFrom(settings)} />}
       </div>
-      <PosTerminal fish={fish} settings={settings} />
+      <PosTerminal fish={fish} settings={settings} unpaid={bills.filter((x) => !x.paid && !x.isVoid)} />
     </div>
   );
 }

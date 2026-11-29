@@ -45,24 +45,24 @@ export async function getDashboard(range: Range, branchId: number | null) {
   const [statusRows] = await db().query<RowDataPacket[]>(
     `SELECT o.status, COUNT(*) AS c FROM orders o WHERE ${OD} BETWEEN ? AND ?${branchId ? " AND o.branch_id=?" : ""} GROUP BY o.status`, [range.from, range.to, ...ba]);
   const [payRows] = await db().query<RowDataPacket[]>(
-    `SELECT payment_mode AS m, COALESCE(SUM(total),0) AS amt, COUNT(*) AS c FROM bills WHERE is_void=0 AND bill_day BETWEEN ? AND ?${branchId ? " AND branch_id=?" : ""} GROUP BY payment_mode`,
+    `SELECT COALESCE(SUM(cash_amount),0) AS cash, COALESCE(SUM(upi_amount),0) AS upi, COALESCE(SUM(other_amount),0) AS other FROM bills WHERE is_void=0 AND bill_day BETWEEN ? AND ?${branchId ? " AND branch_id=?" : ""}`,
     [range.from, range.to, ...ba]);
   const payments = { cash: 0, upi: 0, other: 0 } as Record<string, number>;
-  for (const x of payRows) payments[x.m as string] = n(x.amt);
+  for (const k of ["cash", "upi", "other"]) payments[k] = n(payRows[0]?.[k]);
   const [recent] = await db().query<RowDataPacket[]>(
     `SELECT o.id, o.customer_name, o.total, o.status, o.created_at, b.name AS branch FROM orders o JOIN branches b ON b.id=o.branch_id
      ${branchId ? "WHERE o.branch_id=?" : ""} ORDER BY o.id DESC LIMIT 6`, ba);
 
   // Live "today" snapshot
   const [avail] = await db().query<RowDataPacket[]>(
-    `SELECT COALESCE(SUM(CASE WHEN sd.sold_out=0 THEN GREATEST(COALESCE(sd.closing_kg, sd.opening_kg+sd.added_kg-COALESCE(w.q,0)-(SELECT COALESCE(SUM(bi.qty_kg),0) FROM bill_items bi JOIN bills bl ON bl.id=bi.bill_id WHERE bl.branch_id=sd.branch_id AND bi.fish_id=sd.fish_id AND bl.bill_day=sd.day AND bl.is_void=0)),0) ELSE 0 END),0) AS kg
+    `SELECT COALESCE(SUM(CASE WHEN sd.sold_out=0 THEN GREATEST(COALESCE(sd.closing_kg, sd.opening_kg+sd.added_kg+sd.transfer_kg-COALESCE(w.q,0)-(SELECT COALESCE(SUM(bi.qty_kg),0) FROM bill_items bi JOIN bills bl ON bl.id=bi.bill_id WHERE bl.branch_id=sd.branch_id AND bi.fish_id=sd.fish_id AND bl.bill_day=sd.day AND bl.is_void=0)),0) ELSE 0 END),0) AS kg
      ${BASE} WHERE sd.day=?${bw}`, [today, ...ba]);
   let branchesToday: { id: number; name: string; entered: number; available: number; ordersToday: number; newOrders: number; lowCount: number }[] = [];
   if (!branchId) {
     const [rows] = await db().query<RowDataPacket[]>(
       `SELECT b.id, b.name,
-         (SELECT COUNT(*) FROM stock_days s WHERE s.branch_id=b.id AND s.day=? AND (s.opening_kg>0 OR s.added_kg>0)) AS entered,
-         (SELECT COUNT(*) FROM stock_days s WHERE s.branch_id=b.id AND s.day=? AND s.sold_out=0 AND COALESCE(s.closing_kg, s.opening_kg+s.added_kg)>0) AS available,
+         (SELECT COUNT(*) FROM stock_days s WHERE s.branch_id=b.id AND s.day=? AND (s.opening_kg>0 OR s.added_kg>0 OR s.transfer_kg<>0)) AS entered,
+         (SELECT COUNT(*) FROM stock_days s WHERE s.branch_id=b.id AND s.day=? AND s.sold_out=0 AND COALESCE(s.closing_kg, s.opening_kg+s.added_kg+s.transfer_kg)>0) AS available,
          (SELECT COUNT(*) FROM orders o WHERE o.branch_id=b.id AND ${OD}=?) AS orders_today,
          (SELECT COUNT(*) FROM orders o WHERE o.branch_id=b.id AND o.status='new') AS new_orders
        FROM branches b WHERE b.is_active=1 ORDER BY b.id`, [today, today, today]);

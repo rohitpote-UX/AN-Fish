@@ -32,7 +32,7 @@ export async function createWastageAction(_p: WState, form: FormData): Promise<W
   try {
     await conn.beginTransaction();
     const [st] = await conn.query<RowDataPacket[]>(
-      "SELECT opening_kg, added_kg, closing_kg FROM stock_days WHERE branch_id=? AND fish_id=? AND day=? FOR UPDATE",
+      "SELECT opening_kg, added_kg+transfer_kg AS added_kg, closing_kg FROM stock_days WHERE branch_id=? AND fish_id=? AND day=? FOR UPDATE",
       [d.branchId, d.fishId, d.day],
     );
     if (!st[0]) { await conn.rollback(); return { error: "त्या दिवशी या माशाचा स्टॉक भरलेला नाही. आधी स्टॉक स्क्रीनवर सुरुवातीचा स्टॉक भरा." }; }

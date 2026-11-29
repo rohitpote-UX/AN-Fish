@@ -80,7 +80,7 @@ export default async function StockSummaryPage({ searchParams }: { searchParams:
                       </td>
                       <td className="text-right tabular-nums">{r.price !== null ? fmtInr(r.price) : "—"}</td>
                       <td className="text-right tabular-nums">{fmtKg(r.opening)}</td>
-                      <td className="text-right tabular-nums">{fmtKg(r.added)}</td>
+                      <td className="text-right tabular-nums">{fmtKg(r.added)}{Math.abs(r.transfer) > 0.004 && <span className={`block text-[11px] font-bold ${r.transfer > 0 ? "text-[#0B7F7B]" : "text-[#DC5252]"}`}>{r.transfer > 0 ? `+ ${fmtKg(r.transfer)} आले` : `− ${fmtKg(-r.transfer)} पाठवले`}</span>}</td>
                       <td className="text-right font-bold tabular-nums">{fmtKg(r.total)}</td>
                       <td className="text-right font-bold tabular-nums text-[#E9A23B]">{r.billedKg > 0 ? `− ${fmtKg(r.billedKg)}` : "—"}</td>
                       <td className="text-right tabular-nums text-[#DC5252]">{r.wastage > 0 ? `− ${fmtKg(r.wastage)}` : "—"}</td>
@@ -105,7 +105,7 @@ export default async function StockSummaryPage({ searchParams }: { searchParams:
           </div>
         )}
       </section>
-      <p className="text-xs text-[#7A8794]">शिल्लक = सुरुवातीचा स्टॉक + नवीन आवक − वाया गेलेला माल − काउंटरवर बिल केलेला माल. रद्द केलेली बिले धरली जात नाहीत.</p>
+      <p className="text-xs text-[#7A8794]">शिल्लक = सुरुवातीचा स्टॉक + नवीन आवक ± शाखा हस्तांतरण − वाया गेलेला माल − काउंटरवर बिल केलेला माल. रद्द केलेली बिले धरली जात नाहीत.</p>
     </div>
   );
 }

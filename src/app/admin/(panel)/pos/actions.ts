@@ -15,7 +15,6 @@ const Line = z.object({
 const Payload = z.object({
   lines: z.array(Line).min(1).max(40),
   discount: z.number().min(0).max(1_000_000).default(0),
-  mode: z.enum(["cash", "upi", "other"]),
   customerName: z.string().trim().max(120).optional(),
   customerPhone: z.string().trim().regex(/^\d{10}$/).optional().or(z.literal("")),
 });
@@ -40,7 +39,7 @@ export async function createBillAction(input: z.input<typeof Payload>): Promise<
 
     const ids = [...new Set(d.lines.map((l) => l.fishId))];
     const [rows] = await conn.query<RowDataPacket[]>(
-      `SELECT f.id, f.name_mr, s.price_per_kg, s.opening_kg, s.added_kg, s.closing_kg, s.sold_out,
+      `SELECT f.id, f.name_mr, s.price_per_kg, s.opening_kg, s.added_kg+s.transfer_kg AS added_kg, s.closing_kg, s.sold_out,
           (SELECT COALESCE(SUM(w.qty_kg),0) FROM wastage w WHERE w.branch_id=s.branch_id AND w.fish_id=s.fish_id AND w.day=s.day AND w.is_deleted=0) AS wastage,
           (SELECT COALESCE(SUM(bi.qty_kg),0) FROM bill_items bi JOIN bills bl ON bl.id=bi.bill_id
              WHERE bl.branch_id=s.branch_id AND bi.fish_id=s.fish_id AND bl.bill_day=s.day AND bl.is_void=0) AS billed
@@ -71,8 +70,8 @@ export async function createBillAction(input: z.input<typeof Payload>): Promise<
     const [mx] = await conn.query<RowDataPacket[]>("SELECT COALESCE(MAX(bill_no),0) AS n FROM bills WHERE branch_id=? AND bill_day=?", [branchId, day]);
     const billNo = Number(mx[0].n) + 1;
     const [ins] = await conn.query<ResultSetHeader>(
-      `INSERT INTO bills (branch_id, bill_day, bill_no, subtotal, discount, total, payment_mode, customer_name, customer_phone, created_by) VALUES (?,?,?,?,?,?,?,?,?,?)`,
-      [branchId, day, billNo, subtotal, d.discount, total, d.mode, d.customerName || null, d.customerPhone || null, s.uid],
+      `INSERT INTO bills (branch_id, bill_day, bill_no, subtotal, discount, total, payment_mode, customer_name, customer_phone, created_by) VALUES (?,?,?,?,?,?,'unpaid',?,?,?)`,
+      [branchId, day, billNo, subtotal, d.discount, total, d.customerName || null, d.customerPhone || null, s.uid],
     );
     for (const i of items) {
       await conn.query("INSERT INTO bill_items (bill_id, fish_id, fish_name, qty_kg, price_per_kg, amount, cut) VALUES (?,?,?,?,?,?,?)", [ins.insertId, i.fishId, i.name, i.qty, i.rate, i.amount, i.cut]);
@@ -98,6 +97,42 @@ export async function createBillAction(input: z.input<typeof Payload>): Promise<
   }
 }
 
+/**
+ * Record the money for a printed bill. Cash and UPI can be split: whatever is not paid in cash is UPI.
+ * cash + upi must equal the bill total exactly (change given back is not stored).
+ */
+export async function payBillAction(billId: number, cash: number, upi: number, extraDiscount = 0): Promise<BillResult> {
+  const s = await requireAnySession();
+  if (s.role !== "counter" && s.role !== "branch_admin") return { ok: false, error: "या लॉगिनला पेमेंट घेण्याची परवानगी नाही" };
+  const c = Math.round(Number(cash) * 100) / 100, u = Math.round(Number(upi) * 100) / 100, x = Math.round(Number(extraDiscount) * 100) / 100;
+  if (![c, u, x].every(Number.isFinite) || c < 0 || u < 0 || x < 0) return { ok: false, error: "रक्कम तपासा" };
+  const conn = await db().getConnection();
+  try {
+    await conn.beginTransaction();
+    const [b] = await conn.query<RowDataPacket[]>("SELECT id, branch_id, bill_day, subtotal, discount, total, is_void, paid_at FROM bills WHERE id=? FOR UPDATE", [billId]);
+    const bill = b[0];
+    if (!bill || !canAccessBranch(s, bill.branch_id)) { await conn.rollback(); return { ok: false, error: "बिल सापडले नाही" }; }
+    if (bill.is_void) { await conn.rollback(); return { ok: false, error: "हे बिल रद्द आहे" }; }
+    if (bill.paid_at) { await conn.rollback(); return { ok: false, error: "या बिलाचे पैसे आधीच घेतले आहेत" }; }
+    // A discount (सवलत) may still be given at the payment step; it is added to the bill's discount.
+    if (x > Number(bill.total) + 0.009) { await conn.rollback(); return { ok: false, error: "सवलत बिलाच्या रकमेपेक्षा जास्त असू शकत नाही" }; }
+    const total = Math.round((Number(bill.total) - x) * 100) / 100;
+    if (Math.abs(c + u - total) > 0.009) { await conn.rollback(); return { ok: false, error: `रोख + UPI = ₹${total} असायला हवे` }; }
+    const mode = u === 0 ? "cash" : c === 0 ? "upi" : "split";
+    await conn.query("UPDATE bills SET payment_mode=?, cash_amount=?, upi_amount=?, discount=discount+?, total=?, paid_at=NOW(), paid_by=? WHERE id=?", [mode, c, u, x, total, s.uid, billId]);
+    await conn.commit();
+    revalidatePath("/admin", "layout");
+    const day = String(bill.bill_day instanceof Date ? bill.bill_day.toISOString().slice(0, 10) : bill.bill_day).slice(0, 10);
+    const data = (await loadBills(bill.branch_id, day)).find((x) => x.id === billId);
+    return data ? { ok: true, bill: data } : { ok: false, error: "पेमेंट नोंदले, पण बिल दाखवता आले नाही" };
+  } catch {
+    await conn.rollback();
+    return { ok: false, error: "पेमेंट नोंदवता आले नाही, पुन्हा प्रयत्न करा" };
+  } finally {
+    conn.release();
+  }
+}
+
 /** Cancel a bill (staff only, not counter logins). Stock is restored and the change is logged. */
 export async function voidBillAction(billId: number, reason: string): Promise<{ ok: boolean; error?: string }> {
   const s = await requireAnySession();
@@ -115,7 +150,7 @@ export async function voidBillAction(billId: number, reason: string): Promise<{ 
     const [items] = await conn.query<RowDataPacket[]>("SELECT fish_id, SUM(qty_kg) AS q FROM bill_items WHERE bill_id=? GROUP BY fish_id", [billId]);
     for (const i of items) {
       const [st] = await conn.query<RowDataPacket[]>(
-        `SELECT s.opening_kg, s.added_kg,
+        `SELECT s.opening_kg, s.added_kg+s.transfer_kg AS added_kg,
             (SELECT COALESCE(SUM(w.qty_kg),0) FROM wastage w WHERE w.branch_id=s.branch_id AND w.fish_id=s.fish_id AND w.day=s.day AND w.is_deleted=0) AS wastage,
             (SELECT COALESCE(SUM(bi.qty_kg),0) FROM bill_items bi JOIN bills bl ON bl.id=bi.bill_id WHERE bl.branch_id=s.branch_id AND bi.fish_id=s.fish_id AND bl.bill_day=s.day AND bl.is_void=0) AS billed
          FROM stock_days s WHERE s.branch_id=? AND s.fish_id=? AND s.day=?`, [bill.branch_id, i.fish_id, bill.bill_day]);

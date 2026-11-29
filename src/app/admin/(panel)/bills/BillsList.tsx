@@ -7,10 +7,10 @@ import { ReceiptDialog } from "../pos/ReceiptDialog";
 import type { BranchSettings } from "@/lib/branchSettings";
 import { voidBillAction } from "../pos/actions";
 
-const MODE: Record<string, string> = { cash: "रोख", upi: "UPI", other: "इतर" };
+const MODE: Record<string, string> = { cash: "रोख", upi: "UPI", other: "इतर", split: "रोख + UPI", unpaid: "पैसे बाकी" };
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
-export function BillsList({ bills, settings, canVoid, showBranch }: { bills: BillData[]; settings: Record<number, BranchSettings>; canVoid: boolean; showBranch: boolean }) {
+export function BillsList({ bills, settings, canVoid, showBranch, canCollect = false }: { bills: BillData[]; settings: Record<number, BranchSettings>; canVoid: boolean; showBranch: boolean; canCollect?: boolean }) {
   const [open, setOpen] = useState<BillData | null>(null);
   const [pending, start] = useTransition();
   const [err, setErr] = useState("");
@@ -38,13 +38,17 @@ export function BillsList({ bills, settings, canVoid, showBranch }: { bills: Bil
               </div>
               <div className="text-right">
                 <p className={`text-xl font-extrabold tabular-nums ${b.isVoid ? "line-through" : ""}`}>{inr(b.total)}</p>
-                <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${b.isVoid ? "bg-red-100 text-red-700" : "bg-emerald-100 text-emerald-700"}`}>{b.isVoid ? "रद्द" : MODE[b.mode]}</span>
+                <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${b.isVoid ? "bg-red-100 text-red-700" : !b.paid ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-700"}`}>{b.isVoid ? "रद्द" : MODE[b.mode]}</span>
+                {!b.isVoid && b.mode === "split" && <p className="mt-0.5 text-[11px] font-semibold text-[#7A8794]">रोख {inr(b.cash)} + UPI {inr(b.upi)}</p>}
               </div>
             </div>
             <p className="mt-2 text-sm text-[#172B3A]/75">{b.items.map((i) => `${i.name} ${i.qty.toFixed(3).replace(/\.?0+$/, "")}kg`).join(", ")}</p>
             {b.isVoid && b.voidReason && <p className="mt-1 text-xs font-semibold text-red-700">कारण: {b.voidReason}</p>}
             <div className="mt-3 flex gap-2">
               <button onClick={() => setOpen(b)} className="flex !min-h-0 h-10 items-center gap-1.5 rounded-lg bg-[#071D2B] px-4 text-sm font-bold text-white hover:bg-[#0EA5A0]"><Printer className="size-4" /> पाहा / प्रिंट</button>
+              {canCollect && !b.isVoid && !b.paid && (
+                <button onClick={() => setOpen(b)} className="flex !min-h-0 h-10 items-center gap-1.5 rounded-lg bg-[#16A36A] px-4 text-sm font-bold text-white hover:brightness-110">पैसे घ्या</button>
+              )}
               {canVoid && !b.isVoid && (
                 <button onClick={() => voidIt(b)} disabled={pending} className="flex !min-h-0 h-10 items-center gap-1.5 rounded-lg border border-red-200 px-3 text-sm font-bold text-red-600 hover:bg-red-50"><Ban className="size-4" /> रद्द</button>
               )}
@@ -52,7 +56,7 @@ export function BillsList({ bills, settings, canVoid, showBranch }: { bills: Bil
           </li>
         ))}
       </ul>
-      {open && <ReceiptDialog bill={open} settings={settings[open.branchId] ?? settings[0]} onClose={() => setOpen(null)} />}
+      {open && <ReceiptDialog key={open.id} canCollect={canCollect} bill={open} settings={settings[open.branchId] ?? settings[0]} onClose={() => setOpen(null)} />}
     </>
   );
 }

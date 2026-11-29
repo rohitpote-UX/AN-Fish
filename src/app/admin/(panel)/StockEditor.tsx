@@ -11,6 +11,7 @@ export type StockRow = {
   price: number;
   opening: number;
   added: number;
+  transfer: number; // net kg moved to (+) / from (−) other branches today
   closing: number | null;
   wastage: number;
   billed: number; // kg billed at the counter today (cancelled bills excluded)
@@ -25,7 +26,7 @@ function Row({ r, usesBills }: { r: StockRow; usesBills: boolean }) {
   const [closing, setClosing] = useState(r.closing === null ? "" : String(r.closing));
   const [soldOut, setSoldOut] = useState(r.soldOut);
 
-  const supply = num(opening) + num(added);              // total stock
+  const supply = num(opening) + num(added) + r.transfer; // total stock (± branch transfers)
   const left = supply - r.wastage - r.billed;            // available now: total − wastage − counter sales
   const over = closing !== "" && num(closing) > supply - r.wastage + 1e-9;
   // Sales: from counter bills when the store bills today, otherwise from the closing count.
@@ -55,6 +56,7 @@ function Row({ r, usesBills }: { r: StockRow; usesBills: boolean }) {
       <td className="px-2 py-2 max-md:inline-block max-md:w-1/2">
         <label className={lbl}>नवीन आवक (kg)</label>
         <input name={`added_${r.fishId}`} type="number" step="0.01" min="0" value={added} onChange={(e) => setAdded(e.target.value)} className={inp} />
+        {Math.abs(r.transfer) > 0.004 && <p className={`mt-0.5 text-[11px] font-bold ${r.transfer > 0 ? "text-[#0D9488]" : "text-red-600"}`}>{r.transfer > 0 ? `+ ${r.transfer.toFixed(2)} kg दुसऱ्या शाखेतून आले` : `− ${(-r.transfer).toFixed(2)} kg दुसऱ्या शाखेला पाठवले`}</p>}
       </td>
       <td className="px-2 py-2 text-center text-sm font-bold tabular-nums max-md:inline-block max-md:w-1/2">
         <span className={lbl}>वाया गेले: </span>
@@ -92,7 +94,7 @@ export function StockEditor({ branchId, rows, day, usesBills = false }: { branch
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#071C2C]/8 px-4 py-3">
         <div>
           <h2 className="text-lg font-extrabold">आजचा स्टॉक आणि भाव</h2>
-          <p className="text-xs text-[#071C2C]/55">तारीख: {day} · शिल्लक = सुरुवात + नवीन आवक − वाया गेले − काउंटर विक्री</p>
+          <p className="text-xs text-[#071C2C]/55">तारीख: {day} · शिल्लक = सुरुवात + नवीन आवक ± हस्तांतरण − वाया गेले − काउंटर विक्री</p>
         </div>
       </div>
       <table className="w-full text-left">

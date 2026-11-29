@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
+import { warmUpPrinter } from "@/lib/btPrinter";
 import Image from "next/image";
-import { Delete, Loader2, Pencil, Search, ShoppingCart, Trash2, X } from "lucide-react";
+import { Delete, Loader2, Pencil, Printer, Search, ShoppingCart, Trash2, Wallet, X } from "lucide-react";
 import type { BillData, PosFish } from "@/lib/pos";
 import { createBillAction } from "./actions";
 import { ReceiptDialog } from "./ReceiptDialog";
@@ -15,20 +16,21 @@ const CAT: Record<string, string> = { sea: "सागरी", river: "नदी�
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 const fmtQty = (q: number) => `${q.toFixed(3).replace(/\.?0+$/, "")} kg`;
 
-export function PosTerminal({ fish, settings }: { fish: PosFish[]; settings: BranchSettings }) {
+export function PosTerminal({ fish, settings, unpaid }: { fish: PosFish[]; settings: BranchSettings; unpaid: BillData[] }) {
   const [cart, setCart] = useState<Line[]>([]);
   const [search, setSearch] = useState("");
   const [cat, setCat] = useState("all");
   const [dlg, setDlg] = useState<{ fishId: number; lineKey?: number; qtyStr: string; cut: string } | null>(null);
   const [discount, setDiscount] = useState("");
-  const [mode, setMode] = useState<"cash" | "upi" | "other">("cash");
   const [custName, setCustName] = useState("");
   const [custPhone, setCustPhone] = useState("");
   const [error, setError] = useState("");
   const [cartOpen, setCartOpen] = useState(false);
   const [receipt, setReceipt] = useState<BillData | null>(null);
+  const [next, setNext] = useState<"print" | "pay" | null>(null); // what to do right after the bill is made
   const [pending, start] = useTransition();
 
+  useEffect(() => { void warmUpPrinter(); }, []); // reconnect the saved Bluetooth printer so the first bill prints at once
   const byId = useMemo(() => new Map(fish.map((f) => [f.id, f])), [fish]);
   const cats = useMemo(() => [...new Set(fish.map((f) => f.category).filter(Boolean))] as string[], [fish]);
   const shown = fish.filter((f) => (cat === "all" || f.category === cat) && (!search || f.nameMr.includes(search) || f.nameEn.toLowerCase().includes(search.toLowerCase())));
@@ -59,17 +61,17 @@ export function PosTerminal({ fish, settings }: { fish: PosFish[]; settings: Bra
     setError("");
   };
 
-  const checkout = () => {
+  const checkout = (then: "print" | "pay") => {
     setError("");
+    setNext(then);
     start(async () => {
       const r = await createBillAction({
         lines: cart.map((l) => ({ fishId: l.fishId, qty: l.qty, cut: l.cut || undefined })),
-        discount: disc, mode, customerName: custName || undefined, customerPhone: custPhone || "",
+        discount: disc, customerName: custName || undefined, customerPhone: custPhone || "",
       });
       if (!r.ok) { setError(r.error); return; }
       setReceipt(r.bill);
-      setCart([]); setDiscount(""); setCustName(""); setCustPhone(""); setMode("cash"); setCartOpen(false);
-      if (settings.autoPrint) setTimeout(() => window.print(), 400);
+      setCart([]); setDiscount(""); setCustName(""); setCustPhone(""); setCartOpen(false);
     });
   };
 
@@ -113,11 +115,6 @@ export function PosTerminal({ fish, settings }: { fish: PosFish[]; settings: Bra
         <div className="flex items-center justify-between rounded-xl bg-[#071D2B] px-4 py-3 text-white">
           <span className="font-bold">देय रक्कम</span><span className="text-3xl font-extrabold tabular-nums">{inr(total)}</span>
         </div>
-        <div className="grid grid-cols-3 gap-2">
-          {([["cash", "रोख"], ["upi", "UPI"], ["other", "इतर"]] as const).map(([k, l]) => (
-            <button key={k} onClick={() => setMode(k)} className={`!min-h-0 h-12 rounded-xl text-sm font-extrabold ${mode === k ? "bg-[#0EA5A0] text-white" : "bg-[#172B3A]/6 text-[#172B3A]/75"}`}>{l}</button>
-          ))}
-        </div>
         <details className="rounded-xl bg-[#F5F7FA] px-3 py-2 text-sm">
           <summary className="cursor-pointer font-bold text-[#7A8794]">ग्राहकाचे नाव / मोबाईल (ऐच्छिक)</summary>
           <div className="mt-2 grid grid-cols-2 gap-2">
@@ -126,15 +123,32 @@ export function PosTerminal({ fish, settings }: { fish: PosFish[]; settings: Bra
           </div>
         </details>
         {error && <p role="alert" className="rounded-lg bg-[#DC5252]/10 px-3 py-2 text-sm font-bold text-[#DC5252]">{error}</p>}
-        <button onClick={checkout} disabled={cart.length === 0 || pending} className="flex h-16 w-full items-center justify-center gap-2 rounded-2xl bg-[#16A36A] text-xl font-extrabold text-white shadow-lg hover:brightness-110 disabled:opacity-50">
-          {pending && <Loader2 className="size-6 animate-spin" />} बिल बनवा · {inr(total)}
-        </button>
+        <div className="grid grid-cols-2 gap-2">
+          <button onClick={() => checkout("print")} disabled={cart.length === 0 || pending} className="flex h-16 flex-col items-center justify-center rounded-2xl bg-[#071D2B] text-white shadow-lg hover:bg-[#0EA5A0] disabled:opacity-50">
+            <span className="flex items-center gap-2 text-lg font-extrabold">{pending && next === "print" ? <Loader2 className="size-5 animate-spin" /> : <Printer className="size-5" />} बिल प्रिंट करा</span>
+            <span className="text-xs font-semibold text-white/60">पैसे नंतर घ्या</span>
+          </button>
+          <button onClick={() => checkout("pay")} disabled={cart.length === 0 || pending} className="flex h-16 flex-col items-center justify-center rounded-2xl bg-[#16A36A] text-white shadow-lg hover:brightness-110 disabled:opacity-50">
+            <span className="flex items-center gap-2 text-lg font-extrabold">{pending && next === "pay" ? <Loader2 className="size-5 animate-spin" /> : <Wallet className="size-5" />} पैसे घ्या</span>
+            <span className="text-sm font-extrabold tabular-nums text-white/85">{inr(total)}</span>
+          </button>
+        </div>
       </div>
     </div>
   );
 
   return (
     <div className="print:hidden">
+      {unpaid.length > 0 && (
+        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-2xl bg-amber-50 px-4 py-2.5 ring-1 ring-amber-200">
+          <span className="text-sm font-extrabold text-amber-900">पैसे बाकी:</span>
+          {unpaid.map((b) => (
+            <button key={b.id} onClick={() => setReceipt(b)} className="!min-h-0 h-9 rounded-full bg-white px-3.5 text-sm font-bold text-amber-900 ring-1 ring-amber-300 hover:bg-amber-100">
+              बिल {b.billNo} · {inr(b.total)} → पैसे घ्या
+            </button>
+          ))}
+        </div>
+      )}
       <div className="grid gap-4 lg:grid-cols-[1fr_390px]">
         {/* Fish picker */}
         <div className="min-w-0">
@@ -230,7 +244,7 @@ export function PosTerminal({ fish, settings }: { fish: PosFish[]; settings: Bra
         </div>
       )}
 
-      {receipt && <ReceiptDialog bill={receipt} settings={settings} onClose={() => setReceipt(null)} primary={{ label: "नवीन बिल", onClick: () => setReceipt(null) }} />}
+      {receipt && <ReceiptDialog key={receipt.id} bill={receipt} settings={settings} canCollect startWith={next ?? undefined} onClose={() => { setReceipt(null); setNext(null); }} primary={{ label: "नवीन बिल", onClick: () => { setReceipt(null); setNext(null); } }} />}
     </div>
   );
 }

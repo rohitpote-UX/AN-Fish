@@ -1,30 +1,23 @@
 import Link from "next/link";
 import type { RowDataPacket } from "mysql2";
 import { db } from "@/lib/db";
-import { adminHref, requireSession, todayIST } from "@/lib/adminAuth";
+import { adminHref, requireSession } from "@/lib/adminAuth";
 import { getBranchSettings } from "@/lib/branchSettings";
-import type { BillData } from "@/lib/pos";
+import { sampleBill } from "@/lib/pos";
 import { SettingsForm } from "./SettingsForm";
 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ branch?: string }> }) {
   const s = await requireSession();
   const sp = await searchParams;
   const isHead = s.role === "abnexa" || s.role === "super_admin";
-  const [branches] = await db().query<RowDataPacket[]>(isHead ? "SELECT id, name, address, whatsapp FROM branches ORDER BY id" : "SELECT id, name, address, whatsapp FROM branches WHERE id=?", isHead ? [] : [s.branchId ?? 0]);
+  const [branches] = await db().query<RowDataPacket[]>(isHead ? "SELECT id, slug, name, address, whatsapp FROM branches ORDER BY id" : "SELECT id, slug, name, address, whatsapp FROM branches WHERE id=?", isHead ? [] : [s.branchId ?? 0]);
   const chosen = isHead && /^\d+$/.test(sp.branch ?? "") ? Number(sp.branch) : null;
   const b = branches.find((x) => x.id === chosen) ?? branches[0];
   if (!b) return <p className="p-10 text-center text-[#7A8794]">शाखा सापडली नाही.</p>;
 
   const settings = await getBranchSettings(b.id);
   const short = (n: string) => n.replace(/^ए एन फिश वर्ल्ड\s*—\s*/, "");
-  const now = new Date();
-  // Clearly a sample: fixed made-up numbers, only used to show how a bill will look.
-  const sample: BillData = {
-    id: 0, branchId: b.id, billNo: 1, day: todayIST(), time: now.toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false }),
-    branchName: short(String(b.name)), branchAddress: b.address, branchPhone: b.whatsapp,
-    items: [{ name: "नमुना मासा (टेस्ट)", qty: 1.25, rate: 100, amount: 125, cut: "कालवण कट" }, { name: "नमुना मासा २ (टेस्ट)", qty: 0.5, rate: 200, amount: 100, cut: null }],
-    subtotal: 225, discount: 25, total: 200, mode: "cash", customerName: null, customerPhone: null, isVoid: false, voidReason: null,
-  };
+  const sample = sampleBill({ id: b.id, slug: b.slug, name: String(b.name), address: b.address, whatsapp: b.whatsapp });
   const base = await adminHref("/settings");
 
   return (

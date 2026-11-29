@@ -243,6 +243,11 @@ CREATE TABLE IF NOT EXISTS expenses (
 
 await conn.query(`
 ALTER TABLE branch_settings ADD COLUMN IF NOT EXISTS low_stock_kg DECIMAL(6,2) NOT NULL DEFAULT 3;
+ALTER TABLE branch_settings ADD COLUMN IF NOT EXISTS bill_lang ENUM('mr','en','both') NOT NULL DEFAULT 'both';   -- language printed on the bill
+ALTER TABLE branch_settings ADD COLUMN IF NOT EXISTS bill_address VARCHAR(80) NULL;  -- short address printed on the bill (empty = shortened automatically)
+ALTER TABLE branch_settings ADD COLUMN IF NOT EXISTS footer_en VARCHAR(120) NOT NULL DEFAULT 'Thank you! Visit again.';
+ALTER TABLE branch_settings ADD COLUMN IF NOT EXISTS margin_top_mm TINYINT NOT NULL DEFAULT 2;      -- blank paper before the bill
+ALTER TABLE branch_settings ADD COLUMN IF NOT EXISTS margin_bottom_mm TINYINT NOT NULL DEFAULT 12;  -- blank paper after the bill (so it clears the tear bar)
 
 CREATE TABLE IF NOT EXISTS suppliers (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -361,6 +366,52 @@ CREATE TABLE IF NOT EXISTS staff_payments (
   FOREIGN KEY (staff_id) REFERENCES staff(id),
   FOREIGN KEY (branch_id) REFERENCES branches(id)
 ) ENGINE=InnoDB;
+`);
+
+await conn.query(`
+-- Branch-to-branch stock transfer. stock_days.transfer_kg is the net kg moved that day (+ received, − sent),
+-- kept apart from added_kg (arrivals) so transfers are never counted as purchases or as sales.
+ALTER TABLE stock_days ADD COLUMN IF NOT EXISTS transfer_kg DECIMAL(8,2) NOT NULL DEFAULT 0 AFTER added_kg;
+ALTER TABLE stock_movements MODIFY kind ENUM('opening','arrival','wastage','wastage_removed','closing','price','sale','sale_void','transfer_out','transfer_in') NOT NULL;
+CREATE TABLE IF NOT EXISTS stock_transfers (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  from_branch_id INT NOT NULL,
+  to_branch_id INT NOT NULL,
+  sent_day DATE NOT NULL,
+  status ENUM('in_transit','received','cancelled') NOT NULL DEFAULT 'in_transit',
+  note VARCHAR(200) NULL,
+  created_by INT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  received_day DATE NULL,
+  received_by INT NULL,
+  received_at TIMESTAMP NULL,
+  INDEX idx_tr_from (from_branch_id, sent_day),
+  INDEX idx_tr_to (to_branch_id, status),
+  FOREIGN KEY (from_branch_id) REFERENCES branches(id),
+  FOREIGN KEY (to_branch_id) REFERENCES branches(id)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS stock_transfer_items (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  transfer_id INT NOT NULL,
+  fish_id INT NOT NULL,
+  qty_kg DECIMAL(8,2) NOT NULL,
+  FOREIGN KEY (transfer_id) REFERENCES stock_transfers(id) ON DELETE CASCADE,
+  FOREIGN KEY (fish_id) REFERENCES fish_items(id)
+) ENGINE=InnoDB;
+`);
+
+await conn.query(`
+-- Counter payment is collected after the bill is printed, and can be split: part cash, rest UPI.
+-- payment_mode: cash | upi | split | unpaid (other = old bills). Amounts per mode are stored so reports never guess.
+ALTER TABLE bills MODIFY payment_mode ENUM('cash','upi','other','split','unpaid') NOT NULL DEFAULT 'unpaid';
+ALTER TABLE bills ADD COLUMN IF NOT EXISTS cash_amount DECIMAL(10,2) NOT NULL DEFAULT 0 AFTER payment_mode;
+ALTER TABLE bills ADD COLUMN IF NOT EXISTS upi_amount DECIMAL(10,2) NOT NULL DEFAULT 0 AFTER cash_amount;
+ALTER TABLE bills ADD COLUMN IF NOT EXISTS other_amount DECIMAL(10,2) NOT NULL DEFAULT 0 AFTER upi_amount;
+ALTER TABLE bills ADD COLUMN IF NOT EXISTS paid_at TIMESTAMP NULL AFTER other_amount;
+ALTER TABLE bills ADD COLUMN IF NOT EXISTS paid_by INT NULL AFTER paid_at;
+-- bills made before this change were paid in one mode when created
+UPDATE bills SET cash_amount=IF(payment_mode='cash',total,0), upi_amount=IF(payment_mode='upi',total,0), other_amount=IF(payment_mode='other',total,0), paid_at=created_at
+  WHERE paid_at IS NULL AND payment_mode IN ('cash','upi','other');
 `);
 
 // Fish list: read from the website's own catalogue so names stay identical.

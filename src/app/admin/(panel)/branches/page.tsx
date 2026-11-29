@@ -8,8 +8,8 @@ export default async function BranchesPage() {
   const s = await requireSuper();
   const [branches] = await db().query<RowDataPacket[]>(
     `SELECT b.id, b.name, b.address, b.is_active,
-        COUNT(CASE WHEN sd.sold_out=0 AND COALESCE(sd.closing_kg, sd.opening_kg+sd.added_kg-COALESCE(w.q,0))>0 THEN 1 END) AS available_fish,
-        COALESCE(SUM(COALESCE(sd.closing_kg, sd.opening_kg+sd.added_kg-COALESCE(w.q,0))),0) AS total_kg,
+        COUNT(CASE WHEN sd.sold_out=0 AND COALESCE(sd.closing_kg, sd.opening_kg+sd.added_kg+sd.transfer_kg-COALESCE(w.q,0))>0 THEN 1 END) AS available_fish,
+        COALESCE(SUM(COALESCE(sd.closing_kg, sd.opening_kg+sd.added_kg+sd.transfer_kg-COALESCE(w.q,0))),0) AS total_kg,
         MAX(sd.updated_at) AS updated,
         (SELECT COUNT(*) FROM orders o WHERE o.branch_id=b.id AND DATE(CONVERT_TZ(o.created_at, @@session.time_zone, '+05:30'))=?) AS orders_today,
         (SELECT COUNT(*) FROM orders o WHERE o.branch_id=b.id AND o.status='new') AS orders_new

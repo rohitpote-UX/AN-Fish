@@ -40,7 +40,7 @@ export async function saveStockAction(branchId: number, _p: SaveState, form: For
   try {
     await conn.beginTransaction();
     const [prevRows] = await conn.query<RowDataPacket[]>(
-      "SELECT fish_id, price_per_kg, opening_kg, added_kg, closing_kg FROM stock_days WHERE branch_id=? AND day=? FOR UPDATE",
+      "SELECT fish_id, price_per_kg, opening_kg, added_kg, transfer_kg, closing_kg FROM stock_days WHERE branch_id=? AND day=? FOR UPDATE",
       [branchId, day],
     );
     const prev = new Map(prevRows.map((r) => [r.fish_id as number, r]));
@@ -52,11 +52,16 @@ export async function saveStockAction(branchId: number, _p: SaveState, form: For
     const [names] = await conn.query<RowDataPacket[]>("SELECT id, name_mr FROM fish_items");
     const nameOf = new Map(names.map((n) => [n.id as number, n.name_mr as string]));
 
-    // Never allow negative stock: closing can't exceed opening + arrivals − wastage.
+    // Never allow negative stock: closing can't exceed opening + arrivals ± transfers − wastage.
     for (const r of rows) {
-      if (r.closing !== "" && r.closing > r.opening + r.added - (waste.get(r.fishId) ?? 0) + 1e-9) {
+      const max = r.opening + r.added + Number(prev.get(r.fishId)?.transfer_kg ?? 0) - (waste.get(r.fishId) ?? 0);
+      if (r.closing !== "" && r.closing > max + 1e-9) {
         await conn.rollback();
-        return { error: `${nameOf.get(r.fishId)}: क्लोजिंग स्टॉक (${r.closing} kg) सुरुवात + आवक − वाया गेलेला माल (${(r.opening + r.added - (waste.get(r.fishId) ?? 0)).toFixed(2)} kg) पेक्षा जास्त असू शकत नाही` };
+        return { error: `${nameOf.get(r.fishId)}: क्लोजिंग स्टॉक (${r.closing} kg) सुरुवात + आवक ± हस्तांतरण − वाया गेलेला माल (${max.toFixed(2)} kg) पेक्षा जास्त असू शकत नाही` };
+      }
+      if (r.opening + r.added + Number(prev.get(r.fishId)?.transfer_kg ?? 0) < -1e-9) {
+        await conn.rollback();
+        return { error: `${nameOf.get(r.fishId)}: दुसऱ्या शाखेला पाठवलेला माल वजा केल्यावर स्टॉक शून्यापेक्षा कमी होतो. सुरुवात / आवक तपासा.` };
       }
     }
 

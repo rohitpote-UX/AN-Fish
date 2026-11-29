@@ -24,6 +24,7 @@ export default async function BillsPage({ searchParams }: { searchParams: Promis
 
   const live = bills.filter((b) => !b.isVoid);
   const sum = (m?: string) => live.filter((b) => !m || b.mode === m).reduce((a, b) => a + b.total, 0);
+  const cashT = live.reduce((a, b) => a + b.cash, 0), upiT = live.reduce((a, b) => a + b.upi + b.other, 0);
   const base = await adminHref("/bills");
   const [branches] = isHead ? await db().query<RowDataPacket[]>("SELECT id, name FROM branches ORDER BY id") : [[] as RowDataPacket[]];
   const stat = (label: string, value: string) => (
@@ -56,11 +57,12 @@ export default async function BillsPage({ searchParams }: { searchParams: Promis
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {stat("बिले", String(live.length))}
         {stat("एकूण विक्री", fmtInr(sum()))}
-        {stat("रोख", fmtInr(sum("cash")))}
-        {stat("UPI / इतर", fmtInr(sum("upi") + sum("other")))}
+        {stat("रोख", fmtInr(cashT))}
+        {stat("UPI / इतर", fmtInr(upiT))}
+        {sum("unpaid") > 0 && stat("पैसे बाकी", fmtInr(sum("unpaid")))}
       </div>
       </div>
-      <BillsList bills={bills} settings={settings} canVoid={!isCounter} showBranch={isHead && !branchFilter} />
+      <BillsList bills={bills} settings={settings} canVoid={!isCounter} showBranch={isHead && !branchFilter} canCollect={!isHead} />
     </div>
   );
 }
