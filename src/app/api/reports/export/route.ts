@@ -4,7 +4,8 @@ import type { RowDataPacket } from "mysql2";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/session";
 import { parseRange } from "@/lib/dateRange";
-import { REPORT_LIST, runReport } from "@/lib/reports";
+import { REPORT_LIST, runReport, type Report } from "@/lib/reports";
+import { BOOKS, runBook, type BookId } from "@/lib/books";
 
 export const runtime = "nodejs";
 
@@ -13,13 +14,18 @@ export async function GET(req: NextRequest) {
   if (!s) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   if (s.role === "counter") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const sp = Object.fromEntries(req.nextUrl.searchParams);
+  // Accounting books (head office only): book_daybook, book_pnl, …
+  const book = sp.type?.startsWith("book_") ? BOOKS.find((b) => `book_${b.id}` === sp.type) : undefined;
   const meta = REPORT_LIST.find((r) => r.id === sp.type);
-  if (!meta || (meta.headOnly && s.role === "branch_admin")) return NextResponse.json({ error: "Bad report" }, { status: 400 });
+  if ((!meta && !book) || (meta?.headOnly && s.role === "branch_admin")) return NextResponse.json({ error: "Bad report" }, { status: 400 });
+  if (book && s.role !== "abnexa" && s.role !== "super_admin") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
-  const range = parseRange(sp);
+  let range = parseRange(sp);
+  if (book && sp.range === "fy") { const t = range.to; const [y, m] = t.split("-").map(Number); range = { from: `${m >= 4 ? y : y - 1}-04-01`, to: t, preset: "custom" }; }
+  if (book && sp.range === "lastfy") { const [y, m] = range.to.split("-").map(Number); const fy = m >= 4 ? y : y - 1; range = { from: `${fy - 1}-04-01`, to: `${fy}-03-31`, preset: "custom" }; }
   // A branch admin can only ever export their own branch.
   const branchId = s.role === "branch_admin" ? s.branchId : /^\d+$/.test(sp.branch ?? "") ? Number(sp.branch) : null;
-  const report = await runReport(meta.id, range, branchId);
+  const report: Report & { extra?: Report[] } = book ? await runBook(book.id as BookId, range.from, range.to, book.id === "balance" ? null : branchId, sp.acc) : await runReport(meta!.id, range, branchId);
 
   let branchName = "सर्व शाखा";
   if (branchId) {
@@ -59,7 +65,7 @@ export async function GET(req: NextRequest) {
       if (bold) { cell.font = { bold: true }; cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE8F4F3" } }; }
     });
   };
-  report.rows.forEach((r) => addRow(r));
+  report.rows.forEach((r) => addRow(r, ["head", "sub", "sub2", "total", "grand"].includes(String(r._style ?? ""))));
   if (report.totals) addRow(report.totals, true);
 
   report.columns.forEach((c, i) => {
@@ -67,6 +73,17 @@ export async function GET(req: NextRequest) {
     ws.getColumn(i + 1).width = Math.min(48, Math.max(12, maxLen + 3));
   });
   ws.autoFilter = { from: { row: 6, column: 1 }, to: { row: 6, column: n } };
+
+  // extra tables (e.g. profit per fish) on their own sheets
+  for (const x of report.extra ?? []) {
+    const xs = wb.addWorksheet(x.title.slice(0, 31));
+    const h = xs.addRow(x.columns.map((c) => c.label));
+    h.eachCell((c) => { c.font = { bold: true, color: { argb: "FFFFFFFF" } }; c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: navy } }; });
+    const put = (d: Record<string, string | number | null>, bold = false) => { const row = xs.addRow(x.columns.map((c) => d[c.key] ?? null)); x.columns.forEach((c, i) => { const cell = row.getCell(i + 1); if (c.kind === "kg" || c.kind === "inr" || c.kind === "int") cell.numFmt = fmt[c.kind]; if (bold) cell.font = { bold: true }; }); };
+    x.rows.forEach((r) => put(r, String(r._style ?? "") === "sub"));
+    if (x.totals) put(x.totals, true);
+    x.columns.forEach((_, i) => { xs.getColumn(i + 1).width = 16; });
+  }
 
   // Summary on a second sheet
   const sm = wb.addWorksheet("सारांश");

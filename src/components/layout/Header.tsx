@@ -21,6 +21,7 @@ const NAV_LINKS: NavLinkItem[] = [
   { href: "#signature", labelMr: "खासियत", labelEn: "Signature", labelHi: "खासियत" },
   { href: "#about", labelMr: "आमच्याबद्दल", labelEn: "About", labelHi: "हमारे बारे में" },
   { href: "#menu", labelMr: "मेनू", labelEn: "Menu", labelHi: "मेनू" },
+  { href: "/khajur", labelMr: "खजूर", labelEn: "Dates", labelHi: "खजूर" },
   { href: "#services", labelMr: "का निवडाल?", labelEn: "Why Us", labelHi: "हमें क्यों चुनें?" },
   { href: "#gallery", labelMr: "गॅलरी", labelEn: "Gallery", labelHi: "गैलरी" },
   { href: "#reviews", labelMr: "अभिप्राय", labelEn: "Reviews", labelHi: "समीक्षाएं" },
@@ -111,7 +112,7 @@ export function Header() {
 
   // Scroll-spy: highlight the menu link of the section currently in view
   useEffect(() => {
-    const ids = NAV_LINKS.map((l) => l.href.replace("#", ""));
+    const ids = NAV_LINKS.filter((l) => l.href.startsWith("#")).map((l) => l.href.replace("#", ""));
     const els = ids.map((id) => document.getElementById(id)).filter((e): e is HTMLElement => !!e);
     if (!els.length) return;
     const io = new IntersectionObserver(
@@ -221,11 +222,13 @@ export function Header() {
               return (
                 <a
                   key={link.href}
-                  href={link.href}
+                  href={link.href.startsWith("/") ? `/${locale}${link.href}` : link.href}
                   onClick={(e) => handleNavClick(e, link.href)}
-                  aria-current={active ? "location" : undefined}
+                  aria-current={active || pathname === link.href ? "page" : undefined}
                   className={`relative whitespace-nowrap rounded-full px-3 py-2 font-marathi-display text-[0.92rem] font-semibold leading-none transition-colors duration-200 ${
-                    active ? "text-[#0A9AD9]" : "text-[#071A24]/85 hover:text-[#0A9AD9]"
+                    link.href === "/khajur"
+                      ? `mx-0.5 bg-[#B7791F]/12 text-[#8A5A12] ring-1 ring-[#B7791F]/30 hover:bg-[#B7791F] hover:text-white ${pathname === "/khajur" ? "!bg-[#B7791F] !text-white" : ""}`
+                      : active ? "text-[#0A9AD9]" : "text-[#071A24]/85 hover:text-[#0A9AD9]"
                   }`}
                 >
                   {active && (
@@ -397,9 +400,9 @@ export function Header() {
                   {NAV_LINKS.map((link) => (
                     <a
                       key={link.href}
-                      href={link.href}
+                      href={link.href.startsWith("/") ? `/${locale}${link.href}` : link.href}
                       onClick={(e) => handleNavClick(e, link.href)}
-                      className="block px-4 py-3 rounded-xl text-base font-semibold font-marathi-display text-white/90 hover:text-[#6EC6F0] hover:bg-white/5 transition-colors"
+                      className={`block px-4 py-3 rounded-xl text-base font-semibold font-marathi-display transition-colors ${link.href === "/khajur" ? "bg-[#B7791F]/25 text-[#F6D9A8] hover:bg-[#B7791F]/40" : "text-white/90 hover:text-[#6EC6F0] hover:bg-white/5"}`}
                     >
                       {locale === "mr" ? link.labelMr : locale === "hi" ? link.labelHi : link.labelEn}
                     </a>

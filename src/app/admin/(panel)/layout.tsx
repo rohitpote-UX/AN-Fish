@@ -14,7 +14,12 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     isBranch ? [s.branchId ?? 0] : [],
   );
   const newOrders = Number(c[0]?.n ?? 0);
-  const [home, orders, accounts, wastage, ledger, reports, branchesHref, pos, bills, summary, settingsHref, dashboardHref, productsHref, usersHref, customersHref, expensesHref, purchasesHref, suppliersHref, cashHref, staffHref, transfersHref, fishHref] = await Promise.all([adminHref("/"), adminHref("/orders"), adminHref("/accounts"), adminHref("/wastage"), adminHref("/ledger"), adminHref("/reports"), adminHref("/branches"), adminHref("/pos"), adminHref("/bills"), adminHref("/stock-summary"), adminHref("/settings"), adminHref("/dashboard"), adminHref("/products"), adminHref("/users"), adminHref("/customers"), adminHref("/expenses"), adminHref("/purchases"), adminHref("/suppliers"), adminHref("/cash-closing"), adminHref("/staff"), adminHref("/transfers"), adminHref("/fish")]);
+  // New online khajur orders (head office only)
+  let newKhajur = 0;
+  if (s.role === "abnexa" || s.role === "super_admin") {
+    try { const [k] = await db().query<RowDataPacket[]>("SELECT COUNT(*) n FROM khajur_orders WHERE status='new'"); newKhajur = Number(k[0]?.n ?? 0); } catch {}
+  }
+  const [home, orders, accounts, wastage, ledger, reports, branchesHref, pos, bills, summary, settingsHref, dashboardHref, productsHref, usersHref, customersHref, expensesHref, purchasesHref, suppliersHref, cashHref, staffHref, transfersHref, fishHref, khajurHref, khajurProductsHref, khajurAccountsHref, booksHref] = await Promise.all([adminHref("/"), adminHref("/orders"), adminHref("/accounts"), adminHref("/wastage"), adminHref("/ledger"), adminHref("/reports"), adminHref("/branches"), adminHref("/pos"), adminHref("/bills"), adminHref("/stock-summary"), adminHref("/settings"), adminHref("/dashboard"), adminHref("/products"), adminHref("/users"), adminHref("/customers"), adminHref("/expenses"), adminHref("/purchases"), adminHref("/suppliers"), adminHref("/cash-closing"), adminHref("/staff"), adminHref("/transfers"), adminHref("/fish"), adminHref("/khajur"), adminHref("/khajur/products"), adminHref("/khajur/accounts"), adminHref("/books")]);
   const inv: NavGroup = { title: "स्टॉक", items: [
     { href: fishHref, label: "मासे व फोटो", icon: "fish", match: "/fish" },
     { href: wastage, label: "वाया गेलेला माल", icon: "wastage", match: "/wastage" },
@@ -52,6 +57,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           { href: summary, label: "शिल्लक स्टॉक", icon: "summary", match: "/stock-summary" },
           { href: bills, label: "बिले", icon: "bills", match: "/bills" },
           { href: reports, label: "रिपोर्ट्स", icon: "reports", match: "/reports" },
+          { href: booksHref, label: "हिशोब वह्या (CA)", icon: "books", match: "/books" },
           { href: settingsHref, label: "बिलिंग सेटिंग्ज", icon: "settings", match: "/settings" },
         ] },
         { title: "व्यवस्थापन", items: [
@@ -62,6 +68,11 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           { href: expensesHref, label: "खर्च", icon: "expenses", match: "/expenses" },
           { href: staffHref, label: "कर्मचारी", icon: "staff", match: "/staff" },
           { href: customersHref, label: "ग्राहक", icon: "customers", match: "/customers" },
+        ] },
+        { title: "खजूर (मुख्य कार्यालय)", items: [
+          { href: khajurHref, label: "खजूर ऑर्डर्स", icon: "khajur", badge: newKhajur, match: "/khajur" },
+          { href: khajurProductsHref, label: "खजूर उत्पादने", icon: "products", match: "/khajur/products" },
+          { href: khajurAccountsHref, label: "खजूर हिशोब", icon: "reports", match: "/khajur/accounts" },
         ] },
         inv,
         ...(s.role === "abnexa" ? [{ title: "प्रणाली", items: [{ href: accounts, label: "खाती", icon: "accounts" as const, match: "/accounts" }] }] : []),

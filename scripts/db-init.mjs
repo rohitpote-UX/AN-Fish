@@ -423,6 +423,106 @@ UPDATE bills SET cash_amount=IF(payment_mode='cash',total,0), upi_amount=IF(paym
   WHERE paid_at IS NULL AND payment_mode IN ('cash','upi','other');
 `);
 
+await conn.query(`
+-- खजूर (dates): a separate head-office business with its own products, online home-delivery orders and accounts.
+CREATE TABLE IF NOT EXISTS khajur_products (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  slug VARCHAR(80) NOT NULL UNIQUE,
+  name_mr VARCHAR(160) NOT NULL,
+  name_en VARCHAR(160) NOT NULL,
+  origin VARCHAR(80) NULL,                    -- e.g. सौदी अरेबिया / इराण
+  description VARCHAR(300) NULL,
+  unit_label VARCHAR(40) NOT NULL DEFAULT '1 kg',
+  price DECIMAL(10,2) NOT NULL DEFAULT 0,
+  mrp DECIMAL(10,2) NULL,
+  stock_qty INT NULL,                         -- NULL = not tracked
+  image_url VARCHAR(300) NULL,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  sort_order INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS khajur_images (
+  product_id INT PRIMARY KEY,
+  mime VARCHAR(40) NOT NULL,
+  data MEDIUMBLOB NOT NULL,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (product_id) REFERENCES khajur_products(id)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS khajur_orders (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  customer_name VARCHAR(120) NOT NULL,
+  customer_phone VARCHAR(15) NOT NULL,
+  address VARCHAR(400) NOT NULL,
+  area VARCHAR(120) NULL,
+  note VARCHAR(300) NULL,
+  subtotal DECIMAL(10,2) NOT NULL,
+  delivery_charge DECIMAL(10,2) NOT NULL DEFAULT 0,
+  total DECIMAL(10,2) NOT NULL,
+  status ENUM('new','confirmed','out_for_delivery','delivered','cancelled') NOT NULL DEFAULT 'new',
+  payment_mode ENUM('cod','upi','cash') NOT NULL DEFAULT 'cod',
+  paid_amount DECIMAL(10,2) NOT NULL DEFAULT 0,
+  paid_at TIMESTAMP NULL,
+  cancel_reason VARCHAR(200) NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  delivered_at TIMESTAMP NULL,
+  INDEX idx_ko_status (status, created_at)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS khajur_order_items (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  order_id INT NOT NULL,
+  product_id INT NOT NULL,
+  name VARCHAR(160) NOT NULL,
+  unit_label VARCHAR(40) NOT NULL,
+  qty INT NOT NULL,
+  price DECIMAL(10,2) NOT NULL,
+  amount DECIMAL(10,2) NOT NULL,
+  FOREIGN KEY (order_id) REFERENCES khajur_orders(id) ON DELETE CASCADE,
+  FOREIGN KEY (product_id) REFERENCES khajur_products(id)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS khajur_settings (
+  id TINYINT PRIMARY KEY,
+  whatsapp VARCHAR(20) NOT NULL DEFAULT '917666287015',
+  delivery_charge DECIMAL(8,2) NOT NULL DEFAULT 0,
+  free_above DECIMAL(10,2) NULL,              -- free delivery when the order is at least this much
+  delivery_note VARCHAR(200) NULL,
+  is_open TINYINT(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB;
+INSERT IGNORE INTO khajur_settings (id) VALUES (1);
+`);
+
+await conn.query(`
+-- Accounts (हिशोब वह्या). Day-to-day entries are derived automatically from bills, purchases, expenses, etc.
+-- These tables only hold what the shop software does not record by itself: opening balances, bank deposits,
+-- owner's capital / drawings, bank charges, loans… (manual vouchers) and any extra accounts.
+CREATE TABLE IF NOT EXISTS acc_accounts (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  grp ENUM('asset','liability','equity','income','expense') NOT NULL,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS acc_vouchers (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  day DATE NOT NULL,
+  kind VARCHAR(30) NOT NULL,             -- opening | contra | capital | drawings | payment | receipt | journal
+  branch_id INT NULL,
+  narration VARCHAR(250) NULL,
+  is_deleted TINYINT(1) NOT NULL DEFAULT 0,
+  created_by INT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_av_day (day)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS acc_voucher_lines (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  voucher_id INT NOT NULL,
+  account VARCHAR(60) NOT NULL,          -- account code, e.g. cash:1, bank, supplier:4, capital, c:7
+  debit DECIMAL(14,2) NOT NULL DEFAULT 0,
+  credit DECIMAL(14,2) NOT NULL DEFAULT 0,
+  FOREIGN KEY (voucher_id) REFERENCES acc_vouchers(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+`);
+
 // Fish list: read from the website's own catalogue so names stay identical.
 const species = readFileSync("src/data/species.ts", "utf8");
 const fishRe = /slug:\s*"([^"]+)",\s*nameMr:\s*"([^"]+)",\s*nameEn:\s*"([^"]+)",\s*category:\s*"([^"]+)"/g;

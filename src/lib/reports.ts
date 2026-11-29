@@ -33,6 +33,7 @@ export const REPORT_LIST: { id: string; title: string; desc: string; headOnly?: 
   { id: "staffpay", title: "पगार / उचल", desc: "कर्मचारीनुसार दिलेला पगार, उचल आणि तारखा" },
   { id: "expenses", title: "खर्च", desc: "प्रकारानुसार आणि शाखेनुसार खर्च" },
   { id: "customers", title: "ग्राहक", desc: "ग्राहकांची यादी आणि एकूण खरेदी (कालावधी लागू नाही)" },
+  { id: "khajur", title: "खजूर ऑर्डर्स (वेगळा हिशोब)", desc: "खजूर ऑनलाइन ऑर्डर्स: ग्राहक, माल, रक्कम, पैसे मिळाले / बाकी", headOnly: true },
   { id: "wastage", title: "वाया गेलेला माल", desc: "कारणानुसार वाया गेलेल्या मालाची यादी" },
 ];
 
@@ -199,6 +200,26 @@ export async function runReport(id: string, r: Range, branchId: number | null): 
       columns: [{ key: "id", label: "क्र.", kind: "text" }, { key: "day", label: "पाठवले", kind: "date" }, { key: "from", label: "कडून", kind: "text" }, { key: "to", label: "कडे", kind: "text" }, { key: "fish", label: "मासा", kind: "text" }, { key: "qty", label: "प्रमाण (kg)", kind: "kg" }, { key: "status", label: "स्थिती", kind: "text" }, { key: "received", label: "मिळाले", kind: "date" }, { key: "note", label: "टीप", kind: "text" }],
       rows: out, totals: { id: "एकूण", qty: kg },
       summary: [{ label: "हस्तांतरणे", value: String(new Set(live.map((x) => x.id)).size) }, { label: "एकूण माल", value: fmtKg(kg) }, { label: "वाटेत", value: fmtKg(live.filter((x) => x.status === "वाटेत").reduce((a, x) => a + x.qty, 0)) }],
+    };
+  }
+
+  if (id === "khajur") {
+    const IST = "DATE(CONVERT_TZ(o.created_at, @@session.time_zone, '+05:30'))";
+    const rows = await q(
+      `SELECT o.id, ${IST} AS d, o.customer_name, o.customer_phone, o.area, o.status, o.total, o.delivery_charge, o.paid_amount, o.payment_mode,
+         (SELECT GROUP_CONCAT(CONCAT(i.name, ' (', i.unit_label, ') x', i.qty) SEPARATOR ', ') FROM khajur_order_items i WHERE i.order_id=o.id) AS items
+       FROM khajur_orders o WHERE ${IST} BETWEEN ? AND ? ORDER BY o.id DESC LIMIT ${MAX_ROWS}`, [r.from, r.to]);
+    const ST: Record<string, string> = { new: "नवीन", confirmed: "कन्फर्म", out_for_delivery: "डिलिव्हरीसाठी", delivered: "पोहोचली", cancelled: "रद्द" };
+    const PM: Record<string, string> = { cod: "डिलिव्हरीवर रोख", upi: "UPI", cash: "रोख" };
+    const out = rows.map((x) => ({ id: `#${x.id}`, day: dayStr(x.d), customer: `${x.customer_name} · ${x.customer_phone}`, area: x.area ?? "", items: String(x.items ?? ""), status: ST[x.status] ?? x.status, total: num(x.total), paid: num(x.paid_amount), due: x.status === "cancelled" ? 0 : num(x.total) - num(x.paid_amount), mode: num(x.paid_amount) > 0 ? PM[x.payment_mode] ?? x.payment_mode : "—", _st: String(x.status) }));
+    const live = out.filter((x) => x._st !== "cancelled");
+    const sum = (f: (x: (typeof out)[number]) => number, list = live) => list.reduce((a, x) => a + f(x), 0);
+    const delivered = live.filter((x) => x._st === "delivered");
+    return {
+      id, title: "खजूर ऑर्डर्स",
+      columns: [{ key: "id", label: "ऑर्डर", kind: "text" }, { key: "day", label: "तारीख", kind: "date" }, { key: "customer", label: "ग्राहक", kind: "text" }, { key: "area", label: "परिसर", kind: "text" }, { key: "items", label: "माल", kind: "text" }, { key: "status", label: "स्थिती", kind: "text" }, { key: "total", label: "रक्कम", kind: "inr" }, { key: "paid", label: "मिळाले", kind: "inr" }, { key: "due", label: "बाकी", kind: "inr" }, { key: "mode", label: "पेमेंट", kind: "text" }],
+      rows: out.map(({ _st, ...rest }) => { void _st; return rest; }), totals: { id: "एकूण (रद्द वगळून)", total: sum((x) => x.total), paid: sum((x) => x.paid), due: sum((x) => x.due) },
+      summary: [{ label: "ऑर्डर्स", value: String(live.length) }, { label: "विक्री (पोहोचलेल्या)", value: fmtInr(sum((x) => x.total, delivered)) }, { label: "मिळालेले", value: fmtInr(sum((x) => x.paid)) }, { label: "बाकी", value: fmtInr(sum((x) => x.due)) }, { label: "रद्द", value: String(out.length - live.length) }],
     };
   }
 

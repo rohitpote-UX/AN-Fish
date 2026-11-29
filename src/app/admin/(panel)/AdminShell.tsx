@@ -7,19 +7,21 @@ import { usePathname } from "next/navigation";
 import {
   ArrowLeftRight,
   Fish,
+  Palmtree,
+  BookOpenCheck,
   ChevronRight, ClipboardList, KeyRound, LayoutDashboard, LogOut, Menu, PanelLeftClose, PanelLeftOpen,
   PackageCheck, BarChart3, Banknote, Boxes, Building2, Contact, Receipt, Settings, Truck, UserCog, Users, Wallet, ShoppingCart, Store, Trash2, History, X, type LucideIcon,
 } from "lucide-react";
 
 const ICONS: Record<string, LucideIcon> = {
-  dashboard: LayoutDashboard, branches: Store, stock: PackageCheck, orders: ClipboardList, accounts: KeyRound, wastage: Trash2, ledger: History, reports: BarChart3, pos: ShoppingCart, bills: Receipt, summary: PackageCheck, settings: Settings, products: Boxes, users: Users, customers: Contact, expenses: Wallet, purchases: Truck, suppliers: Building2, cash: Banknote, staff: UserCog, transfers: ArrowLeftRight, fish: Fish,
+  dashboard: LayoutDashboard, branches: Store, stock: PackageCheck, orders: ClipboardList, accounts: KeyRound, wastage: Trash2, ledger: History, reports: BarChart3, pos: ShoppingCart, bills: Receipt, summary: PackageCheck, settings: Settings, products: Boxes, users: Users, customers: Contact, expenses: Wallet, purchases: Truck, suppliers: Building2, cash: Banknote, staff: UserCog, transfers: ArrowLeftRight, fish: Fish, khajur: Palmtree, books: BookOpenCheck,
 };
 
 export type NavItem = { href: string; label: string; icon: keyof typeof ICONS; badge?: number; match: string };
 export type NavGroup = { title: string; items: NavItem[] };
 
 const CRUMBS: Record<string, string> = {
-  dashboard: "डॅशबोर्ड", purchases: "खरेदी", suppliers: "पुरवठादार", "cash-closing": "रोख बंद करणे", staff: "कर्मचारी", products: "उत्पादने", users: "वापरकर्ते", customers: "ग्राहक", expenses: "खर्च", "stock-summary": "शिल्लक स्टॉक", settings: "बिलिंग सेटिंग्ज", transfers: "स्टॉक हस्तांतरण", fish: "मासे व फोटो",
+  dashboard: "डॅशबोर्ड", purchases: "खरेदी", suppliers: "पुरवठादार", "cash-closing": "रोख बंद करणे", staff: "कर्मचारी", products: "उत्पादने", users: "वापरकर्ते", customers: "ग्राहक", expenses: "खर्च", "stock-summary": "शिल्लक स्टॉक", settings: "बिलिंग सेटिंग्ज", transfers: "स्टॉक हस्तांतरण", fish: "मासे व फोटो", khajur: "खजूर", books: "हिशोब वह्या",
   orders: "ऑर्डर्स", pos: "बिलिंग", bills: "बिले", reports: "रिपोर्ट्स", wastage: "वाया गेलेला माल", ledger: "स्टॉक नोंदवही", branches: "शाखा", new: "नवीन शाखा", accounts: "खाती", login: "लॉगिन",
 };
 
@@ -61,7 +63,10 @@ export function AdminShell({ groups, roleLabel, userName, homeHref, onLogout, ch
     });
   };
 
-  const active = (i: NavItem) => (i.match === "/" ? path === "/" : path === i.match || path.startsWith(i.match + "/"));
+  const hit = (m: string) => (m === "/" ? path === "/" : path === m || path.startsWith(m + "/"));
+  const allItems = groups.flatMap((g) => g.items);
+  // the most specific menu item wins (e.g. /khajur/products lights up «खजूर उत्पादने», not «खजूर ऑर्डर्स»)
+  const active = (i: NavItem) => hit(i.match) && !allItems.some((o) => o.match.length > i.match.length && o.match.startsWith(i.match) && hit(o.match));
   const segs = path.split("/").filter(Boolean);
   const crumbs = segs.map((s, i) => ({ label: CRUMBS[s] ?? (/^\d+$/.test(s) ? "तपशील" : s), last: i === segs.length - 1 }));
   const pageTitle = groups.flatMap((g) => g.items).find(active)?.label ?? crumbs.at(-1)?.label ?? "";
