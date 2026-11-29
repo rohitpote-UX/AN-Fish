@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Printer, Ban } from "lucide-react";
+import { Ban, Printer, Wallet } from "lucide-react";
 import type { BillData } from "@/lib/pos";
 import { ReceiptDialog } from "../pos/ReceiptDialog";
 import type { BranchSettings } from "@/lib/branchSettings";
@@ -24,38 +24,80 @@ export function BillsList({ bills, settings, canVoid, showBranch, canCollect = f
     });
   };
 
+  const [filter, setFilter] = useState<"all" | "unpaid" | "paid" | "void">("all");
   if (bills.length === 0) return <p className="rounded-2xl bg-white p-12 text-center print:hidden text-[#7A8794] shadow-sm ring-1 ring-[#172B3A]/8">या दिवशी बिल नाही.</p>;
+  const groups = {
+    all: bills,
+    unpaid: bills.filter((b) => !b.isVoid && !b.paid),
+    paid: bills.filter((b) => !b.isVoid && b.paid),
+    void: bills.filter((b) => b.isVoid),
+  };
+  const shown = groups[filter];
+  const tabs = [["all", "सर्व"], ["unpaid", "पैसे बाकी"], ["paid", "पैसे मिळाले"], ["void", "रद्द"]] as const;
+  const kg = (q: number) => q.toFixed(3).replace(/\.?0+$/, "");
+  const status = (b: BillData) => b.isVoid
+    ? <span className="rounded-full bg-red-100 px-2.5 py-1 text-xs font-bold text-red-700">रद्द</span>
+    : !b.paid
+      ? <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800">पैसे बाकी</span>
+      : <span className="inline-flex flex-col items-start"><span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-700">{MODE[b.mode]}</span>{b.mode === "split" && <span className="mt-0.5 text-[11px] font-semibold text-[#7A8794]">रोख {inr(b.cash)} + UPI {inr(b.upi)}</span>}</span>;
+  const actions = (b: BillData) => (
+    <div className="flex items-center justify-end gap-1.5">
+      {canCollect && !b.isVoid && !b.paid && <button onClick={() => setOpen(b)} className="flex !min-h-0 h-9 items-center gap-1.5 rounded-lg bg-[#16A36A] px-3 text-sm font-bold text-white hover:brightness-110"><Wallet className="size-4" /> पैसे घ्या</button>}
+      <button onClick={() => setOpen(b)} aria-label="पाहा / प्रिंट" title="पाहा / प्रिंट" className="grid size-9 !min-h-0 place-items-center rounded-lg bg-[#071D2B] text-white hover:bg-[#0EA5A0]"><Printer className="size-4" /></button>
+      {canVoid && !b.isVoid && <button onClick={() => voidIt(b)} disabled={pending} aria-label="रद्द" title="बिल रद्द करा" className="grid size-9 !min-h-0 place-items-center rounded-lg text-red-600 ring-1 ring-red-200 hover:bg-red-50"><Ban className="size-4" /></button>}
+    </div>
+  );
   return (
     <>
       {err && <p role="alert" className="mb-3 rounded-lg print:hidden bg-[#DC5252]/10 px-4 py-2 text-sm font-bold text-[#DC5252]">{err}</p>}
-      <ul className="grid gap-3 print:hidden lg:grid-cols-2">
-        {bills.map((b) => (
-          <li key={b.id} className={`rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#172B3A]/8 ${b.isVoid ? "opacity-60" : ""}`}>
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-lg font-extrabold">बिल क्र. {b.billNo} <span className="text-sm font-semibold text-[#7A8794]">· {b.time}</span></p>
-                {showBranch && <p className="text-xs font-semibold text-[#7A8794]">{b.branchName}</p>}
-              </div>
-              <div className="text-right">
-                <p className={`text-xl font-extrabold tabular-nums ${b.isVoid ? "line-through" : ""}`}>{inr(b.total)}</p>
-                <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${b.isVoid ? "bg-red-100 text-red-700" : !b.paid ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-700"}`}>{b.isVoid ? "रद्द" : MODE[b.mode]}</span>
-                {!b.isVoid && b.mode === "split" && <p className="mt-0.5 text-[11px] font-semibold text-[#7A8794]">रोख {inr(b.cash)} + UPI {inr(b.upi)}</p>}
-              </div>
-            </div>
-            <p className="mt-2 text-sm text-[#172B3A]/75">{b.items.map((i) => `${i.name} ${i.qty.toFixed(3).replace(/\.?0+$/, "")}kg`).join(", ")}</p>
-            {b.isVoid && b.voidReason && <p className="mt-1 text-xs font-semibold text-red-700">कारण: {b.voidReason}</p>}
-            <div className="mt-3 flex gap-2">
-              <button onClick={() => setOpen(b)} className="flex !min-h-0 h-10 items-center gap-1.5 rounded-lg bg-[#071D2B] px-4 text-sm font-bold text-white hover:bg-[#0EA5A0]"><Printer className="size-4" /> पाहा / प्रिंट</button>
-              {canCollect && !b.isVoid && !b.paid && (
-                <button onClick={() => setOpen(b)} className="flex !min-h-0 h-10 items-center gap-1.5 rounded-lg bg-[#16A36A] px-4 text-sm font-bold text-white hover:brightness-110">पैसे घ्या</button>
-              )}
-              {canVoid && !b.isVoid && (
-                <button onClick={() => voidIt(b)} disabled={pending} className="flex !min-h-0 h-10 items-center gap-1.5 rounded-lg border border-red-200 px-3 text-sm font-bold text-red-600 hover:bg-red-50"><Ban className="size-4" /> रद्द</button>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
+      <section className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-[#172B3A]/8 print:hidden">
+        <div className="flex flex-wrap gap-2 border-b border-[#172B3A]/8 p-3">
+          {tabs.map(([k, label]) => (
+            <button key={k} onClick={() => setFilter(k)} className={`flex !min-h-0 h-9 items-center gap-2 rounded-full px-4 text-sm font-bold ${filter === k ? "bg-[#071D2B] text-white" : "bg-[#172B3A]/5 text-[#172B3A]/70 hover:bg-[#172B3A]/10"}`}>
+              {label} <span className={`rounded-full px-1.5 text-xs ${filter === k ? "bg-white/20" : k === "unpaid" && groups.unpaid.length ? "bg-amber-200 text-amber-900" : "bg-white"}`}>{groups[k].length}</span>
+            </button>
+          ))}
+        </div>
+        {shown.length === 0 ? <p className="p-10 text-center text-[#7A8794]">या यादीत बिल नाही.</p> : (
+          <>
+            {/* desktop: table */}
+            <table className="hidden w-full text-left text-sm md:table">
+              <thead><tr className="bg-[#F5F7FA] text-xs font-bold text-[#7A8794]"><th className="px-4 py-3">बिल क्र.</th><th className="px-3">वेळ</th>{showBranch && <th className="px-3">शाखा</th>}<th className="px-3">माल</th><th className="px-3 text-right">रक्कम</th><th className="px-3">पेमेंट</th><th className="px-4" /></tr></thead>
+              <tbody>
+                {shown.map((b) => (
+                  <tr key={b.id} className={`border-t border-[#172B3A]/6 align-middle hover:bg-[#F7F9FA] ${b.isVoid ? "opacity-55" : ""}`}>
+                    <td className="px-4 py-3"><span className="grid size-10 place-items-center rounded-xl bg-[#071D2B]/6 text-base font-extrabold">{b.billNo}</span></td>
+                    <td className="px-3 py-3 font-semibold tabular-nums text-[#172B3A]/80">{b.time}</td>
+                    {showBranch && <td className="px-3 py-3 text-xs font-semibold text-[#7A8794]">{b.branchName}</td>}
+                    <td className="max-w-[340px] px-3 py-3">
+                      <p className="text-[#172B3A]/85">{b.items.map((i) => `${i.name} ${kg(i.qty)} kg`).join(", ")}</p>
+                      {(b.customerName || b.customerPhone) && <p className="text-xs text-[#7A8794]">{[b.customerName, b.customerPhone].filter(Boolean).join(" · ")}</p>}
+                      {b.isVoid && b.voidReason && <p className="text-xs font-semibold text-red-700">कारण: {b.voidReason}</p>}
+                    </td>
+                    <td className="px-3 py-3 text-right"><span className={`text-lg font-extrabold tabular-nums ${b.isVoid ? "line-through" : ""}`}>{inr(b.total)}</span>{b.discount > 0 && <p className="text-[11px] font-semibold text-[#7A8794]">सूट {inr(b.discount)}</p>}</td>
+                    <td className="px-3 py-3">{status(b)}</td>
+                    <td className="px-4 py-3">{actions(b)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {/* phones: cards */}
+            <ul className="divide-y divide-[#172B3A]/6 md:hidden">
+              {shown.map((b) => (
+                <li key={b.id} className={`p-4 ${b.isVoid ? "opacity-55" : ""}`}>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-xl bg-[#071D2B]/6 font-extrabold">{b.billNo}</span><div><p className="font-bold tabular-nums">{b.time}</p>{showBranch && <p className="text-xs text-[#7A8794]">{b.branchName}</p>}</div></div>
+                    <div className="text-right"><p className={`text-lg font-extrabold tabular-nums ${b.isVoid ? "line-through" : ""}`}>{inr(b.total)}</p>{status(b)}</div>
+                  </div>
+                  <p className="mt-2 text-sm text-[#172B3A]/80">{b.items.map((i) => `${i.name} ${kg(i.qty)} kg`).join(", ")}</p>
+                  {b.isVoid && b.voidReason && <p className="mt-1 text-xs font-semibold text-red-700">कारण: {b.voidReason}</p>}
+                  <div className="mt-3">{actions(b)}</div>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
       {open && <ReceiptDialog key={open.id} canCollect={canCollect} bill={open} settings={settings[open.branchId] ?? settings[0]} onClose={() => setOpen(null)} />}
     </>
   );

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Banknote, Clock, IndianRupee, Receipt, Smartphone } from "lucide-react";
 import { adminHref, requireAnySession, todayIST } from "@/lib/adminAuth";
 import { loadBills } from "@/lib/pos";
 import { DEFAULT_SETTINGS, getBranchSettings, type BranchSettings } from "@/lib/branchSettings";
@@ -27,8 +28,12 @@ export default async function BillsPage({ searchParams }: { searchParams: Promis
   const cashT = live.reduce((a, b) => a + b.cash, 0), upiT = live.reduce((a, b) => a + b.upi + b.other, 0);
   const base = await adminHref("/bills");
   const [branches] = isHead ? await db().query<RowDataPacket[]>("SELECT id, name FROM branches ORDER BY id") : [[] as RowDataPacket[]];
-  const stat = (label: string, value: string) => (
-    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#172B3A]/8"><p className="text-xs font-bold text-[#7A8794]">{label}</p><p className="mt-1 text-xl font-extrabold tabular-nums">{value}</p></div>
+  const unpaidT = sum("unpaid");
+  const stat = (Icon: typeof Receipt, label: string, value: string, tone: string, sub?: string, hot = false) => (
+    <div className={`flex items-center gap-3 rounded-2xl p-4 shadow-sm ring-1 ${hot ? "bg-amber-50 ring-amber-300" : "bg-white ring-[#172B3A]/8"}`}>
+      <span className="grid size-11 shrink-0 place-items-center rounded-xl" style={{ background: `${tone}1A`, color: tone }}><Icon className="size-5" /></span>
+      <div className="min-w-0"><p className="text-xs font-bold text-[#7A8794]">{label}</p><p className={`text-xl font-extrabold tabular-nums ${hot ? "text-amber-800" : ""}`}>{value}</p>{sub && <p className="truncate text-[11px] font-semibold text-[#7A8794]">{sub}</p>}</div>
+    </div>
   );
 
   return (
@@ -38,7 +43,7 @@ export default async function BillsPage({ searchParams }: { searchParams: Promis
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold">{isCounter ? "आजची बिले" : "बिले"}</h1>
-          <p className="text-sm text-[#7A8794]">{day} · काउंटरवर बनवलेली बिले. जुने बिल पुन्हा प्रिंट करता येते.</p>
+          <p className="text-sm text-[#7A8794]">{day.split("-").reverse().join("/")} · काउंटरवर बनवलेली बिले. जुने बिल पुन्हा प्रिंट करता येते.</p>
         </div>
         {!isCounter && (
           <form action={base} className="flex items-center gap-2">
@@ -54,12 +59,12 @@ export default async function BillsPage({ searchParams }: { searchParams: Promis
           {branches.map((b) => <Link key={b.id} href={`${base}?day=${day}&branch=${b.id}`} className={`rounded-full px-3.5 py-2 text-sm font-bold ${branchFilter === b.id ? "bg-[#071D2B] text-white" : "bg-white ring-1 ring-[#172B3A]/12"}`}>{String(b.name).replace(/^ए एन फिश वर्ल्ड\s*—\s*/, "")}</Link>)}
         </div>
       )}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {stat("बिले", String(live.length))}
-        {stat("एकूण विक्री", fmtInr(sum()))}
-        {stat("रोख", fmtInr(cashT))}
-        {stat("UPI / इतर", fmtInr(upiT))}
-        {sum("unpaid") > 0 && stat("पैसे बाकी", fmtInr(sum("unpaid")))}
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5 [&>*:last-child]:col-span-2 md:[&>*:last-child]:col-span-1">
+        {stat(Receipt, "बिले", String(live.length), "#071D2B", bills.length > live.length ? `${bills.length - live.length} रद्द` : undefined)}
+        {stat(IndianRupee, "एकूण विक्री", fmtInr(sum()), "#0EA5A0")}
+        {stat(Banknote, "रोख", fmtInr(cashT), "#16A36A")}
+        {stat(Smartphone, "UPI / इतर", fmtInr(upiT), "#3B82C4")}
+        {stat(Clock, "पैसे बाकी", fmtInr(unpaidT), "#D97706", unpaidT > 0 ? `${live.filter((x) => !x.paid).length} बिले` : "सर्व पैसे मिळाले", unpaidT > 0)}
       </div>
       </div>
       <BillsList bills={bills} settings={settings} canVoid={!isCounter} showBranch={isHead && !branchFilter} canCollect={!isHead} />
