@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { warmUpPrinter } from "@/lib/btPrinter";
 import Image from "next/image";
 import { Delete, Loader2, Pencil, Printer, Search, ShoppingCart, Trash2, Wallet, X } from "lucide-react";
@@ -31,6 +31,22 @@ export function PosTerminal({ fish, settings, unpaid }: { fish: PosFish[]; setti
   const [pending, start] = useTransition();
 
   useEffect(() => { void warmUpPrinter(); }, []); // reconnect the saved Bluetooth printer so the first bill prints at once
+  // Desktop: the bill panel always fits between its top edge and the bottom of the screen,
+  // so «बिल प्रिंट करा» / «पैसे घ्या» never go below the fold — only the item list scrolls.
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [panelH, setPanelH] = useState<number | null>(null);
+  useEffect(() => {
+    const fit = () => {
+      const el = panelRef.current;
+      if (!el || !window.matchMedia("(min-width: 1024px)").matches) { setPanelH(null); return; }
+      const top = Math.max(el.getBoundingClientRect().top, 80);
+      setPanelH(Math.max(420, window.innerHeight - top - 12));
+    };
+    const raf = requestAnimationFrame(fit);
+    window.addEventListener("scroll", fit, { passive: true });
+    window.addEventListener("resize", fit);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("scroll", fit); window.removeEventListener("resize", fit); };
+  }, [unpaid.length]);
   const byId = useMemo(() => new Map(fish.map((f) => [f.id, f])), [fish]);
   const cats = useMemo(() => [...new Set(fish.map((f) => f.category).filter(Boolean))] as string[], [fish]);
   const shown = fish.filter((f) => (cat === "all" || f.category === cat) && (!search || f.nameMr.includes(search) || f.nameEn.toLowerCase().includes(search.toLowerCase())));
@@ -106,14 +122,15 @@ export function PosTerminal({ fish, settings, unpaid }: { fish: PosFish[]; setti
         })}
       </div>
 
-      <div className="space-y-3 border-t border-[#172B3A]/10 p-4">
-        <div className="flex items-center justify-between text-sm font-semibold"><span className="text-[#7A8794]">एकूण</span><span className="tabular-nums">{inr(subtotal)}</span></div>
-        <label className="flex items-center justify-between gap-3 text-sm font-semibold">
-          <span className="text-[#7A8794]">सूट (₹)</span>
-          <input value={discount} onChange={(e) => setDiscount(e.target.value.replace(/[^\d]/g, ""))} inputMode="numeric" placeholder="0" className="h-11 w-28 rounded-lg border border-[#172B3A]/15 px-3 text-right text-base tabular-nums outline-none focus:border-[#0EA5A0]" />
-        </label>
-        <div className="flex items-center justify-between rounded-xl bg-[#071D2B] px-4 py-3 text-white">
-          <span className="font-bold">देय रक्कम</span><span className="text-3xl font-extrabold tabular-nums">{inr(total)}</span>
+      <div className="shrink-0 space-y-2.5 border-t border-[#172B3A]/10 p-3.5">
+        <div className="flex items-center justify-between gap-3 text-sm font-semibold">
+          <span className="text-[#7A8794]">एकूण <b className="tabular-nums text-[#172B3A]">{inr(subtotal)}</b></span>
+          <label className="flex items-center gap-2"><span className="text-[#7A8794]">सूट ₹</span>
+            <input value={discount} onChange={(e) => setDiscount(e.target.value.replace(/[^\d]/g, ""))} inputMode="numeric" placeholder="0" className="!min-h-0 h-10 w-24 rounded-lg border border-[#172B3A]/15 px-3 text-right text-base tabular-nums outline-none focus:border-[#0EA5A0]" />
+          </label>
+        </div>
+        <div className="flex items-center justify-between rounded-xl bg-[#071D2B] px-4 py-2.5 text-white">
+          <span className="font-bold">देय रक्कम</span><span className="text-[28px] font-extrabold leading-tight tabular-nums">{inr(total)}</span>
         </div>
         <details className="rounded-xl bg-[#F5F7FA] px-3 py-2 text-sm">
           <summary className="cursor-pointer font-bold text-[#7A8794]">ग्राहकाचे नाव / मोबाईल (ऐच्छिक)</summary>
@@ -124,11 +141,11 @@ export function PosTerminal({ fish, settings, unpaid }: { fish: PosFish[]; setti
         </details>
         {error && <p role="alert" className="rounded-lg bg-[#DC5252]/10 px-3 py-2 text-sm font-bold text-[#DC5252]">{error}</p>}
         <div className="grid grid-cols-2 gap-2">
-          <button onClick={() => checkout("print")} disabled={cart.length === 0 || pending} className="flex h-16 flex-col items-center justify-center rounded-2xl bg-[#071D2B] text-white shadow-lg hover:bg-[#0EA5A0] disabled:opacity-50">
+          <button onClick={() => checkout("print")} disabled={cart.length === 0 || pending} className="flex h-14 flex-col items-center justify-center rounded-2xl bg-[#071D2B] text-white shadow-lg hover:bg-[#0EA5A0] disabled:opacity-50">
             <span className="flex items-center gap-2 text-lg font-extrabold">{pending && next === "print" ? <Loader2 className="size-5 animate-spin" /> : <Printer className="size-5" />} बिल प्रिंट करा</span>
             <span className="text-xs font-semibold text-white/60">पैसे नंतर घ्या</span>
           </button>
-          <button onClick={() => checkout("pay")} disabled={cart.length === 0 || pending} className="flex h-16 flex-col items-center justify-center rounded-2xl bg-[#16A36A] text-white shadow-lg hover:brightness-110 disabled:opacity-50">
+          <button onClick={() => checkout("pay")} disabled={cart.length === 0 || pending} className="flex h-14 flex-col items-center justify-center rounded-2xl bg-[#16A36A] text-white shadow-lg hover:brightness-110 disabled:opacity-50">
             <span className="flex items-center gap-2 text-lg font-extrabold">{pending && next === "pay" ? <Loader2 className="size-5 animate-spin" /> : <Wallet className="size-5" />} पैसे घ्या</span>
             <span className="text-sm font-extrabold tabular-nums text-white/85">{inr(total)}</span>
           </button>
@@ -190,7 +207,7 @@ export function PosTerminal({ fish, settings, unpaid }: { fish: PosFish[]; setti
         </div>
 
         {/* Cart: side panel on desktop, slide-up sheet on phones */}
-        <div className={`lg:sticky lg:top-20 lg:block lg:h-[calc(100vh-9.5rem)] ${cartOpen ? "fixed inset-x-0 bottom-0 top-16 z-40 bg-[#F5F7FA] p-3" : "hidden"}`}>{cartPanel}</div>
+        <div ref={panelRef} style={panelH ? { height: panelH } : undefined} className={`lg:sticky lg:top-20 lg:block lg:h-[calc(100vh-6rem)] ${cartOpen ? "fixed inset-x-0 bottom-0 top-16 z-40 bg-[#F5F7FA] p-3" : "hidden"}`}>{cartPanel}</div>
       </div>
 
       {/* phone: cart bar */}

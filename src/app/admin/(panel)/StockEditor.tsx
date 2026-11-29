@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, CopyCheck, Fish, Loader2, Plus, Search, X } from "lucide-react";
 import { addFishToStockAction, saveStockAction, type NewFishState, type SaveState } from "./stock-actions";
+import { FishPhoto, PhotoPicker } from "./fish/FishPhoto";
 
 export type StockRow = {
   fishId: number;
@@ -18,6 +19,7 @@ export type StockRow = {
   soldOut: boolean;
   category?: string | null;
   prevLeft?: number | null; // what was left on the previous stock day
+  image?: string | null;
 };
 type Vals = { price: string; opening: string; added: string; closing: string; soldOut: boolean };
 type Filter = "all" | "stock" | "low" | "out" | "empty";
@@ -47,8 +49,10 @@ function Row({ r, v, set, usesBills, lowKg, prevLabel, flash, hidden }: { r: Sto
     <tr id={`fish-${r.fishId}`} className={`border-t border-[#071C2C]/8 align-middle transition-colors duration-700 max-md:block max-md:py-3 ${flash ? "bg-[#16A36A]/12" : ""} ${hidden ? "!hidden" : ""}`}>
       <td className="px-3 py-2 max-md:block">
         <input type="hidden" name="fishId" value={r.fishId} />
-        <p className="font-bold leading-tight">{r.nameMr}</p>
-        <p className="text-xs text-[#071C2C]/55">{r.nameEn}</p>
+        <div className="flex items-center gap-2.5">
+          <FishPhoto fishId={r.fishId} name={r.nameMr} image={r.image ?? null} size={44} />
+          <div className="min-w-0"><p className="font-bold leading-tight">{r.nameMr}</p><p className="text-xs text-[#071C2C]/55">{r.nameEn}</p></div>
+        </div>
       </td>
       <td className="px-2 py-2 max-md:inline-block max-md:w-1/2">
         <label className={lbl}>भाव ₹/किलो</label>
@@ -100,6 +104,9 @@ function NewFishDialog({ branchId, categories, onClose, onAdded }: { branchId: n
   const [cat, setCat] = useState(categories[0]?.slug ?? "sea");
   const [price, setPrice] = useState("");
   const [qty, setQty] = useState("");
+  const fileRef = useRef<HTMLInputElement>(null);
+  // put the compressed photo into the form's file input, so it is sent with the rest of the form
+  const setPhoto = (f: File | null) => { if (!fileRef.current) return; const dt = new DataTransfer(); if (f) dt.items.add(f); fileRef.current.files = dt.files; };
   const [st, action, pending] = useActionState<NewFishState, FormData>(async (p, f) => { const r = await addFishToStockAction(branchId, p, f); if (r.ok && r.fishId) onAdded(r.fishId); return r; }, {});
   const inp = "h-12 w-full rounded-xl border border-[#172B3A]/12 bg-white px-3.5 text-base outline-none focus:border-[#0EA5A0] focus:ring-4 focus:ring-[#0EA5A0]/15";
   const l = "mb-1.5 block text-xs font-bold text-[#7A8794]";
@@ -114,6 +121,8 @@ function NewFishDialog({ branchId, categories, onClose, onAdded }: { branchId: n
           <label className="block"><span className={l}>माशाचे नाव (मराठी)</span><input name="nameMr" required autoFocus className={inp} placeholder="उदा. हलवा" /></label>
           <label className="block"><span className={l}>Name (English)</span><input name="nameEn" required className={inp} placeholder="e.g. Black Pomfret" /></label>
         </div>
+        <div className="mt-4"><PhotoPicker onChange={setPhoto} /></div>
+        <input ref={fileRef} type="file" name="image" accept="image/*" className="hidden" tabIndex={-1} aria-hidden />
         <input type="hidden" name="category" value={cat} />
         <p className={`${l} mt-4`}>प्रकार</p>
         <div className="grid grid-cols-3 gap-2">

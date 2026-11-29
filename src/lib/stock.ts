@@ -3,6 +3,7 @@ import type { RowDataPacket } from "mysql2";
 import { db } from "@/lib/db";
 import { todayIST } from "@/lib/adminAuth";
 import type { StockRow } from "@/app/admin/(panel)/StockEditor";
+import { SPECIES_LIST } from "@/data/species";
 
 /** Today's rows for a branch; price defaults to the latest earlier price so admins don't retype it. */
 export type StockSheet = { day: string; rows: StockRow[]; usesBills: boolean; prevDay: string | null; categories: { slug: string; name: string }[]; lowKg: number };
@@ -10,7 +11,7 @@ export type StockSheet = { day: string; rows: StockRow[]; usesBills: boolean; pr
 export async function loadStock(branchId: number): Promise<StockSheet> {
   const day = todayIST();
   const [r] = await db().query<RowDataPacket[]>(
-    `SELECT f.id, f.name_mr, f.name_en, f.category,
+    `SELECT f.id, f.slug, f.image_url, f.name_mr, f.name_en, f.category,
         t.price_per_kg AS t_price, t.opening_kg, t.added_kg, t.transfer_kg, t.closing_kg, t.sold_out,
         (SELECT COALESCE(SUM(w.qty_kg),0) FROM wastage w WHERE w.branch_id=? AND w.fish_id=f.id AND w.day=? AND w.is_deleted=0) AS wastage,
         (SELECT COALESCE(SUM(bi.qty_kg),0) FROM bill_items bi JOIN bills bl ON bl.id=bi.bill_id WHERE bl.branch_id=? AND bi.fish_id=f.id AND bl.bill_day=? AND bl.is_void=0) AS billed,
@@ -53,6 +54,7 @@ export async function loadStock(branchId: number): Promise<StockSheet> {
       billed: Number(x.billed ?? 0),
       soldOut: !!x.sold_out,
       category: x.category ?? null,
+      image: x.image_url || SPECIES_LIST.find((sp) => sp.slug === x.slug)?.image || null,
       prevLeft: prevLeft.has(Number(x.id)) ? prevLeft.get(Number(x.id))! : null,
     })),
   };

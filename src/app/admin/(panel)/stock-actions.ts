@@ -5,6 +5,7 @@ import type { RowDataPacket } from "mysql2";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { canAccessBranch, requireSession, todayIST } from "@/lib/adminAuth";
+import { checkFishImage, storeFishImage } from "@/lib/fishImage";
 
 const Row = z.object({
   fishId: z.coerce.number().int().positive(),
@@ -117,8 +118,12 @@ export async function addFishToStockAction(branchId: number, _p: NewFishState, f
   const p = NewFish.safeParse({ nameMr: form.get("nameMr"), nameEn: form.get("nameEn"), category: form.get("category"), price: form.get("price") || 0, kg: form.get("kg") || 0 });
   if (!p.success) return { error: "मराठी व English नाव (किमान २ अक्षरे), प्रकार, भाव आणि वजन तपासा" };
   const d = p.data;
+  const photo = form.get("image");
+  const hasPhoto = photo instanceof File && photo.size > 0;
+  if (hasPhoto) { const e = checkFishImage(photo); if (e) return { error: e }; }
   const day = todayIST();
   const conn = await db().getConnection();
+  let created: { id: number; name: string } | null = null;
   try {
     await conn.beginTransaction();
     const [cat] = await conn.query<RowDataPacket[]>("SELECT slug FROM categories WHERE slug=?", [d.category]);
@@ -146,12 +151,15 @@ export async function addFishToStockAction(branchId: number, _p: NewFishState, f
       if (d.kg > 0) await conn.query("INSERT INTO stock_movements (branch_id, fish_id, day, kind, prev_value, new_value, reason, created_by) VALUES (?,?,?,'arrival',0,?,'नवीन मासा',?)", [branchId, fishId, day, d.kg, s.uid]);
     }
     await conn.commit();
-    revalidatePath("/admin", "layout");
-    return { ok: `${d.nameMr} जोडला`, fishId };
+    created = { id: fishId, name: d.nameMr };
   } catch {
     await conn.rollback();
     return { error: "मासा जोडता आला नाही, पुन्हा प्रयत्न करा" };
   } finally {
     conn.release();
   }
+  if (!created) return { error: "मासा जोडता आला नाही, पुन्हा प्रयत्न करा" };
+  if (hasPhoto) await storeFishImage(created.id, photo as File, s.uid);
+  revalidatePath("/", "layout");
+  return { ok: `${created.name} जोडला`, fishId: created.id };
 }

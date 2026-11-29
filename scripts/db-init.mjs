@@ -390,6 +390,15 @@ CREATE TABLE IF NOT EXISTS stock_transfers (
   FOREIGN KEY (from_branch_id) REFERENCES branches(id),
   FOREIGN KEY (to_branch_id) REFERENCES branches(id)
 ) ENGINE=InnoDB;
+-- One photo per fish, shared by every branch and the website. Kept in the database so it works on any host.
+CREATE TABLE IF NOT EXISTS fish_images (
+  fish_id INT PRIMARY KEY,
+  mime VARCHAR(40) NOT NULL,
+  data MEDIUMBLOB NOT NULL,
+  updated_by INT NULL,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (fish_id) REFERENCES fish_items(id)
+) ENGINE=InnoDB;
 CREATE TABLE IF NOT EXISTS stock_transfer_items (
   id INT AUTO_INCREMENT PRIMARY KEY,
   transfer_id INT NOT NULL,

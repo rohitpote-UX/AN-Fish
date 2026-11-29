@@ -14,8 +14,9 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     isBranch ? [s.branchId ?? 0] : [],
   );
   const newOrders = Number(c[0]?.n ?? 0);
-  const [home, orders, accounts, wastage, ledger, reports, branchesHref, pos, bills, summary, settingsHref, dashboardHref, productsHref, usersHref, customersHref, expensesHref, purchasesHref, suppliersHref, cashHref, staffHref, transfersHref] = await Promise.all([adminHref("/"), adminHref("/orders"), adminHref("/accounts"), adminHref("/wastage"), adminHref("/ledger"), adminHref("/reports"), adminHref("/branches"), adminHref("/pos"), adminHref("/bills"), adminHref("/stock-summary"), adminHref("/settings"), adminHref("/dashboard"), adminHref("/products"), adminHref("/users"), adminHref("/customers"), adminHref("/expenses"), adminHref("/purchases"), adminHref("/suppliers"), adminHref("/cash-closing"), adminHref("/staff"), adminHref("/transfers")]);
+  const [home, orders, accounts, wastage, ledger, reports, branchesHref, pos, bills, summary, settingsHref, dashboardHref, productsHref, usersHref, customersHref, expensesHref, purchasesHref, suppliersHref, cashHref, staffHref, transfersHref, fishHref] = await Promise.all([adminHref("/"), adminHref("/orders"), adminHref("/accounts"), adminHref("/wastage"), adminHref("/ledger"), adminHref("/reports"), adminHref("/branches"), adminHref("/pos"), adminHref("/bills"), adminHref("/stock-summary"), adminHref("/settings"), adminHref("/dashboard"), adminHref("/products"), adminHref("/users"), adminHref("/customers"), adminHref("/expenses"), adminHref("/purchases"), adminHref("/suppliers"), adminHref("/cash-closing"), adminHref("/staff"), adminHref("/transfers"), adminHref("/fish")]);
   const inv: NavGroup = { title: "स्टॉक", items: [
+    { href: fishHref, label: "मासे व फोटो", icon: "fish", match: "/fish" },
     { href: wastage, label: "वाया गेलेला माल", icon: "wastage", match: "/wastage" },
     { href: transfersHref, label: "स्टॉक हस्तांतरण", icon: "transfers", match: "/transfers" },
     { href: ledger, label: "स्टॉक नोंदवही", icon: "ledger", match: "/ledger" },
