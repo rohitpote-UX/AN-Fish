@@ -98,3 +98,60 @@ export async function saveStockAction(branchId: number, _p: SaveState, form: For
   revalidatePath("/admin", "layout");
   return { ok: true, at: new Date().toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false }) };
 }
+
+// ---------------------------------------------------------------------------------------------
+// Add a brand-new fish straight from the stock sheet (it joins the shared fish list of all branches)
+// ---------------------------------------------------------------------------------------------
+const NewFish = z.object({
+  nameMr: z.string().trim().min(2).max(160),
+  nameEn: z.string().trim().min(2).max(160),
+  category: z.string().trim().min(2).max(40),
+  price: z.coerce.number().min(0).max(100000),
+  kg: z.coerce.number().min(0).max(100000),
+});
+export type NewFishState = { ok?: string; error?: string; fishId?: number };
+
+export async function addFishToStockAction(branchId: number, _p: NewFishState, form: FormData): Promise<NewFishState> {
+  const s = await requireSession();
+  if (!canAccessBranch(s, branchId)) return { error: "या शाखेला परवानगी नाही" };
+  const p = NewFish.safeParse({ nameMr: form.get("nameMr"), nameEn: form.get("nameEn"), category: form.get("category"), price: form.get("price") || 0, kg: form.get("kg") || 0 });
+  if (!p.success) return { error: "मराठी व English नाव (किमान २ अक्षरे), प्रकार, भाव आणि वजन तपासा" };
+  const d = p.data;
+  const day = todayIST();
+  const conn = await db().getConnection();
+  try {
+    await conn.beginTransaction();
+    const [cat] = await conn.query<RowDataPacket[]>("SELECT slug FROM categories WHERE slug=?", [d.category]);
+    if (!cat[0]) { await conn.rollback(); return { error: "प्रकार सापडला नाही" }; }
+    const [dup] = await conn.query<RowDataPacket[]>("SELECT id, is_active FROM fish_items WHERE name_mr=? OR LOWER(name_en)=LOWER(?) LIMIT 1", [d.nameMr, d.nameEn]);
+    let fishId: number;
+    if (dup[0]?.is_active) { await conn.rollback(); return { error: "हा मासा आधीच यादीत आहे. खालच्या यादीत «शोधा» मध्ये नाव टाका." }; }
+    if (dup[0]) {
+      fishId = Number(dup[0].id); // was hidden earlier: bring it back instead of creating a duplicate
+      await conn.query("UPDATE fish_items SET is_active=1, category=? WHERE id=?", [d.category, fishId]);
+    } else {
+      const base = d.nameEn.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "fish";
+      let slug = base;
+      for (let i = 2; ; i++) { const [x] = await conn.query<RowDataPacket[]>("SELECT id FROM fish_items WHERE slug=?", [slug]); if (!x[0]) break; slug = `${base}-${i}`; }
+      const [mx] = await conn.query<RowDataPacket[]>("SELECT COALESCE(MAX(sort_order),0)+1 AS n FROM fish_items");
+      const [ins] = await conn.query<import("mysql2").ResultSetHeader>("INSERT INTO fish_items (slug, name_mr, name_en, category, sort_order) VALUES (?,?,?,?,?)", [slug, d.nameMr, d.nameEn, d.category, mx[0].n]);
+      fishId = ins.insertId;
+    }
+    if (d.price > 0 || d.kg > 0) {
+      await conn.query(
+        `INSERT INTO stock_days (branch_id, fish_id, day, price_per_kg, added_kg, updated_by) VALUES (?,?,?,?,?,?)
+         ON DUPLICATE KEY UPDATE price_per_kg=VALUES(price_per_kg), added_kg=added_kg+VALUES(added_kg), updated_by=VALUES(updated_by)`,
+        [branchId, fishId, day, d.price, d.kg, s.uid]);
+      if (d.price > 0) await conn.query("INSERT INTO stock_movements (branch_id, fish_id, day, kind, prev_value, new_value, reason, created_by) VALUES (?,?,?,'price',0,?,'नवीन मासा',?)", [branchId, fishId, day, d.price, s.uid]);
+      if (d.kg > 0) await conn.query("INSERT INTO stock_movements (branch_id, fish_id, day, kind, prev_value, new_value, reason, created_by) VALUES (?,?,?,'arrival',0,?,'नवीन मासा',?)", [branchId, fishId, day, d.kg, s.uid]);
+    }
+    await conn.commit();
+    revalidatePath("/admin", "layout");
+    return { ok: `${d.nameMr} जोडला`, fishId };
+  } catch {
+    await conn.rollback();
+    return { error: "मासा जोडता आला नाही, पुन्हा प्रयत्न करा" };
+  } finally {
+    conn.release();
+  }
+}
