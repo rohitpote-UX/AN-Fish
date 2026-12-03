@@ -72,7 +72,7 @@ export function ContactSection() {
                 <br />
                 {PLACEHOLDERS.STORE_ADDRESS_KARAD}
                 <br />
-                <span className="text-xs text-[#071A24]/60">
+                <span className={`text-xs text-[#071A24]/60 ${PLACEHOLDERS.STORE_LANDMARK ? "" : "hidden"}`}>
                   {isMarathi
                     ? `जवळ: ${PLACEHOLDERS.STORE_LANDMARK}`
                     : isHindi

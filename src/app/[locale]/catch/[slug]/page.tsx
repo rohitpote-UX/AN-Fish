@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { SPECIES_LIST } from "@/data/species";
 import { generatePageMetadata } from "@/lib/seo";
 import { SpeciesDetailView } from "./SpeciesDetailView";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbSchema, graph, speciesSchema } from "@/lib/schema";
 
 export function generateStaticParams() {
   const params: Array<{ locale: string; slug: string }> = [];
@@ -28,10 +30,10 @@ export async function generateMetadata({
   return generatePageMetadata({
     locale,
     path: `/catch/${slug}`,
-    titleMr: `${sp.marathiName} — ताजी आवक`,
-    titleEn: `${sp.scientificName} (${sp.marathiName})`,
-    descriptionMr: `कराडमध्ये ताजी ${sp.marathiName} घरपोच मिळवा. ०°C शीतसाखळी, शून्य रसायने.`,
-    descriptionEn: `Fresh ${sp.marathiName} (${sp.scientificName}) delivered across Karad. 0°C cold chain.`,
+    titleMr: `ताजी ${sp.nameMr} — कराड, सातारा, सांगली`,
+    titleEn: `Fresh ${sp.nameEn} in Karad — Buy Online`,
+    descriptionMr: `ताजी ${sp.nameMr} ए एन फिश वर्ल्डमध्ये — रत्नागिरी व मालवण बंदरातून थेट, ०–२°C थंड, फॉर्मेलिनमुक्त. आजचा दर पहा व WhatsApp वर ऑर्डर करा.`,
+    descriptionEn: `Buy fresh ${sp.nameEn} (${sp.nameMr}${sp.scientificName ? `, ${sp.scientificName}` : ""}) at AN Fish World, Karad. Harbour-sourced, kept at 0–2°C, formalin-free. See today's rate and order on WhatsApp.`,
   });
 }
 
@@ -54,6 +56,14 @@ export default async function SpeciesPage({
       data-section="species-detail-page"
       className="relative min-h-screen bg-[#071A24] text-white pt-28 sm:pt-36 pb-24 overflow-hidden selection:bg-[#0A9AD9] selection:text-white"
     >
+      <JsonLd data={graph(
+        speciesSchema(sp, locale),
+        breadcrumbSchema(locale, [
+          { name: locale === "en" ? "Home" : "मुख्यपृष्ठ", path: "" },
+          { name: locale === "en" ? "Today's Catch" : "आजची ताजी आवक", path: "/catch" },
+          { name: locale === "en" ? sp.nameEn : sp.nameMr, path: `/catch/${sp.slug}` },
+        ]),
+      )} />
       {/* Ocean Caustics Backdrops */}
       <div
         className="absolute top-0 right-0 w-full h-[650px] bg-[radial-gradient(circle_at_85%_20%,rgba(11,157,216,0.14)_0%,transparent_60%)] pointer-events-none select-none"

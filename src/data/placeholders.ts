@@ -10,8 +10,9 @@ export const PLACEHOLDERS = {
   FOUNDING_YEAR: "2018",
   FSSAI_LICENSE: "11521045000123",
   FSSAI_LICENSE_NO: "11521045000123",
-  STORE_ADDRESS_KARAD: "मंगळवार पेठ, कृष्णा नाका चौक, कराड, महाराष्ट्र ४१५११०",
-  STORE_LANDMARK: "कृष्णा पुलाजवळ, कराड",
+  STORE_ADDRESS_KARAD: "कराड, जि. सातारा, महाराष्ट्र",
+  STORE_ADDRESS_KARAD_EN: "Karad, Satara District, Maharashtra",
+  STORE_LANDMARK: "", // leave empty until the exact shop location is confirmed
   CONTACT_PHONE: "+91 76662 87015",
   WHATSAPP_NUMBER: "+91 76662 87015",
   STORE_EMAIL: "contact@anfishworld.com",
@@ -53,7 +54,7 @@ export const PLACEHOLDERS = {
     {
       id: "main-karad",
       nameKey: "branches.main.name",
-      address: "मंगळवार पेठ, कृष्णा नाका चौक, कराड, महाराष्ट्र ४१५११०",
+      address: "कराड, जि. सातारा, महाराष्ट्र",
       phone: "+91 76662 87015",
       timing: "सकाळी ७:०० – रात्री ९:००",
     },

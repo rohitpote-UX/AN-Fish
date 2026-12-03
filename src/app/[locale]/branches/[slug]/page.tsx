@@ -30,6 +30,8 @@ import {
 } from "lucide-react";
 
 import { getLiveBranch } from "@/lib/liveStock";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbSchema, graph, storeSchema } from "@/lib/schema";
 import { BranchOrderCalculator } from "@/components/sections/branches/BranchOrderCalculator";
 
 // Refresh live stock/prices every minute (static pages, re-generated in the background).
@@ -352,6 +354,14 @@ export default async function BranchDetailPage({
 
   return (
     <div className="min-h-screen bg-[#F4F7F5] text-[#071C2C]">
+      <JsonLd data={graph(
+        storeSchema(branch, locale),
+        breadcrumbSchema(locale, [
+          { name: isMarathi || isHindi ? "मुख्यपृष्ठ" : "Home", path: "" },
+          { name: isMarathi || isHindi ? "आमची दालने" : "Our Stores", path: "/branches" },
+          { name: isMarathi || isHindi ? branch.nameMr : branch.nameEn, path: `/branches/${branch.slug}` },
+        ]),
+      )} />
       {/* ============================ HERO ============================ */}
       <section className="relative overflow-hidden bg-gradient-to-br from-[#071C2C] via-[#0A2638] to-[#0B3A4F] pb-28 pt-32 text-white sm:pt-40">
         <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-[#0A9AD9]/20 blur-3xl" />

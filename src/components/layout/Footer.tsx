@@ -31,6 +31,20 @@ const FRESHNESS: L[] = [
   { href: "/journal/stories", mr: "ग्राहकांचे अनुभव", en: "Customer Stories", hi: "ग्राहकों के अनुभव" },
 ];
 
+/** Answer pages (AEO) — see src/data/aeo.ts */
+const GUIDES: L[] = [
+  { href: "/best-fish-shop-in-karad", mr: "कराडमधील फिश सेंटर", en: "Best fish shop in Karad", hi: "कराड में फिश शॉप" },
+  { href: "/fresh-fish-home-delivery-karad", mr: "कराडमध्ये मासे घरपोच", en: "Fish delivery in Karad", hi: "कराड में मछली होम डिलीवरी" },
+  { href: "/best-fish-shop-satara", mr: "साताऱ्यातील फिश सेंटर", en: "Fish shops in Satara", hi: "सातारा में फिश शॉप" },
+  { href: "/best-fish-shop-sangli", mr: "सांगलीतील फिश सेंटर", en: "Fish shops in Sangli", hi: "सांगली में फिश शॉप" },
+  { href: "/fresh-fish-islampur", mr: "इस्लामपूरमधील फिश सेंटर", en: "Fresh fish in Islampur", hi: "इस्लामपुर में ताज़ी मछली" },
+  { href: "/fresh-seafood-maharashtra", mr: "महाराष्ट्रातील ताजी मासोळी", en: "Fresh seafood in Maharashtra", hi: "महाराष्ट्र में ताज़ा सीफ़ूड" },
+  { href: "/fish-varieties", mr: "मिळणारे मासे", en: "Fish varieties", hi: "मछलियों के प्रकार" },
+  { href: "/why-choose-an-fish-world", mr: "आम्हालाच का निवडावे?", en: "Why choose us", hi: "हमें ही क्यों चुनें?" },
+  { href: "/an-fish-world", mr: "ब्रँडची अधिकृत माहिती", en: "Official brand info", hi: "ब्रांड की आधिकारिक जानकारी" },
+  { href: "/ameer-nadaf", mr: "संस्थापक: अमीर नदाफ", en: "Founder: Ameer Nadaf", hi: "संस्थापक: अमीर नदाफ" },
+];
+
 const LEGAL: L[] = [
   { href: "/privacy", mr: "गोपनीयता धोरण", en: "Privacy Policy", hi: "गोपनीयता नीति" },
   { href: "/terms", mr: "वापराच्या अटी", en: "Terms of Use", hi: "उपयोग की शर्तें" },
@@ -203,6 +217,18 @@ export function Footer() {
             ))}
           </ul>
         </div>
+
+        {/* ---------- Guides (answer pages) ---------- */}
+        <nav aria-label={t("माहिती", "Guides", "जानकारी")} className="mt-8">
+          <h3 className={heading}>{t("उपयुक्त माहिती", "Helpful guides", "उपयोगी जानकारी")}</h3>
+          <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2.5">
+            {GUIDES.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className={linkCls}>{lbl(l)}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
         {/* ---------- Bottom bar ---------- */}
         <div className="mt-10 flex flex-col gap-5 border-t border-white/10 pt-6 text-sm text-white/55 lg:flex-row lg:items-center lg:justify-between md:pr-52">

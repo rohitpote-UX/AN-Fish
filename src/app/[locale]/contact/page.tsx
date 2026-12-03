@@ -94,9 +94,11 @@ export default async function ContactPage({
                       Address
                     </span>
                     <p className="mt-0.5">{PLACEHOLDERS.STORE_ADDRESS_KARAD}</p>
-                    <p className="text-xs text-white/50 mt-1 font-mono-accent">
-                      Landmark: {PLACEHOLDERS.STORE_LANDMARK}
-                    </p>
+                    {PLACEHOLDERS.STORE_LANDMARK && (
+                      <p className="text-xs text-white/50 mt-1 font-mono-accent">
+                        Landmark: {PLACEHOLDERS.STORE_LANDMARK}
+                      </p>
+                    )}
                   </div>
                 </div>
 

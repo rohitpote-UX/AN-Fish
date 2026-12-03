@@ -19,6 +19,8 @@ import { StickyActions } from "@/components/layout/StickyActions";
 import { BasketDrawer } from "@/components/basket/BasketDrawer";
 import { FooterCtaBand } from "@/components/layout/FooterCtaBand";
 import { Footer } from "@/components/layout/Footer";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { founderSchema, graph, organizationSchema, websiteSchema } from "@/lib/schema";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -101,6 +103,9 @@ export default async function LocaleLayout({
         />
       </head>
       <body className="min-h-screen bg-[#FFFFFF] text-[#0F1F10] relative selection:bg-[#0A9AD9] selection:text-white">
+        {/* Brand identity for Google & AI search (Organization + WebSite + founder) */}
+        <JsonLd data={graph(organizationSchema(), websiteSchema(), founderSchema())} />
+
         {/* Awwwards-Style 3-Second First-Load Animated Intro Screen */}
         <Preloader />
 
