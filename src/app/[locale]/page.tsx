@@ -1,7 +1,8 @@
 import { setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { notFound } from "next/navigation";
-import { Hero } from "@/components/sections/home/Hero";
+import { Hero, type KhajurTeaser } from "@/components/sections/home/Hero";
+import { getKhajurSettings, loadKhajurProducts } from "@/lib/khajur";
 import { getBranchWhatsappMap } from "@/lib/liveStock";
 import { MaharashtraMapSection } from "@/components/sections/home/MaharashtraMapSection";
 import { SignatureSection } from "@/components/sections/home/SignatureSection";
@@ -34,10 +35,20 @@ export default async function HomePage({
 
   setRequestLocale(locale);
 
+  // Small khajur (dates) button in the hero — hidden when the khajur shop is closed or empty.
+  let khajur: KhajurTeaser | null = null;
+  try {
+    const [products, settings] = await Promise.all([loadKhajurProducts(true), getKhajurSettings()]);
+    const cheapest = products.filter((p) => p.price > 0 && p.stock !== 0).sort((a, b) => a.price - b.price)[0];
+    if (settings.isOpen && cheapest) {
+      khajur = { price: cheapest.price, unit: cheapest.unit, image: cheapest.image ?? products.find((p) => p.image)?.image ?? null };
+    }
+  } catch { /* database unreachable: no teaser */ }
+
   return (
     <>
       {/* 01. HERO SECTION (#home) - Centered Logo, Name, Heading, Tagline, 2 Action Buttons & Textured Background */}
-      <Hero />
+      <Hero khajur={khajur} />
 
       {/* 02. MAHARASHTRA 3D MAP & FRANCHISE STORES (#franchise-map) - Karad HQ (with 3D Fish), Ishwarpur, Patan & Arabian Sea */}
       <MaharashtraMapSection whatsappBySlug={await getBranchWhatsappMap()} />

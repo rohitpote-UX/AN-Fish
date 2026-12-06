@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useLocale } from "next-intl";
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import { ArrowRight, MapPin, Clock, ShieldCheck, ChevronDown, Snowflake, Heart } from "lucide-react";
+import { Link } from "@/i18n/routing";
 import { useNearestStore } from "@/components/layout/NearestStore";
 import { PLACEHOLDERS } from "@/data/placeholders";
 
@@ -231,7 +232,10 @@ function HeroShowcase({ t, reduce }: { t: (v: L) => string; reduce: boolean }) {
   );
 }
 
-export function Hero() {
+/** Cheapest dates pack currently on sale (from the admin's khajur products). */
+export type KhajurTeaser = { price: number; unit: string; image: string | null };
+
+export function Hero({ khajur }: { khajur?: KhajurTeaser | null }) {
   const locale = useLocale();
   const reduce = useReducedMotion();
   const t = (v: L) => (locale === "mr" ? v.mr : locale === "hi" ? v.hi : v.en);
@@ -395,6 +399,29 @@ export function Hero() {
                 {t({ mr: "आजची ताजी आवक पहा", hi: "आज की ताजी आवक देखें", en: "View Today's Catch" })}
               </a>
             </motion.div>
+
+            {khajur && (
+              <motion.div {...rise(0.46)} className="mt-4">
+                <Link
+                  href="/khajur"
+                  className="group flex w-full items-center gap-3 rounded-2xl border border-[#E0A93B]/45 bg-[#3B2414]/75 p-2 pr-4 backdrop-blur-sm transition-colors hover:border-[#E0A93B] sm:inline-flex sm:w-auto"
+                >
+                  <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-[#E0A93B]/20 text-2xl" aria-hidden="true">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- admin uploads are served by our API */}
+                    {khajur.image ? <img src={khajur.image} alt="" className="size-full object-cover" /> : "🌴"}
+                  </span>
+                  <span className="min-w-0 flex-1 leading-tight">
+                    <span className="block font-marathi-display text-[15px] font-bold text-white">
+                      {t({ mr: "खजूर घरपोच मागवा", hi: "खजूर घर पर मंगाएं", en: "Order dates (khajur) home" })}
+                    </span>
+                    <span className="mt-0.5 block text-xs font-semibold text-[#F4C768]">
+                      ₹{khajur.price.toLocaleString("en-IN")} / {khajur.unit} {t({ mr: "पासून", hi: "से", en: "onwards" })}
+                    </span>
+                  </span>
+                  <ArrowRight className="size-4 shrink-0 text-[#F4C768] transition-transform duration-300 group-hover:translate-x-1" />
+                </Link>
+              </motion.div>
+            )}
 
             <motion.ul
               {...rise(0.52)}
