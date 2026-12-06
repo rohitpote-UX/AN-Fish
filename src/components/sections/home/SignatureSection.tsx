@@ -337,7 +337,7 @@ export function SignatureSection() {
         </div>
 
         {/* 4 Signature Fish Cards: clean photo, non-overlapping badges, cut chips, price + order row */}
-        <ul className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4 lg:gap-7">
+        <ul id="todays-catch" className="scroll-mt-32 -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4 lg:gap-7">
           {SIGNATURE_FISHES.map((fish, i) => {
             const name = isMarathi || isHindi ? fish.nameMr : fish.nameEn;
             const cuts = (isMarathi || isHindi ? fish.cutsMr : fish.cutsEn)

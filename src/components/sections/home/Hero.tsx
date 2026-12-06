@@ -4,7 +4,8 @@ import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useLocale } from "next-intl";
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
-import { MessageCircle, ArrowRight, MapPin, Clock, ShieldCheck, ChevronDown, Snowflake, Heart } from "lucide-react";
+import { ArrowRight, MapPin, Clock, ShieldCheck, ChevronDown, Snowflake, Heart } from "lucide-react";
+import { useNearestStore } from "@/components/layout/NearestStore";
 import { PLACEHOLDERS } from "@/data/placeholders";
 
 type L = { mr: string; en: string; hi: string };
@@ -235,22 +236,11 @@ export function Hero() {
   const reduce = useReducedMotion();
   const t = (v: L) => (locale === "mr" ? v.mr : locale === "hi" ? v.hi : v.en);
 
-  const cleanPhone = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || PLACEHOLDERS.WHATSAPP_NUMBER).replace(
-    /[^0-9]/g,
-    ""
-  );
-
-  const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(
-    t({
-      mr: "नमस्कार AN Fish World कराड, मला आजच्या ताजी आवकमधून ऑर्डर करायची आहे.",
-      hi: "नमस्ते AN Fish World कराड, मुझे आज की ताजी आवक से ऑर्डर करना है।",
-      en: "Hello AN Fish World Karad, I would like to order from today's fresh catch.",
-    })
-  )}`;
+  const { findNearest, sheet: nearestSheet } = useNearestStore();
 
   const scrollToCatch = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
-    const el = document.getElementById("signature") || document.getElementById("menu");
+    const el = document.getElementById("todays-catch") || document.getElementById("signature");
     el?.scrollIntoView({ behavior: "smooth" });
   };
 
@@ -386,17 +376,16 @@ export function Hero() {
             </motion.p>
 
             <motion.div {...rise(0.4)} className="mt-9 flex flex-col gap-3.5 sm:flex-row sm:items-center">
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Order fresh fish on WhatsApp"
+              <button
+                type="button"
+                onClick={findNearest}
                 className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-[#0A9AD9] px-8 py-4 font-marathi-display text-base font-bold text-white shadow-[0_18px_40px_-14px_rgba(10,154,217,0.8)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#0B9DD8] hover:shadow-[0_22px_46px_-12px_rgba(10,154,217,0.95)] active:scale-95"
               >
-                <MessageCircle className="size-5 shrink-0 fill-current" />
-                {t({ mr: "व्हॉट्सॲपवर ऑर्डर द्या", hi: "व्हाट्सएप पर ऑर्डर करें", en: "Order on WhatsApp" })}
+                <MapPin className="size-5 shrink-0" />
+                {t({ mr: "आपल्या जवळचे दालन पहा", hi: "अपने पास की शाखा देखें", en: "Find your nearest store" })}
                 <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
-              </a>
+              </button>
+              {nearestSheet}
               <a
                 href="#signature"
                 onClick={scrollToCatch}
