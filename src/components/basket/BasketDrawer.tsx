@@ -120,7 +120,7 @@ export function BasketDrawer() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.85, y: 15 }}
             aria-label="Basket Order Pill"
-            className="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-40"
+            className="fixed bottom-[5.25rem] right-4 sm:bottom-6 sm:right-6 z-40"
           >
             <button
               id="sticky-basket-pill"

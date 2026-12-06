@@ -337,7 +337,7 @@ export function SignatureSection() {
         </div>
 
         {/* 4 Signature Fish Cards: clean photo, non-overlapping badges, cut chips, price + order row */}
-        <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-7">
+        <ul className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4 lg:gap-7">
           {SIGNATURE_FISHES.map((fish, i) => {
             const name = isMarathi || isHindi ? fish.nameMr : fish.nameEn;
             const cuts = (isMarathi || isHindi ? fish.cutsMr : fish.cutsEn)
@@ -347,7 +347,7 @@ export function SignatureSection() {
             return (
               <li
                 key={fish.id}
-                className="group relative flex flex-col overflow-hidden rounded-[26px] border border-white/10 bg-gradient-to-b from-[#0C2A3C] to-[#071924] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#38BDF8]/60 hover:shadow-[0_24px_50px_-18px_rgba(10,154,217,0.5)]"
+                className="group relative flex w-[80%] shrink-0 snap-center flex-col overflow-hidden rounded-[26px] sm:w-auto border border-white/10 bg-gradient-to-b from-[#0C2A3C] to-[#071924] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#38BDF8]/60 hover:shadow-[0_24px_50px_-18px_rgba(10,154,217,0.5)]"
               >
                 {/* Photo: full-bleed, pure-white product shots blend into a white stage */}
                 <div className="relative aspect-[4/3.4] w-full overflow-hidden bg-white">

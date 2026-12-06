@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
@@ -21,6 +21,9 @@ import { FooterCtaBand } from "@/components/layout/FooterCtaBand";
 import { Footer } from "@/components/layout/Footer";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { founderSchema, graph, organizationSchema, websiteSchema } from "@/lib/schema";
+
+/** Phone browser bar takes the brand colour. */
+export const viewport: Viewport = { themeColor: "#071C2C", width: "device-width", initialScale: 1 };
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -141,6 +144,8 @@ export default async function LocaleLayout({
 
             {/* High-Contrast 10% Black Footer (Alethia 5-Column & Outposts System) */}
             <Footer />
+            {/* room for the phone bottom action bar */}
+            <div aria-hidden="true" className="h-[calc(4.25rem+env(safe-area-inset-bottom))] bg-[#071C2C] sm:hidden" />
           </SmoothScrollProvider>
         </NextIntlClientProvider>
       </body>

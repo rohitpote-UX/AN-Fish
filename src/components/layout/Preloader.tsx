@@ -54,7 +54,7 @@ export function Preloader() {
     let holdTimer = 0;
     const tick = (now: number) => {
       setVisible(true);
-      const t = Math.min(1, (now - start) / LOAD_MS);
+      const t = Math.min(1, (now - start) / (window.innerWidth < 640 ? 800 : LOAD_MS)); // shorter intro on phones
       // ease-in-out
       setProgress(t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
       if (t < 1) raf = requestAnimationFrame(tick);

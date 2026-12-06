@@ -115,14 +115,14 @@ export function MenuSection() {
         </div>
 
         {/* Filter Category Tabs (Hotel Atithi Karad Interface Style) */}
-        <div className="flex items-center justify-center gap-2 sm:gap-3 flex-wrap mb-8">
+        <div className="-mx-4 mb-6 flex snap-x items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:mb-8 sm:flex-wrap sm:justify-center sm:gap-3 sm:overflow-visible sm:px-0">
           {filterTabs.map((tab) => {
             const isActive = selectedFilter === tab.id;
             return (
               <button
                 key={tab.id}
                 onClick={() => setSelectedFilter(tab.id)}
-                className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold tracking-tight transition-all duration-200 cursor-pointer ${
+                className={`shrink-0 snap-start whitespace-nowrap px-4 sm:px-5 py-2.5 rounded-full text-[13px] sm:text-sm font-bold tracking-tight transition-all duration-200 cursor-pointer ${
                   isActive
                     ? "bg-[#0A9AD9] text-white shadow-md shadow-[#0A9AD9]/25 scale-105"
                     : "bg-white text-[#071A24]/70 border border-[#071A24]/10 hover:border-[#0A9AD9] hover:text-[#0A9AD9]"
@@ -135,7 +135,7 @@ export function MenuSection() {
         </div>
 
         {/* Menu Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+        <div className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
           {filteredItems.map((fish) => {
             const imageSrc = getFishImage(fish.id);
             const cuts = getCutLabels(fish.cuts);
@@ -143,11 +143,11 @@ export function MenuSection() {
             return (
               <div
                 key={fish.id}
-                className="bg-white rounded-2xl border border-[#071A24]/10 hover:border-[#0A9AD9] p-5 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1"
+                className="bg-white rounded-2xl border border-[#071A24]/10 hover:border-[#0A9AD9] p-2.5 sm:p-5 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1"
               >
                 <div>
                   {/* Card Top: Category Badge + Omega Rating */}
-                  <div className="flex items-center justify-between gap-2 mb-3">
+                  <div className="mb-3 hidden items-center justify-between gap-2 sm:flex">
                     <span className="text-[0.72rem] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#EBF8FF] text-[#0A9AD9] border border-[#0A9AD9]/20">
                       {fish.category === "sea"
                         ? isMarathi ? "सागरी मासा" : isHindi ? "समुद्री मछली" : "Sea Catch"
@@ -163,28 +163,28 @@ export function MenuSection() {
                   </div>
 
                   {/* Fish Visual Image - Enhanced Size, Soft Rounded Corners & Premium Showcase Style */}
-                  <div className="relative w-full aspect-[4/3] sm:h-56 md:h-60 rounded-2xl overflow-hidden bg-gradient-to-b from-[#F0F9FF] to-[#E2F2FE] border border-[#0A9AD9]/20 shadow-xs group-hover:border-[#0A9AD9]/50 group-hover:shadow-md transition-all duration-300 mb-4 flex items-center justify-center">
+                  <div className="relative w-full aspect-square sm:aspect-auto sm:h-56 md:h-60 rounded-xl sm:rounded-2xl overflow-hidden bg-gradient-to-b from-[#F0F9FF] to-[#E2F2FE] border border-[#0A9AD9]/20 shadow-xs group-hover:border-[#0A9AD9]/50 group-hover:shadow-md transition-all duration-300 mb-2.5 sm:mb-4 flex items-center justify-center">
                     <Image
                       src={imageSrc}
                       alt={fish.marathiName}
                       fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      sizes="(max-width: 640px) 46vw, (max-width: 1024px) 50vw, 33vw"
                       className="object-cover object-center w-full h-full rounded-2xl group-hover:scale-108 transition-transform duration-500 ease-out drop-shadow-sm"
                     />
                   </div>
 
                   {/* Title & Scientific Info */}
                   <div className="space-y-1">
-                    <h3 className="text-xl font-bold font-marathi-display text-[#071A24] group-hover:text-[#0A9AD9] transition-colors">
+                    <h3 className="text-[15px] leading-snug sm:text-xl font-bold font-marathi-display text-[#071A24] group-hover:text-[#0A9AD9] transition-colors">
                       {fish.marathiName}
                     </h3>
-                    <p className="text-xs text-[#071A24]/50 italic">
+                    <p className="hidden text-xs text-[#071A24]/50 italic sm:block">
                       {fish.scientificName}
                     </p>
                   </div>
 
                   {/* Available Cuts */}
-                  <div className="mt-3 pt-3 border-t border-[#071A24]/08">
+                  <div className="mt-3 hidden border-t border-[#071A24]/08 pt-3 sm:block">
                     <span className="text-[0.68rem] uppercase font-bold text-[#071A24]/50 block mb-1.5">
                       {isMarathi ? "उपलब्ध कटिंग पद्धती:" : isHindi ? "उपलब्ध कटिंग प्रकार:" : "Available Cuts:"}
                     </span>
@@ -202,15 +202,15 @@ export function MenuSection() {
                 </div>
 
                 {/* Bottom Action Area: Pricing + 1-Click Order Button */}
-                <div className="mt-6 pt-4 border-t border-[#071A24]/08 flex items-center justify-between gap-3">
+                <div className="mt-2.5 flex flex-col gap-2 pt-1 sm:mt-6 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:border-t sm:border-[#071A24]/08 sm:pt-4">
                   <div>
                     <span className="block text-[0.68rem] text-[#071A24]/50 font-semibold uppercase">
                       {isMarathi ? "दैनिक दर" : isHindi ? "दैनिक भाव" : "Daily Rate"}
                     </span>
-                    <span className="text-base font-extrabold text-[#071A24] tabular-nums">
+                    <span className="text-[17px] sm:text-base font-extrabold text-[#071A24] tabular-nums">
                       {fish.price}
                     </span>
-                    <span className="block text-[0.65rem] text-[#071A24]/60">
+                    <span className="hidden text-[0.65rem] text-[#071A24]/60 sm:block">
                       {isMarathi
                         ? `किमान: ${fish.minOrderWeight}`
                         : isHindi
@@ -223,7 +223,7 @@ export function MenuSection() {
                     href={getOrderWhatsAppUrl(fish)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0A9AD9] hover:bg-[#071A24] text-white font-bold text-xs uppercase tracking-wider transition-all duration-200 shadow-sm hover:shadow-md cursor-pointer"
+                    className="inline-flex h-11 !min-h-0 w-full items-center justify-center gap-2 rounded-xl bg-[#0A9AD9] px-3 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-all duration-200 hover:bg-[#071A24] hover:shadow-md active:scale-95 cursor-pointer sm:h-auto sm:w-auto sm:px-4 sm:py-2.5"
                     aria-label={`Order ${fish.marathiName} on WhatsApp`}
                   >
                     <MessageCircle className="w-3.5 h-3.5 fill-current" />

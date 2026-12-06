@@ -190,7 +190,7 @@ export function Header() {
           <a
             href="#home"
             onClick={(e) => handleNavClick(e, "#home")}
-            className="flex items-center gap-3 group focus:outline-none select-none"
+            className="flex shrink-0 items-center gap-2.5 sm:gap-3 group focus:outline-none select-none whitespace-nowrap"
             aria-label="AN Fish World Karad Home"
           >
             <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full overflow-hidden bg-white shadow-xs border border-[#071A24]/10 flex items-center justify-center group-hover:scale-105 transition-transform duration-300 ring-2 ring-[#0A9AD9]/25 group-hover:ring-[#0A9AD9] shrink-0">
@@ -321,7 +321,7 @@ export function Header() {
             <a
               href="#order"
               onClick={(e) => handleNavClick(e, "#order")}
-              className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-[#0A9AD9] hover:bg-[#071A24] text-white font-bold text-[0.85rem] shadow-[0_10px_24px_-10px_rgba(10,154,217,0.8)] hover:-translate-y-0.5 transition-all duration-300 shadow-md hover:shadow-cyan-500/25 cursor-pointer"
+              className="hidden min-[480px]:inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-[#0A9AD9] hover:bg-[#071A24] text-white font-bold text-[0.85rem] shadow-[0_10px_24px_-10px_rgba(10,154,217,0.8)] hover:-translate-y-0.5 transition-all duration-300 shadow-md hover:shadow-cyan-500/25 cursor-pointer"
             >
               <MessageCircle className="w-3.5 h-3.5 fill-current" />
               <span>
