@@ -21,7 +21,7 @@ export const OFFICIAL_PROFILE_INFO = {
   instagramUrl: "https://www.instagram.com/an.fishworld",
   instagramFollowers: "1,53,000+",
   instagramFollowersMr: "१,५३,०००+ फॉलोअर्स",
-  bioTaglineMr: "आमच्या लाडक्या ग्राहकांची लाडकी फिश कंपनी. असंच भरपूर प्रेम करत रहा.. खुश रहा आणि मासे खावा.",
+  bioTaglineMr: "आमच्या लाडक्या ग्राहकांची लाडकी फिश कंपनी. असंच भरपूर प्रेम करत राहा.. खुश राहा आणि मासे खावा.",
   bioTaglineEn: "The most loved seafood store for our beloved patrons. Eat fresh fish, stay happy.",
   youtubeHandle: "@anfishworld",
   youtubeUrl: "https://www.youtube.com/@anfishworld",

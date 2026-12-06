@@ -11,7 +11,7 @@ export function Ticker() {
   const phrases = [
     { text: "आमच्या लाडक्या ग्राहकांची लाडकी फिश कंपनी", icon: Heart },
     { text: isMarathi ? "१५२K समाधानी कुटुंबे" : "152K families", icon: Sparkles },
-    { text: "खुश रहा, मासे खावा", icon: Fish },
+    { text: "खुश राहा आणि मासे खावा", icon: Fish },
     { text: isMarathi ? "दररोज ताजी आवक • ०°C शीतसाखळी" : "Daily Fresh Catch • 0°C Cold Chain", icon: Sparkles },
   ];
 

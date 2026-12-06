@@ -48,7 +48,7 @@ const ROTATE_MS = 4500;
 const HEADLINE_MS = 3200;
 
 /**
- * Big gold headline that alternates between phrases: "कराडची लाडकी मासोळी" ⇄ "मासे खावा, खुश रहा!".
+ * Big gold headline that alternates between phrases: "कराडची लाडकी मासोळी" ⇄ "खुश राहा आणि मासे खावा!".
  * An invisible stack of all phrases reserves the tallest height so nothing below jumps.
  * Static (first phrase only) for reduced-motion users.
  */
@@ -348,7 +348,7 @@ export function Hero({ khajur }: { khajur?: KhajurTeaser | null }) {
                 reduce={!!reduce}
                 phrases={[
                   t({ mr: "कराडची लाडकी मासोळी", hi: "कराड की चहेती मछली", en: "Karad's Beloved Seafood" }),
-                  t({ mr: "मासे खावा, खुश रहा!", hi: "मछली खाएं, खुश रहें!", en: "Eat Fresh Fish, Stay Happy!" }),
+                  t({ mr: "खुश राहा आणि मासे खावा!", hi: "मछली खाएं, खुश रहें!", en: "Eat Fresh Fish, Stay Happy!" }),
                 ]}
               />
             </motion.h1>
