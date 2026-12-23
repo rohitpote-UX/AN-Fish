@@ -25,7 +25,7 @@ export default async function KhajurPage({ params }: { params: Promise<{ locale:
   if (!routing.locales.includes(locale as (typeof routing.locales)[number])) notFound();
   setRequestLocale(locale);
   let products: KhajurProduct[] = [];
-  let settings: KhajurSettings = { whatsapp: "917666287015", deliveryCharge: 0, freeAbove: null, deliveryNote: "", isOpen: true };
+  let settings: KhajurSettings = { whatsapp: "919604960598", deliveryCharge: 0, freeAbove: null, deliveryNote: "", isOpen: true };
   try { [products, settings] = await Promise.all([loadKhajurProducts(true), getKhajurSettings()]); } catch { /* database unreachable: show the empty state */ }
   return <KhajurShop locale={locale} products={products.filter((p) => p.price > 0)} settings={settings} />;
 }
