@@ -10,20 +10,19 @@ import {
   MapPin,
   Clock,
   Phone,
-  MessageCircle,
   Navigation,
   ChevronRight,
   ArrowRight,
   Scissors,
   Waves,
   Truck,
+  Fish,
   Flame,
   Heart,
   Anchor,
   Crown,
   Store,
   PackageCheck,
-  CreditCard,
   Droplets,
   Check,
   ShieldCheck,
@@ -32,7 +31,7 @@ import {
 import { getLiveBranch } from "@/lib/liveStock";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, graph, storeSchema } from "@/lib/schema";
-import { BranchOrderCalculator } from "@/components/sections/branches/BranchOrderCalculator";
+import { showFishPrices } from "@/lib/siteSettings";
 
 // Refresh live stock/prices every minute (static pages, re-generated in the background).
 export const revalidate = 60;
@@ -75,7 +74,7 @@ export default async function BranchDetailPage({
 
   const branch = BRANCHES_LIST.find((b) => b.slug === slug);
   if (!branch) notFound();
-  const live = await getLiveBranch(slug);
+  const [live, showPrices] = await Promise.all([getLiveBranch(slug), showFishPrices()]);
 
   const isMarathi = locale === "mr";
   const isHindi = locale === "hi";
@@ -86,7 +85,6 @@ export default async function BranchDetailPage({
       id: "paplet",
       nameMr: "सिल्व्हर पापलेट (A-Grade)",
       nameEn: "Silver Pomfret (A-Grade)",
-      rate: PLACEHOLDERS.PRICES.PAPLET,
       badgeMr: "कराडकरांची पहिली पसंती",
       badgeEn: "Customer Favorite",
       cutsMr: "तवा फ्राय कट • अख्खा स्वच्छ • कालवण कट",
@@ -101,7 +99,6 @@ export default async function BranchDetailPage({
       id: "surmai",
       nameMr: "किंग सुरमई स्टेक्स",
       nameEn: "King Surmai Steaks",
-      rate: PLACEHOLDERS.PRICES.SURMAI,
       badgeMr: "सागराचा राजा",
       badgeEn: "King of the Ocean",
       cutsMr: "गोल स्टेक्स (रवा फ्राय) • कालवण कट • बोनलेस",
@@ -116,7 +113,6 @@ export default async function BranchDetailPage({
       id: "prawns",
       nameMr: "रॉयल टायगर कोळंबी",
       nameEn: "Royal Tiger Prawns",
-      rate: PLACEHOLDERS.PRICES.KOLAMBI_TIGER,
       badgeMr: "गोड व रसरशीत",
       badgeEn: "Sweet & Juicy",
       cutsMr: "स्वच्छ सोललेली (Devained) • शेपूट ठेवलेली",
@@ -131,7 +127,6 @@ export default async function BranchDetailPage({
       id: "rawas",
       nameMr: "इंडियन सामन (रावस)",
       nameEn: "Indian Salmon (Rawas)",
-      rate: PLACEHOLDERS.PRICES.RAWAS,
       badgeMr: "ओमेगा-३ समृद्ध",
       badgeEn: "Rich in Omega-3",
       cutsMr: "बोनलेस फिलेट • करी स्टेक्स • फ्राय क्युब्स",
@@ -146,7 +141,6 @@ export default async function BranchDetailPage({
       id: "bangda",
       nameMr: "ताजा सागरी बांगडा",
       nameEn: "Fresh Ocean Mackerel (Bangda)",
-      rate: PLACEHOLDERS.PRICES.BANGDA,
       badgeMr: "पहाटेची थेट आवक",
       badgeEn: "Daily Fresh Catch",
       cutsMr: "अख्खा स्वच्छ (पोट साफ) • तवा फ्राय कट",
@@ -161,7 +155,6 @@ export default async function BranchDetailPage({
       id: "rohu",
       nameMr: "कृष्णा काठ गोड रोहू",
       nameEn: "River Fresh Rohu",
-      rate: PLACEHOLDERS.PRICES.ROHU,
       badgeMr: "नदीचे गोडे पाणी",
       badgeEn: "Fresh River Catch",
       cutsMr: "कालवण कट • गोल स्टेक्स • डोके स्वच्छ",
@@ -176,7 +169,6 @@ export default async function BranchDetailPage({
       id: "bombil",
       nameMr: "अस्सल बोंबील (मोठा साईझ)",
       nameEn: "Fresh Bombay Duck (Bombil)",
-      rate: "₹240 / kg",
       badgeMr: "खुसखुशीत रवा फ्राय",
       badgeEn: "Crispy Rawa Fry",
       cutsMr: "चपट कापलेले (Butterflied) • पाणी निथळलेले",
@@ -191,7 +183,6 @@ export default async function BranchDetailPage({
       id: "chimbori",
       nameMr: "गावठी कांदळवन चिंबोरी (खेकडे)",
       nameEn: "Fresh Mud Crabs (Chimbori)",
-      rate: "₹650 / kg",
       badgeMr: "जीवंत व भरलेली",
       badgeEn: "Live & Meaty",
       cutsMr: "नांग्या वेगळ्या • कवच स्वच्छ • दोन तुकडे",
@@ -206,7 +197,6 @@ export default async function BranchDetailPage({
       id: "halwa",
       nameMr: "काळा हलवा (ब्लॅक पापलेट)",
       nameEn: "Black Pomfret (Halwa)",
-      rate: "₹720 / kg",
       badgeMr: "खोल समुद्रातील चव",
       badgeEn: "Deep Sea Delicacy",
       cutsMr: "तवा फ्राय चकत्या • कालवण कट",
@@ -221,7 +211,6 @@ export default async function BranchDetailPage({
       id: "jitada",
       nameMr: "जितडा मासा (कोस्टल सी-बास)",
       nameEn: "Coastal Jitada (Asian Sea Bass)",
-      rate: "₹850 / kg",
       badgeMr: "अस्सल कोकणी मेजवानी",
       badgeEn: "Coastal Special",
       cutsMr: "फिलेट • कालवण कट • अख्खा स्वच्छ",
@@ -240,7 +229,6 @@ export default async function BranchDetailPage({
       id: "fry-masala",
       nameMr: "ए एन फिश स्पेशल फ्राय मसाला",
       nameEn: "AN Fish Special Fry Masala",
-      price: "₹80",
       weight: "100 g",
       descMr: "तवा व रवा फ्रायसाठी खास तयार केलेला अस्सल मालवणी व कोल्हापुरी पद्धतीचा खमंग मसाला. लिंबू पिळून लगेच लावा!",
       descEn: "Artisanal blend of coastal spices crafted specifically for crisp rawa and tawa fish fry.",
@@ -249,7 +237,6 @@ export default async function BranchDetailPage({
       id: "curry-masala",
       nameMr: "ए एन अस्सल मालवणी कालवण मसाला",
       nameEn: "AN Authentic Malvani Curry Masala",
-      price: "₹90",
       weight: "100 g",
       descMr: "पारंपरिक भाजलेल्या मसाल्यांची अप्रतिम चव. माशांच्या काळ्या व तांबड्या कालवणासाठी खास घरगुती फॉर्म्युला.",
       descEn: "Slow-roasted traditional spice blend for rich, aromatic coastal fish curry.",
@@ -258,25 +245,15 @@ export default async function BranchDetailPage({
       id: "agri-masala",
       nameMr: "ए एन आगरी-कोळी स्पेशल मसाला",
       nameEn: "AN Agri-Koli Special Masala",
-      price: "₹85",
       weight: "100 g",
       descMr: "झणझणीत तिखट आणि अस्सल सागरी खमंगपणा. कोळंबी, सुके बोंबील आणि माशांच्या सुक्यासाठी परिपूर्ण.",
       descEn: "Fiery, authentic coastal fisherman masala blend for authentic seafood gravies.",
     },
   ];
 
-  const whatsappMessage = encodeURIComponent(
-    isMarathi
-      ? `नमस्कार AN Fish World (${branch.nameMr}), मला आजच्या ताजी आवकमधून ऑर्डर करायची आहे. कृपया उपलब्ध साठा सांगा.`
-      : isHindi
-      ? `नमस्ते AN Fish World (${branch.nameMr}), मुझे आज की ताज़ा आवक से ऑर्डर करना है। कृपया उपलब्ध स्टॉक बताएं।`
-      : `Hello AN Fish World (${branch.nameEn}), I would like to place an order from today's fresh catch.`
-  );
-
   const t = (mr: string, en: string, hi?: string) => (isMarathi ? mr : isHindi ? hi ?? mr : en);
   const isMr = isMarathi || isHindi;
   const name = isMr ? branch.nameMr : branch.nameEn;
-  const digits = (live?.whatsapp || branch.phone).replace(/[^0-9]/g, "");
   const telHref = `tel:${branch.phone.replace(/[^0-9+]/g, "")}`;
 
   const kind =
@@ -290,9 +267,7 @@ export default async function BranchDetailPage({
     { icon: Waves, title: t("०°C नैसर्गिक गारवा", "0°C Natural Chill", "०°C प्राकृतिक ठंडक"), sub: t("१००% केमिकलमुक्त", "100% chemical-free", "१००% केमिकल मुक्त") },
     { icon: Droplets, title: t("आरओ पाण्याने धुलाई", "RO Water Wash", "आरओ पानी से धुलाई"), sub: t("पिण्याच्या शुद्ध पाण्याने स्वच्छता", "Cleaned with pure drinking water", "शुद्ध पीने के पानी से सफाई") },
     { icon: Scissors, title: t("मोफत चोख कटिंग", "Free Custom Cutting", "मुफ्त चोख कटिंग"), sub: t("तवा फ्राय, कालवण, बोनलेस", "Tawa fry, curry, boneless", "तवा फ्राई, करी, बोनलेस") },
-    { icon: Truck, title: t("दालनातून पिकअप", "Store Pickup", "शाखा से पिकअप"), sub: t("ऑर्डर तयार करून ठेवतो", "We keep your order ready", "ऑर्डर तैयार रखते हैं") },
     { icon: PackageCheck, title: t("गंधहीन पॅकिंग", "Odour-free Packing", "गंधरहित पैकिंग"), sub: t("फूड-ग्रेड पेपर व व्हॅक्यूम", "Food-grade paper & vacuum", "फूड-ग्रेड पेपर व वैक्यूम") },
-    { icon: CreditCard, title: t("पेमेंट दालनात", "Pay at the Store", "भुगतान शाखा में"), sub: t("ऑर्डर घेताना पैसे द्या", "Pay when you collect", "ऑर्डर लेते समय भुगतान") },
   ];
 
   const steps = [
@@ -350,8 +325,6 @@ export default async function BranchDetailPage({
   const imgFor = (src: string) => (/(pomfret|surmai|prawns|rawas)-free\.webp$/.test(src) ? src.replace("-free.webp", "-large.webp") : src);
   const otherBranches = BRANCHES_LIST.filter((b) => b.slug !== branch.slug).slice(0, 4);
 
-  const waBranchLink = `https://wa.me/${digits}?text=${whatsappMessage}`;
-
   return (
     <div className="min-h-screen bg-[#F4F7F5] text-[#071C2C]">
       <JsonLd data={graph(
@@ -387,15 +360,15 @@ export default async function BranchDetailPage({
             {/* left: identity + details */}
             <div>
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="inline-flex items-center gap-2 rounded-full bg-[#F59E0B] px-3.5 py-1.5 text-xs font-bold text-[#071C2C]">
+                <span className="inline-flex items-center gap-2 rounded-full bg-[#F59E0B] px-3.5 py-1.5 text-[0.8125rem] font-bold text-[#071C2C]">
                   <kind.Icon className="size-3.5" />
                   {kind.label}
                 </span>
-                <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-300">
+                <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3.5 py-1.5 text-[0.8125rem] font-semibold text-emerald-300">
                   <span className="size-2 animate-pulse rounded-full bg-emerald-400" />
                   {t("आज चालू आहे", "Open today", "आज खुला है")}
                 </span>
-                <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-semibold text-white/80">
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[0.8125rem] font-semibold text-white/80">
                   <ShieldCheck className="size-3.5 text-[#38BDF8]" />
                   FSSAI {PLACEHOLDERS.FSSAI_LICENSE_NO}
                 </span>
@@ -414,9 +387,9 @@ export default async function BranchDetailPage({
                   { icon: MapPin, label: t("पत्ता", "Address", "पता"), value: isMr ? branch.addressMr : branch.addressEn },
                   { icon: Clock, label: t("दालनाची वेळ", "Store timings", "शाखा समय"), value: isMr ? branch.hoursMr : branch.hoursEn },
                   {
-                    icon: Truck,
-                    label: t("ऑर्डर", "Orders", "ऑर्डर"),
-                    value: t("WhatsApp वर ऑर्डर करा, दालनात येऊन घ्या", "Order on WhatsApp, collect at the store", "WhatsApp पर ऑर्डर करें, शाखा से ले जाएं"),
+                    icon: Store,
+                    label: t("खरेदी", "How to buy", "खरीदारी"),
+                    value: t("दालनात या, मासा निवडा — आवडीनुसार कापून मिळेल", "Visit the store, pick your fish — cut the way you like", "दुकान पर आएं, मछली चुनें — पसंद से कटिंग"),
                   },
                   { icon: Phone, label: t("फोन", "Phone", "फ़ोन"), value: branch.phone },
                 ].map(({ icon: Icon, label, value }) => (
@@ -425,7 +398,7 @@ export default async function BranchDetailPage({
                       <Icon className="size-[1.15rem]" />
                     </span>
                     <div className="min-w-0">
-                      <dt className="text-[0.72rem] font-semibold text-white/50">{label}</dt>
+                      <dt className="text-[0.8125rem] font-semibold text-white/55">{label}</dt>
                       <dd className="mt-0.5 font-marathi-body text-[0.95rem] font-medium leading-snug text-white">{value}</dd>
                     </div>
                   </div>
@@ -435,29 +408,20 @@ export default async function BranchDetailPage({
               {/* actions */}
               <div className="mt-9 flex flex-wrap items-center gap-3">
                 <a
-                  href={waBranchLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2.5 rounded-full bg-[#25D366] px-7 py-3.5 font-marathi-display text-[0.95rem] font-bold text-[#052E16] shadow-[0_14px_30px_-12px_rgba(37,211,102,0.7)] transition-all hover:-translate-y-0.5 hover:brightness-110"
-                >
-                  <MessageCircle className="size-[1.1rem] fill-current" />
-                  {t("व्हॉट्सॲपवर ऑर्डर द्या", "Order on WhatsApp", "व्हाट्सएप पर ऑर्डर करें")}
-                </a>
-                <a
                   href={telHref}
-                  className="inline-flex items-center gap-2.5 rounded-full border border-white/25 bg-white/5 px-6 py-3.5 font-marathi-display text-[0.95rem] font-semibold text-white transition-colors hover:bg-white/15"
+                  className="inline-flex min-h-12 items-center gap-2.5 rounded-full bg-[#0A9AD9] px-7 py-3.5 font-marathi-display text-[0.95rem] font-bold text-white shadow-[0_14px_30px_-12px_rgba(10,154,217,0.7)] transition-all hover:-translate-y-0.5 hover:brightness-110"
                 >
-                  <Phone className="size-[1.1rem] text-[#7DD3FC]" />
+                  <Phone className="size-[1.1rem]" />
                   {t("कॉल करा", "Call", "कॉल करें")}
                 </a>
                 <a
                   href={branch.googleMapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2.5 rounded-full border border-white/25 bg-white/5 px-6 py-3.5 font-marathi-display text-[0.95rem] font-semibold text-white transition-colors hover:bg-white/15"
+                  className="inline-flex min-h-12 items-center gap-2.5 rounded-full border border-white/25 bg-white/5 px-6 py-3.5 font-marathi-display text-[0.95rem] font-semibold text-white transition-colors hover:bg-white/15"
                 >
                   <Navigation className="size-[1.1rem] text-[#7DD3FC]" />
-                  {t("दिशा (Google Maps)", "Directions", "दिशा (Google Maps)")}
+                  {t("Google मॅपवर पहा", "View on Google Maps", "Google मैप पर देखें")}
                 </a>
               </div>
             </div>
@@ -478,7 +442,7 @@ export default async function BranchDetailPage({
                 <div className="absolute inset-x-4 bottom-4 flex items-start gap-3 rounded-2xl border border-white/15 bg-[#071C2C]/80 p-3.5 backdrop-blur-md">
                   <MapPin className="mt-0.5 size-4 shrink-0 text-[#F59E0B]" />
                   <div className="min-w-0">
-                    <p className="text-[0.7rem] font-semibold text-white/55">{t("खूण (Landmark)", "Landmark", "पहचान (Landmark)")}</p>
+                    <p className="text-[0.8125rem] font-semibold text-white/60">{t("खूण", "Landmark", "पहचान")}</p>
                     <p className="font-marathi-body text-sm font-medium leading-snug text-white">{isMr ? branch.landmarkMr : branch.landmarkEn}</p>
                   </div>
                 </div>
@@ -491,14 +455,14 @@ export default async function BranchDetailPage({
       <div className="relative mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-12">
         {/* ====================== FACILITIES STRIP (overlaps hero) ====================== */}
         <section aria-label={t("सुविधा", "Facilities", "सुविधाएं")} className="-mt-16 rounded-3xl bg-white p-5 shadow-[0_24px_60px_-24px_rgba(7,28,44,0.35)] ring-1 ring-[#071C2C]/8 sm:p-7">
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 lg:grid-cols-6">
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 lg:grid-cols-4">
             {facilities.map(({ icon: Icon, title, sub }) => (
               <li key={title} className="flex flex-col items-center text-center lg:items-start lg:text-left">
                 <span className="grid size-11 place-items-center rounded-xl bg-[#0A9AD9]/10 text-[#0A9AD9]">
                   <Icon className="size-5" />
                 </span>
                 <p className="mt-3 font-marathi-display text-[0.95rem] font-bold leading-snug">{title}</p>
-                <p className="mt-0.5 font-marathi-body text-[0.78rem] leading-snug text-[#071C2C]/60">{sub}</p>
+                <p className="mt-0.5 font-marathi-body text-[0.8125rem] leading-snug text-[#071C2C]/65">{sub}</p>
               </li>
             ))}
           </ul>
@@ -508,7 +472,7 @@ export default async function BranchDetailPage({
         <section className="mt-16 lg:mt-20" aria-labelledby="stock-title">
           <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className={`flex items-center gap-2 text-xs font-bold uppercase text-[#0A9AD9] ${isMr ? "" : "tracking-[0.18em]"}`}>
+              <p className={`flex items-center gap-2 text-[0.8125rem] font-bold uppercase text-[#0A9AD9] ${isMr ? "" : "tracking-[0.18em]"}`}>
                 <span className="h-px w-7 bg-[#0A9AD9]" />
                 {t("थेट या दालनातील आजची ताजी मासोळी", "Fresh today at this store", "आज इस शाखा की ताज़ा मछली")}
               </p>
@@ -522,63 +486,75 @@ export default async function BranchDetailPage({
             </span>
           </div>
 
-          {live ? (
-            live.fish.length === 0 ? (
-              <p className="rounded-3xl bg-white p-10 text-center font-marathi-display text-lg font-semibold text-[#071C2C]/60 ring-1 ring-[#071C2C]/10">
-                {t("आजचा स्टॉक आणि भाव लवकरच अपडेट होईल. ताज्या माहितीसाठी WhatsApp वर विचारा.", "Today's stock and rates will be updated shortly. Ask on WhatsApp for the latest.", "आज का स्टॉक और भाव जल्द अपडेट होगा। ताज़ा जानकारी के लिए WhatsApp पर पूछें।")}
-              </p>
-            ) : (
-              <>
-                {live.updatedAt && (
-                  <p className="-mt-4 mb-6 text-sm font-semibold text-[#071C2C]/55">
-                    {t(`आज ${live.updatedAt} वाजता अपडेट केले`, `Updated today at ${live.updatedAt}`, `आज ${live.updatedAt} बजे अपडेट किया`)}
-                  </p>
-                )}
-                <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                  {live.fish.map((fish) => (
-                    <li key={fish.slug} className={`flex flex-col overflow-hidden rounded-3xl bg-white ring-1 ring-[#071C2C]/10 ${fish.available ? "" : "opacity-70"}`}>
-                      <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F4F7F5]">
-                        {fish.image && (
-                          <Image src={imgFor(fish.image)} alt={isMr ? fish.nameMr : fish.nameEn} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" className={`object-contain p-3 ${fish.available ? "" : "grayscale"}`} />
+          {live && live.fish.length > 0 ? (
+            <>
+              {live.updatedAt && (
+                <p className="-mt-4 mb-6 text-sm font-semibold text-[#071C2C]/60">
+                  {t(`आज ${live.updatedAt} वाजता अपडेट केले`, `Updated today at ${live.updatedAt}`, `आज ${live.updatedAt} बजे अपडेट किया`)}
+                </p>
+              )}
+              <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {live.fish.map((fish) => (
+                  <li key={fish.slug} className={`flex flex-col overflow-hidden rounded-3xl bg-white ring-1 ring-[#071C2C]/10 ${fish.available ? "" : "opacity-70"}`}>
+                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F4F7F5]">
+                      {fish.image && (
+                        <Image src={imgFor(fish.image)} alt={isMr ? fish.nameMr : fish.nameEn} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" className={`object-contain p-3 ${fish.available ? "" : "grayscale"}`} />
+                      )}
+                      <span className={`absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[0.8125rem] font-bold shadow ${fish.available ? "bg-white text-emerald-700" : "bg-[#071C2C] text-white"}`}>
+                        <span className={`size-1.5 rounded-full ${fish.available ? "animate-pulse bg-emerald-500" : "bg-red-400"}`} />
+                        {fish.available ? t("आज उपलब्ध", "Available today", "आज उपलब्ध") : t("आज संपले", "Sold out today", "आज खत्म")}
+                      </span>
+                    </div>
+                    <div className="flex flex-1 flex-col gap-3 p-5">
+                      <h3 className="font-marathi-display text-lg font-bold leading-snug">{isMr ? fish.nameMr : fish.nameEn}</h3>
+                      <div className="mt-auto border-t border-[#071C2C]/10 pt-4">
+                        <span className="block text-[0.8125rem] font-semibold text-[#071C2C]/55">{t("आजचा भाव", "Today's rate", "आज का भाव")}</span>
+                        {showPrices ? (
+                          <span className="text-xl font-extrabold tabular-nums text-[#071C2C]">₹{fish.pricePerKg.toLocaleString("en-IN")}<span className="text-sm font-bold text-[#071C2C]/55"> / kg</span></span>
+                        ) : (
+                          <span className="font-marathi-display text-base font-bold text-[#071C2C]/80">{t("भाव दालनात विचारा", "Ask price at store", "भाव दुकान में पूछें")}</span>
                         )}
-                        <span className={`absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[0.72rem] font-bold shadow ${fish.available ? "bg-white text-emerald-700" : "bg-[#071C2C] text-white"}`}>
-                          <span className={`size-1.5 rounded-full ${fish.available ? "animate-pulse bg-emerald-500" : "bg-red-400"}`} />
-                          {fish.available ? t("आज उपलब्ध", "Available today", "आज उपलब्ध") : t("संपले", "Sold out", "समाप्त")}
-                        </span>
                       </div>
-                      <div className="flex flex-1 flex-col gap-3 p-5">
-                        <h3 className="font-marathi-display text-lg font-bold leading-snug">{isMr ? fish.nameMr : fish.nameEn}</h3>
-                        <div className="mt-auto flex items-end justify-between gap-3 border-t border-[#071C2C]/10 pt-4">
-                          <div>
-                            <span className="block text-[0.68rem] font-semibold text-[#071C2C]/45">{t("आजचा भाव", "Today's rate", "आज का भाव")}</span>
-                            <span className="text-xl font-extrabold tabular-nums text-[#071C2C]">₹{fish.pricePerKg.toLocaleString("en-IN")}<span className="text-sm font-bold text-[#071C2C]/55"> / kg</span></span>
-                          </div>
-                          {fish.available && (
-                            <a
-                              href={`https://wa.me/${digits}?text=${encodeURIComponent(
-                                isMarathi
-                                  ? `नमस्कार AN Fish World (${branch.nameMr}), मला आज "${fish.nameMr}" (₹${fish.pricePerKg}/kg) घ्यायची आहे.`
-                                  : isHindi
-                                  ? `नमस्ते AN Fish World (${branch.nameMr}), मुझे आज "${fish.nameMr}" (₹${fish.pricePerKg}/kg) चाहिए।`
-                                  : `Hello AN Fish World (${branch.nameEn}), I want "${fish.nameEn}" (₹${fish.pricePerKg}/kg) today.`
-                              )}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              aria-label={`Order ${fish.nameEn} on WhatsApp`}
-                              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 font-marathi-display text-sm font-bold text-[#052E16] transition-all hover:-translate-y-0.5 hover:brightness-110 active:scale-95"
-                            >
-                              <MessageCircle className="size-4 fill-current" />
-                              {t("मागवा", "Order", "मंगवाएं")}
-                            </a>
-                          )}
-                        </div>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : live ? (
+            <div className="flex flex-col items-center rounded-3xl bg-white px-6 py-12 text-center ring-1 ring-[#071C2C]/10 sm:px-12">
+              <span className="grid size-16 place-items-center rounded-2xl bg-[#0A9AD9]/10 text-[#0A9AD9]">
+                <Fish className="size-8" />
+              </span>
+              <h3 className="mt-5 font-marathi-display text-xl font-extrabold leading-snug sm:text-2xl">
+                {t("आजचा साठा अजून नोंदवला नाही", "Today's stock isn't listed yet", "आज का स्टॉक अभी दर्ज नहीं हुआ")}
+              </h3>
+              <p className="mt-3 max-w-xl font-marathi-body text-base leading-relaxed text-[#071C2C]/65">
+                {t(
+                  "दालनात आजची मासोळी आली की इथे यादी दिसेल. तोपर्यंत थेट कॉल करून आज काय आहे ते विचारा, किंवा दालनात या.",
+                  "As soon as today's fish reaches the store, the list will appear here. Until then, call to ask what's in today, or just drop by.",
+                  "दुकान पर आज की मछली आते ही यहाँ सूची दिखेगी। तब तक कॉल करके पूछें कि आज क्या है, या दुकान पर आएं।"
+                )}
+              </p>
+              <div className="mt-7 flex flex-wrap justify-center gap-3">
+                <a href={telHref} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#0A9AD9] px-6 font-marathi-display text-base font-bold text-white transition-all hover:brightness-110">
+                  <Phone className="size-5" />
+                  {t("कॉल करा", "Call", "कॉल करें")}
+                </a>
+                <a href={branch.googleMapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[#071C2C]/15 px-6 font-marathi-display text-base font-semibold text-[#071C2C] transition-colors hover:border-[#0A9AD9] hover:text-[#0A9AD9]">
+                  <Navigation className="size-5" />
+                  {t("Google मॅपवर पहा", "View on Google Maps", "Google मैप पर देखें")}
+                </a>
+              </div>
+            </div>
           ) : (
+          <>
+          <p className="-mt-4 mb-6 font-marathi-body text-base text-[#071C2C]/65">
+            {t(
+              "या दालनात साधारणपणे मिळणारी मासोळी. आजचा साठा व भाव जाणून घेण्यासाठी कॉल करा.",
+              "Fish usually available at this store. Call to check today's stock and rates.",
+              "इस दुकान पर आमतौर पर मिलने वाली मछली। आज का स्टॉक व भाव जानने के लिए कॉल करें।"
+            )}
+          </p>
           <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {stockItems.map((fish, i) => {
               const cuts = (isMr ? fish.cutsMr : fish.cutsEn).split("•").map((c) => c.trim()).filter(Boolean);
@@ -596,86 +572,43 @@ export default async function BranchDetailPage({
                       priority={i < 4}
                       className="object-cover transition-transform duration-700 group-hover:scale-105"
                     />
-                    <span className="absolute left-3 top-3 max-w-[calc(100%-1.5rem)] truncate rounded-full bg-[#071C2C]/90 px-3 py-1 text-[0.7rem] font-bold text-[#F59E0B] backdrop-blur">
+                    <span className="absolute left-3 top-3 max-w-[calc(100%-1.5rem)] truncate rounded-full bg-[#071C2C]/90 px-3 py-1 text-[0.8125rem] font-bold text-[#F59E0B] backdrop-blur">
                       {isMr ? fish.badgeMr : fish.badgeEn}
-                    </span>
-                    <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[0.68rem] font-bold text-emerald-700 shadow">
-                      <span className="size-1.5 animate-pulse rounded-full bg-emerald-500" />
-                      {t("ताजी आवक", "Fresh arrival", "ताज़ा आवक")}
                     </span>
                   </div>
 
                   <div className="flex flex-1 flex-col gap-3 p-5">
                     <h3 className="font-marathi-display text-lg font-bold leading-snug">{isMr ? fish.nameMr : fish.nameEn}</h3>
-                    <p className="line-clamp-3 font-marathi-body text-[0.84rem] leading-relaxed text-[#071C2C]/65">{isMr ? fish.descMr : fish.descEn}</p>
+                    <p className="line-clamp-3 font-marathi-body text-[0.875rem] leading-relaxed text-[#071C2C]/70">{isMr ? fish.descMr : fish.descEn}</p>
 
                     <div className="mt-auto space-y-2.5">
-                      <ul className="flex flex-wrap gap-1.5">
-                        {cuts.map((c) => (
-                          <li key={c} className="rounded-full bg-[#0A9AD9]/8 px-2.5 py-1 font-marathi-body text-[0.7rem] font-medium leading-none text-[#0A6E9C] ring-1 ring-[#0A9AD9]/15">
-                            {c}
-                          </li>
-                        ))}
-                      </ul>
-                      <p className="flex items-start gap-1.5 font-marathi-body text-[0.76rem] leading-snug text-[#071C2C]/55">
+                      <p className="font-marathi-body text-[0.8125rem] leading-snug text-[#0A6E9C]">
+                        <span className="font-semibold text-[#071C2C]/55">{t("कोणते कटिंग मिळते: ", "Cuts available: ", "कौन सी कटिंग मिलती है: ")}</span>
+                        {cuts.join(" · ")}
+                      </p>
+                      <p className="flex items-start gap-1.5 font-marathi-body text-[0.8125rem] leading-snug text-[#071C2C]/60">
                         <Flame className="mt-0.5 size-3.5 shrink-0 text-[#F59E0B]" />
                         {isMr ? fish.bestCookingMr : fish.bestCookingEn}
                       </p>
                     </div>
 
-                    <div className="mt-1 flex items-end justify-between gap-3 border-t border-[#071C2C]/10 pt-4">
-                      <div>
-                        <span className="block text-[0.68rem] font-semibold text-[#071C2C]/45">{t("दैनिक बाजार दर", "Daily rate", "दैनिक बाज़ार दर")}</span>
-                        <span className="text-xl font-extrabold tabular-nums text-[#071C2C]">{fish.rate}</span>
-                      </div>
-                      <a
-                        href={`https://wa.me/${digits}?text=${encodeURIComponent(
-                          isMarathi
-                            ? `नमस्कार AN Fish World (${branch.nameMr}), मला आजच्या ताजी आवकमधून "${fish.nameMr}" ऑर्डर करायची आहे.`
-                            : isHindi
-                            ? `नमस्ते AN Fish World (${branch.nameMr}), मुझे आज की ताज़ा आवक से "${fish.nameMr}" ऑर्डर करना है।`
-                            : `Hello AN Fish World (${branch.nameEn}), I want to order "${fish.nameEn}".`
-                        )}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`Order ${fish.nameEn} on WhatsApp`}
-                        className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 font-marathi-display text-sm font-bold text-[#052E16] transition-all hover:-translate-y-0.5 hover:brightness-110 active:scale-95"
-                      >
-                        <MessageCircle className="size-4 fill-current" />
-                        {t("मागवा", "Order", "मंगवाएं")}
-                      </a>
+                    <div className="mt-1 border-t border-[#071C2C]/10 pt-4">
+                      <span className="block text-[0.8125rem] font-semibold text-[#071C2C]/55">{t("आजचा भाव", "Today's rate", "आज का भाव")}</span>
+                      <span className="font-marathi-display text-base font-bold text-[#071C2C]/80">{t("भाव दालनात विचारा", "Ask price at store", "भाव दुकान में पूछें")}</span>
                     </div>
                   </div>
                 </li>
               );
             })}
           </ul>
-          )}
-        </section>
-
-        {/* ============================ ORDER CALCULATOR ============================ */}
-        <section className="mt-16 lg:mt-20">
-          {live ? (
-            live.fish.some((f) => f.available) && (
-              <BranchOrderCalculator
-                branch={branch}
-                locale={locale}
-                whatsapp={live.whatsapp}
-                saveToBranchSlug={slug}
-                liveFish={live.fish
-                  .filter((f) => f.available)
-                  .map((f) => ({ id: f.slug, nameMr: f.nameMr, nameEn: f.nameEn, rate: `₹${f.pricePerKg.toLocaleString("en-IN")}/kg` }))}
-              />
-            )
-          ) : (
-            <BranchOrderCalculator branch={branch} locale={locale} />
+          </>
           )}
         </section>
 
         {/* ============================ FRESHNESS PROCESS ============================ */}
         <section className="mt-16 rounded-3xl bg-[#071C2C] p-7 text-white sm:p-12 lg:mt-20" aria-labelledby="process-title">
           <div className="mx-auto max-w-3xl text-center">
-            <p className={`text-xs font-bold uppercase text-[#F59E0B] ${isMr ? "" : "tracking-[0.2em]"}`}>
+            <p className={`text-[0.8125rem] font-bold uppercase text-[#F59E0B] ${isMr ? "" : "tracking-[0.2em]"}`}>
               {t("ताजेपणाचा दैनंदिन प्रवास", "The daily freshness journey", "ताज़गी का दैनिक सफर")}
             </p>
             <h2 id="process-title" className="mt-3 font-marathi-display text-2xl font-bold leading-snug sm:text-3xl">
@@ -697,12 +630,12 @@ export default async function BranchDetailPage({
                       <Icon className="size-5 text-[#7DD3FC]" />
                     </span>
                     <div>
-                      <p className="mb-1.5 flex items-center gap-2 text-[0.72rem] font-semibold text-[#F59E0B]">
+                      <p className="mb-1.5 flex items-center gap-2 text-[0.8125rem] font-semibold text-[#F59E0B]">
                         <Clock className="size-3.5" />
                         {st.time}
                       </p>
                       <h3 className="font-marathi-display text-lg font-semibold leading-snug">{st.title}</h3>
-                      <p className="mt-2 font-marathi-body text-[0.85rem] leading-relaxed text-white/65">{st.desc}</p>
+                      <p className="mt-2 font-marathi-body text-[0.875rem] leading-relaxed text-white/70">{st.desc}</p>
                     </div>
                   </li>
                 );
@@ -715,7 +648,7 @@ export default async function BranchDetailPage({
         <section className="mt-16 lg:mt-20" aria-labelledby="spice-title">
           <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className={`flex items-center gap-2 text-xs font-bold uppercase text-[#B45309] ${isMr ? "" : "tracking-[0.18em]"}`}>
+              <p className={`flex items-center gap-2 text-[0.8125rem] font-bold uppercase text-[#B45309] ${isMr ? "" : "tracking-[0.18em]"}`}>
                 <span className="h-px w-7 bg-[#B45309]" />
                 {t("दालनात खरेदीसाठी उपलब्ध", "Available in store", "स्टोर में उपलब्ध")}
               </p>
@@ -730,26 +663,10 @@ export default async function BranchDetailPage({
             {masalaItems.map((m) => (
               <li key={m.id} className="flex flex-col rounded-3xl bg-white p-6 ring-1 ring-[#071C2C]/10 transition-all hover:-translate-y-1 hover:ring-[#F59E0B]/50 hover:shadow-[0_22px_44px_-24px_rgba(7,28,44,0.35)]">
                 <div className="flex items-center justify-between">
-                  <span className="rounded-full bg-[#F59E0B]/15 px-3 py-1 text-xs font-bold text-[#92400E]">{m.weight}</span>
-                  <span className="text-xl font-extrabold tabular-nums">{m.price}</span>
+                  <span className="rounded-full bg-[#F59E0B]/15 px-3 py-1 text-[0.8125rem] font-bold text-[#92400E]">{m.weight}</span>
                 </div>
                 <h3 className="mt-4 font-marathi-display text-lg font-bold leading-snug">{isMr ? m.nameMr : m.nameEn}</h3>
-                <p className="mt-2 flex-1 font-marathi-body text-[0.85rem] leading-relaxed text-[#071C2C]/65">{isMr ? m.descMr : m.descEn}</p>
-                <a
-                  href={`https://wa.me/${digits}?text=${encodeURIComponent(
-                    isMarathi
-                      ? `नमस्कार AN Fish World (${branch.nameMr}), मला "${m.nameMr}" (${m.weight}) हवा आहे.`
-                      : isHindi
-                      ? `नमस्ते AN Fish World (${branch.nameMr}), मुझे "${m.nameMr}" (${m.weight}) चाहिए।`
-                      : `Hello AN Fish World (${branch.nameEn}), I would like to order "${m.nameEn}" (${m.weight}).`
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-5 inline-flex items-center justify-center gap-2 rounded-xl border border-[#071C2C]/15 px-4 py-2.5 font-marathi-display text-sm font-bold text-[#071C2C] transition-colors hover:border-[#25D366] hover:bg-[#25D366] hover:text-[#052E16]"
-                >
-                  <MessageCircle className="size-4" />
-                  {t("मसाला ऑर्डर करा", "Order masala", "मसाला ऑर्डर करें")}
-                </a>
+                <p className="mt-2 flex-1 font-marathi-body text-[0.875rem] leading-relaxed text-[#071C2C]/70">{isMr ? m.descMr : m.descEn}</p>
               </li>
             ))}
           </ul>
@@ -775,7 +692,7 @@ export default async function BranchDetailPage({
                   <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-emerald-50 text-emerald-600">
                     <Check className="size-3.5" strokeWidth={3} />
                   </span>
-                  <span className="font-marathi-body text-[0.9rem] leading-relaxed text-[#071C2C]/80">{h}</span>
+                  <span className="font-marathi-body text-[0.9375rem] leading-relaxed text-[#071C2C]/80">{h}</span>
                 </li>
               ))}
             </ul>
@@ -806,13 +723,13 @@ export default async function BranchDetailPage({
                   href={`/${locale}/branches/${o.slug}`}
                   className="group flex h-full flex-col rounded-2xl bg-white p-5 ring-1 ring-[#071C2C]/10 transition-all hover:-translate-y-1 hover:ring-[#0A9AD9]/50 hover:shadow-[0_20px_40px_-24px_rgba(7,28,44,0.35)]"
                 >
-                  <span className="text-[0.72rem] font-bold text-[#0A9AD9]">
+                  <span className="text-[0.8125rem] font-bold text-[#0A9AD9]">
                     {o.type === "hq" ? t("मुख्य दालन", "Flagship", "मुख्य शाखा") : o.type === "port" ? t("बंदर केंद्र", "Port intake", "बंदरगाह केंद्र") : t("अधिकृत दालन", "Authorized store", "अधिकृत शाखा")}
                   </span>
                   <h3 className="mt-1.5 font-marathi-display text-base font-bold leading-snug transition-colors group-hover:text-[#0A9AD9]">
                     {isMr ? o.nameMr : o.nameEn}
                   </h3>
-                  <p className="mt-2 line-clamp-2 flex-1 font-marathi-body text-[0.8rem] leading-relaxed text-[#071C2C]/60">{isMr ? o.addressMr : o.addressEn}</p>
+                  <p className="mt-2 line-clamp-2 flex-1 font-marathi-body text-[0.875rem] leading-relaxed text-[#071C2C]/65">{isMr ? o.addressMr : o.addressEn}</p>
                   <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[#071C2C]/70 transition-colors group-hover:text-[#0A9AD9]">
                     {t("दालन पहा", "View store", "शाखा देखें")}
                     <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />

@@ -1,9 +1,9 @@
 {
   "common": {
     "brandName": "AN Fish World",
-    "tagline": "Karad's Beloved Fresh Catch — Pure Coastal Seafood to Your Doorstep",
+    "tagline": "Karad's Beloved Fresh Catch — Pure Coastal Seafood at a Store Near You",
     "city": "Karad, Maharashtra",
-    "orderNow": "Reserve Fresh Catch",
+    "orderNow": "Visit or Call Us",
     "exploreCatch": "Explore Daily Catch",
     "viewCatalog": "Full Menu",
     "diveDeeper": "Dive into the Abyss",
@@ -15,7 +15,7 @@
     "zeroChemical": "100% Chemical & Formalin Free",
     "coldChain": "0°C Liquid Ice Slurry",
     "callStore": "Call Outlet",
-    "whatsappOrder": "Order via WhatsApp",
+    "whatsappOrder": "Ask us on WhatsApp",
     "morningArrival": "Morning Harvest",
     "eveningArrival": "Evening Harvest",
     "close": "Close",
@@ -42,7 +42,7 @@
     "titleLine2": "From Oceanic Depths to Your Table.",
     "subheading": "Hand-picked at 4:00 AM harbour auctions across Ratnagiri & Malvan, chilled in 0°C liquid ice slurry, and delivered impeccably fresh to homes across Karad.",
     "ctaExplore": "Begin The Dive",
-    "ctaOrder": "Quick WhatsApp Order",
+    "ctaOrder": "Visit a Store or Call",
     "stat1Value": "4:00 AM",
     "stat1Label": "Harbour Boat Selection",
     "stat2Value": "0.0%",
@@ -96,7 +96,7 @@
       "boneless": "Boneless Cubes"
     },
     "addToCart": "Add to Basket",
-    "bookOnWhatsapp": "Order on WhatsApp",
+    "bookOnWhatsapp": "Call for today's rate",
     "dailyMarketNote": "* Prices are determined each morning based on ocean auction rates. Contact us directly for today's live wholesale quote."
   },
   "fish": {
@@ -255,7 +255,7 @@
   },
   "contactPage": {
     "title": "Contact Our Karad Team",
-    "subtitle": "We are available 7 days a week for inquiries, event catering orders, and home delivery support.",
+    "subtitle": "We are available 7 days a week for today's catch and rates, event bookings, or any help. Visit a store or give us a call.",
     "formTitle": "Direct Message Form",
     "formDesc": "Send us your inquiry and our team will get back to you promptly."
   },

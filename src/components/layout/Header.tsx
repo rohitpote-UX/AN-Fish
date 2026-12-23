@@ -1,34 +1,49 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { useLocale } from "next-intl";
-import { Link, usePathname, useRouter } from "@/i18n/routing";
+import { usePathname, useRouter } from "@/i18n/routing";
 import { motion, AnimatePresence } from "framer-motion";
-import { Clock, Phone, MapPin, Globe, Menu, X, MessageCircle, ArrowRight, ChevronDown, Check } from "lucide-react";
+import { Clock, Phone, MapPin, Globe, Menu, X, MessageCircle, ChevronDown, Check } from "lucide-react";
 import { PLACEHOLDERS } from "@/data/placeholders";
 import { useScrollStore } from "@/store/scroll";
+import { useNearestStore } from "./NearestStore";
 
 interface NavLinkItem {
   href: string;
   labelMr: string;
   labelEn: string;
   labelHi: string;
+  /** Page to open when the #anchor is not on the current page (otherwise: home page + anchor). */
+  page?: string;
+  /** Other section ids on the home page that mean the same thing (e.g. #todays-catch for #signature). */
+  alt?: string[];
 }
 
 const NAV_LINKS: NavLinkItem[] = [
-  { href: "#home", labelMr: "मुख्यपृष्ठ", labelEn: "Home", labelHi: "होम" },
-  { href: "#signature", labelMr: "खासियत", labelEn: "Signature", labelHi: "खासियत" },
-  { href: "#about", labelMr: "आमच्याबद्दल", labelEn: "About", labelHi: "हमारे बारे में" },
-  { href: "#menu", labelMr: "मेनू", labelEn: "Menu", labelHi: "मेनू" },
+  { href: "#home", labelMr: "मुख्यपृष्ठ", labelEn: "Home", labelHi: "होम", page: "/" },
+  { href: "#signature", labelMr: "खासियत", labelEn: "Signature", labelHi: "खासियत", alt: ["todays-catch"], page: "/catch" },
+  { href: "#about", labelMr: "आमच्याबद्दल", labelEn: "About", labelHi: "हमारे बारे में", page: "/about" },
+  { href: "#menu", labelMr: "मेनू", labelEn: "Menu", labelHi: "मेनू", page: "/catch" },
   { href: "/khajur", labelMr: "खजूर", labelEn: "Dates", labelHi: "खजूर" },
   { href: "#services", labelMr: "का निवडाल?", labelEn: "Why Us", labelHi: "हमें क्यों चुनें?" },
   { href: "#gallery", labelMr: "गॅलरी", labelEn: "Gallery", labelHi: "गैलरी" },
   { href: "#reviews", labelMr: "अभिप्राय", labelEn: "Reviews", labelHi: "समीक्षाएं" },
-  { href: "#order", labelMr: "थेट ऑर्डर", labelEn: "Order Now", labelHi: "ऑर्डर करें" },
   { href: "#faq", labelMr: "प्रश्न", labelEn: "FAQ", labelHi: "एफएक्यू" },
-  { href: "#contact", labelMr: "संपर्क", labelEn: "Contact", labelHi: "संपर्क" },
+  { href: "#contact", labelMr: "संपर्क", labelEn: "Contact", labelHi: "संपर्क", page: "/contact" },
 ];
+
+/** First element on this page that matches the link's anchor (or one of its aliases). */
+function findSection(link: NavLinkItem): HTMLElement | null {
+  if (!link.href.startsWith("#")) return null;
+  const ids = [link.href.slice(1), ...(link.alt ?? [])];
+  for (const id of ids) {
+    const el = document.getElementById(id);
+    if (el) return el;
+  }
+  return null;
+}
 
 export const LANGUAGES = [
   { code: "mr", label: "मराठी", name: "मराठी (Default)", shortName: "मराठी" },
@@ -96,29 +111,49 @@ export function Header() {
   }, [mobileMenuOpen]);
 
 
-  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    if (href.startsWith("#")) {
-      e.preventDefault();
-      const targetId = href.replace("#", "");
-      const el = document.getElementById(targetId);
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth" });
-        setMobileMenuOpen(false);
-      } else {
-        router.push(`/${href}`);
-      }
+  const { findNearest, sheet: nearestSheet } = useNearestStore();
+
+  /**
+   * Robust nav: scroll to the section if it is on this page; otherwise open the
+   * link's own page (e.g. Menu -> /catch), or the home page at that anchor.
+   */
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, link: NavLinkItem) => {
+    if (!link.href.startsWith("#")) {
+      setMobileMenuOpen(false);
+      return;
     }
+    e.preventDefault();
+    setMobileMenuOpen(false);
+    const el = findSection(link);
+    if (el) {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+      return;
+    }
+    if (pathname === "/") {
+      // section no longer on the home page -> its dedicated page, else just go to top
+      if (link.page && link.page !== "/") router.push(link.page);
+      else window.scrollTo({ top: 0 });
+      return;
+    }
+    router.push(link.page ?? `/${link.href}`);
   };
+
+  /** Real URL for the href attribute (works without JS / in new tabs). */
+  const linkUrl = (link: NavLinkItem) =>
+    link.href.startsWith("/") ? `/${locale}${link.href}` : link.page && pathname !== "/" ? `/${locale}${link.page === "/" ? "" : link.page}` : `/${locale}/${link.href}`;
 
   // Scroll-spy: highlight the menu link of the section currently in view
   useEffect(() => {
-    const ids = NAV_LINKS.filter((l) => l.href.startsWith("#")).map((l) => l.href.replace("#", ""));
+    const ids = NAV_LINKS.filter((l) => l.href.startsWith("#")).flatMap((l) => [l.href.slice(1), ...(l.alt ?? [])]);
     const els = ids.map((id) => document.getElementById(id)).filter((e): e is HTMLElement => !!e);
     if (!els.length) return;
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
-          if (e.isIntersecting) setActiveId(e.target.id);
+          if (!e.isIntersecting) return;
+          const owner = NAV_LINKS.find((l) => l.href.slice(1) === e.target.id || l.alt?.includes(e.target.id));
+          setActiveId(owner ? owner.href.slice(1) : e.target.id);
         });
       },
       { rootMargin: "-35% 0px -60% 0px", threshold: 0 }
@@ -142,15 +177,20 @@ export function Header() {
           isScrolled ? "h-0 opacity-0 overflow-hidden py-0 border-transparent" : "h-9 opacity-100 py-1"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 flex h-full items-center justify-between text-[0.72rem] sm:text-[0.76rem] font-medium">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 flex h-full items-center justify-between text-[13px] font-medium">
           
           {/* Operating Hours */}
           <div className="flex items-center gap-2 text-white/90">
             <Clock className="w-3.5 h-3.5 text-[#0A9AD9] shrink-0" />
             <span className="truncate">
               {isMarathi
-                ? "सकाळी ७:०० – १:०० • संध्या. ४:३० – ९:०० · सोमवार – रविवार"
-                : "7:00 AM – 1:00 PM • 4:30 PM – 9:00 PM · Mon – Sun"}
+                ? "सकाळी ७:०० – १:०० • संध्या. ४:३० – ९:००"
+                : locale === "hi"
+                ? "सुबह ७:०० – १:०० • शाम ४:३० – ९:००"
+                : "7:00 AM – 1:00 PM • 4:30 PM – 9:00 PM"}
+              <span className="hidden sm:inline">
+                {isMarathi ? " · सोमवार – रविवार" : locale === "hi" ? " · सोमवार – रविवार" : " · Mon – Sun"}
+              </span>
             </span>
           </div>
 
@@ -160,15 +200,15 @@ export function Header() {
               href={`tel:${phoneTel}`}
               className="hidden md:flex items-center gap-1.5 hover:text-[#0A9AD9] transition-colors tabular-nums"
             >
-              <Phone className="w-3 h-3 text-[#0A9AD9]" />
+              <Phone className="w-3.5 h-3.5 text-[#0A9AD9]" />
               <span>{PLACEHOLDERS.CONTACT_PHONE}</span>
             </a>
 
             <span className="hidden md:inline-block h-3 w-px bg-white/20" />
 
             <div className="hidden sm:flex items-center gap-1.5 text-white/75">
-              <MapPin className="w-3 h-3 text-[#0A9AD9]" />
-              <span>कराड, जि. सातारा</span>
+              <MapPin className="w-3.5 h-3.5 text-[#0A9AD9]" />
+              <span>{locale === "en" ? "Karad, Dist. Satara" : locale === "hi" ? "कराड, जि. सातारा" : "कराड, जि. सातारा"}</span>
             </div>
           </div>
 
@@ -188,9 +228,9 @@ export function Header() {
           
           {/* Logo & Brand Emblem */}
           <a
-            href="#home"
-            onClick={(e) => handleNavClick(e, "#home")}
-            className="flex shrink-0 items-center gap-2.5 sm:gap-3 group focus:outline-none select-none whitespace-nowrap"
+            href={`/${locale}`}
+            onClick={(e) => handleNavClick(e, NAV_LINKS[0])}
+            className="flex shrink-0 min-h-11 items-center gap-2.5 sm:gap-3 group focus:outline-none select-none whitespace-nowrap"
             aria-label="AN Fish World Karad Home"
           >
             <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full overflow-hidden bg-white shadow-xs border border-[#071A24]/10 flex items-center justify-center group-hover:scale-105 transition-transform duration-300 ring-2 ring-[#0A9AD9]/25 group-hover:ring-[#0A9AD9] shrink-0">
@@ -207,7 +247,7 @@ export function Header() {
               <span className="text-sm sm:text-base font-extrabold tracking-tight block leading-tight font-latin-display text-[#071A24] group-hover:text-[#0A9AD9] transition-colors">
                 AN FISH WORLD
               </span>
-              <span className={`text-[0.68rem] sm:text-[0.74rem] text-[#0A9AD9] font-bold block leading-none font-marathi-display ${locale === "en" ? "tracking-wider uppercase" : ""}`}>
+              <span className={`text-[13px] sm:text-[0.8rem] text-[#0A9AD9] font-bold block leading-none font-marathi-display ${locale === "en" ? "tracking-wider uppercase" : ""}`}>
                 {locale === "mr" ? "कराडची लाडकी मासोळी" : locale === "hi" ? "कराड की चहेती मछली" : "Karad's Fresh Seafood"}
               </span>
             </div>
@@ -222,10 +262,10 @@ export function Header() {
               return (
                 <a
                   key={link.href}
-                  href={link.href.startsWith("/") ? `/${locale}${link.href}` : link.href}
-                  onClick={(e) => handleNavClick(e, link.href)}
-                  aria-current={active || pathname === link.href ? "page" : undefined}
-                  className={`relative whitespace-nowrap rounded-full px-3 py-2 font-marathi-display text-[0.92rem] font-semibold leading-none transition-colors duration-200 ${
+                  href={linkUrl(link)}
+                  onClick={(e) => handleNavClick(e, link)}
+                  aria-current={active || pathname === link.href || pathname === link.page ? "page" : undefined}
+                  className={`relative inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 py-2 font-marathi-display text-[0.92rem] font-semibold leading-none transition-colors duration-200 ${
                     link.href === "/khajur"
                       ? `mx-0.5 bg-[#B7791F]/12 text-[#8A5A12] ring-1 ring-[#B7791F]/30 hover:bg-[#B7791F] hover:text-white ${pathname === "/khajur" ? "!bg-[#B7791F] !text-white" : ""}`
                       : active ? "text-[#0A9AD9]" : "text-[#071A24]/85 hover:text-[#0A9AD9]"
@@ -263,7 +303,7 @@ export function Header() {
               <button
                 type="button"
                 onClick={() => setLangMenuOpen((prev) => !prev)}
-                className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#071A24]/15 hover:border-[#0A9AD9] text-xs font-bold text-[#071A24] hover:text-[#0A9AD9] transition-all cursor-pointer bg-white shadow-2xs hover:shadow-sm"
+                className="hidden lg:inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#071A24]/15 hover:border-[#0A9AD9] text-[13px] font-bold text-[#071A24] hover:text-[#0A9AD9] transition-all cursor-pointer bg-white shadow-2xs hover:shadow-sm"
                 aria-expanded={langMenuOpen}
                 aria-label="Select Language (मराठी, English, हिंदी)"
               >
@@ -280,7 +320,7 @@ export function Header() {
 
               {langMenuOpen && (
                 <div className="absolute right-0 top-full mt-2 w-48 rounded-2xl bg-white border border-[#071A24]/10 shadow-2xl py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
-                  <div className="px-3.5 py-1 text-[10px] font-bold text-[#071A24]/40 uppercase tracking-wider border-b border-[#071A24]/08 mb-1">
+                  <div className="px-3.5 py-1 text-[12px] font-bold text-[#071A24]/50 uppercase tracking-wider border-b border-[#071A24]/08 mb-1">
                     भाषा निवडा / Select Language
                   </div>
                   {LANGUAGES.map((lang) => {
@@ -293,7 +333,7 @@ export function Header() {
                           setLangMenuOpen(false);
                           router.replace(pathname, { locale: lang.code });
                         }}
-                        className={`w-full px-3.5 py-2 text-left text-xs font-bold flex items-center justify-between transition-colors cursor-pointer ${
+                        className={`w-full min-h-11 px-3.5 py-2 text-left text-[13px] font-bold flex items-center justify-between transition-colors cursor-pointer ${
                           isSelected
                             ? "bg-[#EBF8FF] text-[#0A9AD9]"
                             : "text-[#071A24]/80 hover:bg-[#F8FAFC] hover:text-[#0A9AD9]"
@@ -301,7 +341,7 @@ export function Header() {
                       >
                         <div className="flex flex-col">
                           <span className="font-bold">{lang.shortName}</span>
-                          <span className="text-[10px] font-normal text-[#071A24]/50">
+                          <span className="text-[12px] font-normal text-[#071A24]/55">
                             {lang.code === "mr"
                               ? "प्राथमिक भाषा (Default)"
                               : lang.code === "en"
@@ -317,27 +357,29 @@ export function Header() {
               )}
             </div>
 
-            {/* Primary Order Button */}
-            <a
-              href="#order"
-              onClick={(e) => handleNavClick(e, "#order")}
+            {/* Primary CTA: find the nearest store (visit-or-call; no online fish orders) */}
+            <button
+              type="button"
+              onClick={findNearest}
+              aria-haspopup="dialog"
               className="hidden min-[480px]:inline-flex shrink-0 whitespace-nowrap items-center gap-2.5 px-5 sm:px-7 py-3 sm:py-3.5 rounded-full bg-gradient-to-r from-[#0A9AD9] to-[#0773B0] hover:from-[#071A24] hover:to-[#0A3A5A] text-white font-extrabold text-[0.98rem] sm:text-[1.05rem] leading-none ring-2 ring-white/70 shadow-[0_14px_30px_-10px_rgba(10,154,217,0.9)] hover:-translate-y-0.5 hover:scale-[1.03] active:scale-95 transition-all duration-300 cursor-pointer">
-              <MessageCircle className="w-5 h-5 fill-current" />
+              <MapPin className="w-5 h-5" />
               <span>
                 {locale === "mr"
-                  ? "ताजे मासे मागवा"
+                  ? "जवळचे दालन"
                   : locale === "hi"
-                  ? "ताजा मछली ऑर्डर करें"
-                  : "Order Fresh Fish"}
+                  ? "नज़दीकी शाखा"
+                  : "Nearest Store"}
               </span>
-            </a>
+            </button>
 
             {/* Mobile Hamburger Toggle Button */}
             <button
               ref={menuButtonRef}
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="xl:hidden p-2 rounded-xl border border-[#071A24]/15 text-[#071A24] hover:text-[#0A9AD9] hover:border-[#0A9AD9] transition-colors cursor-pointer"
+              aria-expanded={mobileMenuOpen}
+              className="xl:hidden grid size-11 place-items-center rounded-xl border border-[#071A24]/15 text-[#071A24] hover:text-[#0A9AD9] hover:border-[#0A9AD9] transition-colors cursor-pointer"
               aria-label="Toggle mobile menu"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -381,13 +423,13 @@ export function Header() {
                     </div>
                     <div>
                       <span className="text-sm font-bold block leading-none">AN FISH WORLD</span>
-                      <span className="text-[0.65rem] text-[#6EC6F0]">कराड, महाराष्ट्र</span>
+                      <span className="text-[13px] text-[#6EC6F0]">{locale === "en" ? "Karad, Maharashtra" : "कराड, महाराष्ट्र"}</span>
                     </div>
                   </div>
 
                   <button
                     onClick={() => setMobileMenuOpen(false)}
-                    className="p-2 rounded-lg bg-white/10 text-white hover:bg-white/20"
+                    className="grid size-11 place-items-center rounded-lg bg-white/10 text-white hover:bg-white/20"
                     aria-label="Close menu"
                   >
                     <X className="w-5 h-5" />
@@ -399,9 +441,9 @@ export function Header() {
                   {NAV_LINKS.map((link) => (
                     <a
                       key={link.href}
-                      href={link.href.startsWith("/") ? `/${locale}${link.href}` : link.href}
-                      onClick={(e) => handleNavClick(e, link.href)}
-                      className={`block px-4 py-3 rounded-xl text-base font-semibold font-marathi-display transition-colors ${link.href === "/khajur" ? "bg-[#B7791F]/25 text-[#F6D9A8] hover:bg-[#B7791F]/40" : "text-white/90 hover:text-[#6EC6F0] hover:bg-white/5"}`}
+                      href={linkUrl(link)}
+                      onClick={(e) => handleNavClick(e, link)}
+                      className={`flex min-h-11 items-center px-4 py-3 rounded-xl text-base font-semibold font-marathi-display transition-colors ${link.href === "/khajur" ? "bg-[#B7791F]/25 text-[#F6D9A8] hover:bg-[#B7791F]/40" : "text-white/90 hover:text-[#6EC6F0] hover:bg-white/5"}`}
                     >
                       {locale === "mr" ? link.labelMr : locale === "hi" ? link.labelHi : link.labelEn}
                     </a>
@@ -412,7 +454,7 @@ export function Header() {
               {/* Drawer Bottom Actions: 3-Language Selector */}
               <div className="space-y-4 pt-6 border-t border-white/10">
                 <div>
-                  <span className="text-[10px] font-bold text-white/50 uppercase tracking-widest block mb-2 px-1">
+                  <span className="text-[12px] font-bold text-white/60 uppercase tracking-widest block mb-2 px-1">
                     भाषा निवडा / SELECT LANGUAGE
                   </span>
                   <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-white/10 border border-white/10">
@@ -426,7 +468,7 @@ export function Header() {
                             router.replace(pathname, { locale: lang.code });
                             setMobileMenuOpen(false);
                           }}
-                          className={`py-2 rounded-lg text-xs font-bold transition-all text-center cursor-pointer ${
+                          className={`min-h-11 py-2 rounded-lg text-[13px] font-bold transition-all text-center cursor-pointer ${
                             isSelected
                               ? "bg-[#0A9AD9] text-white shadow-md"
                               : "text-white/70 hover:text-white hover:bg-white/5"
@@ -439,9 +481,21 @@ export function Header() {
                   </div>
                 </div>
 
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    findNearest();
+                  }}
+                  className="w-full min-h-12 flex items-center justify-center gap-2 py-3 rounded-xl bg-[#0A9AD9] text-white font-extrabold text-[15px] font-marathi-display"
+                >
+                  <MapPin className="w-4 h-4" />
+                  <span>{locale === "mr" ? "जवळचे दालन" : locale === "hi" ? "नज़दीकी शाखा" : "Nearest Store"}</span>
+                </button>
+
                 <a
                   href={`tel:${phoneTel}`}
-                  className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-white/10 text-white font-bold text-xs uppercase"
+                  className="w-full min-h-12 flex items-center justify-center gap-2 py-3 rounded-xl bg-white/10 text-white font-bold text-[14px] tabular-nums"
                 >
                   <Phone className="w-4 h-4 text-[#0A9AD9]" />
                   <span>{PLACEHOLDERS.CONTACT_PHONE}</span>
@@ -451,16 +505,19 @@ export function Header() {
                   href={`https://wa.me/${cleanPhone}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-[#25D366] text-white font-bold text-xs uppercase"
+                  className="w-full min-h-12 flex items-center justify-center gap-2 py-3 rounded-xl bg-white/5 ring-1 ring-white/15 text-white/90 font-bold text-[14px]"
                 >
-                  <MessageCircle className="w-4 h-4 fill-current" />
-                  <span>{isMarathi ? "व्हॉट्सॲपवर चॅट करा" : "Chat on WhatsApp"}</span>
+                  <MessageCircle className="w-4 h-4 text-[#25D366]" />
+                  <span>{isMarathi ? "प्रश्न विचारा (व्हॉट्सॲप)" : locale === "hi" ? "सवाल पूछें (व्हाट्सऐप)" : "Ask a question (WhatsApp)"}</span>
                 </a>
               </div>
             </motion.div>
           </>
         )}
       </AnimatePresence>
+
+      {/* Nearest-store sheet (portalled to body) */}
+      {nearestSheet}
     </header>
   );
 }

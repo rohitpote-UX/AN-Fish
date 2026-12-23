@@ -68,3 +68,12 @@ export async function createCategoryAction(_p: PState, form: FormData): Promise<
   revalidatePath("/admin", "layout");
   return { ok: "कॅटेगरी जोडली" };
 }
+
+/** Head office switch: show / hide today's fish prices on the public website. */
+export async function setFishPricesAction(show: boolean): Promise<PState> {
+  await requireSuper();
+  const { setSiteSetting } = await import("@/lib/siteSettings");
+  await setSiteSetting("show_fish_prices", show ? "1" : "0");
+  revalidatePath("/", "layout");
+  return { ok: show ? "वेबसाइटवर आजचे भाव दिसतील" : "वेबसाइटवरून भाव लपवले" };
+}

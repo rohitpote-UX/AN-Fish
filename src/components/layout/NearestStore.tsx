@@ -73,7 +73,7 @@ export function useNearestStore() {
               <ul className="space-y-3">
                 {near.map(({ b, km: d }, i) => (
                   <li key={b.slug} className={`rounded-2xl p-4 ${i === 0 ? "bg-[#E9F7FF] ring-2 ring-[#0A9AD9]" : "bg-[#F4F7F5] ring-1 ring-[#071C2C]/8"}`}>
-                    {i === 0 && <span className="mb-1.5 inline-block rounded-full bg-[#0A9AD9] px-2.5 py-0.5 text-[11px] font-extrabold text-white">{L("सर्वात जवळ", "Nearest", "सबसे नज़दीक")}</span>}
+                    {i === 0 && <span className="mb-1.5 inline-block rounded-full bg-[#0A9AD9] px-2.5 py-0.5 text-[13px] font-extrabold text-white">{L("सर्वात जवळ", "Nearest", "सबसे नज़दीक")}</span>}
                     <div className="flex items-start justify-between gap-3">
                       <p className="font-marathi-display text-[17px] font-extrabold leading-snug text-[#071C2C]">{shortName(b)}</p>
                       <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-xs font-extrabold text-[#063A63] ring-1 ring-[#071C2C]/10">{d < 1 ? "<1" : `~${d < 10 ? d.toFixed(1) : Math.round(d)}`} km</span>
@@ -88,8 +88,8 @@ export function useNearestStore() {
                   </li>
                 ))}
               </ul>
-              <p className="mt-3 text-center text-xs text-[#071C2C]/50">{L("अंतर अंदाजे (सरळ रेषेत). तुमचे लोकेशन कुठेही साठवले जात नाही.", "Distances are approximate (straight line). Your location is not stored.", "दूरी अंदाज़न (सीधी रेखा में)। आपकी लोकेशन कहीं सहेजी नहीं जाती।")}</p>
-              <Link href="/branches" onClick={() => setSheet("closed")} className="mt-2 block text-center text-sm font-bold text-[#0A9AD9]">{L("सर्व दालने पहा →", "See all stores →", "सभी शाखाएं देखें →")}</Link>
+              <p className="mt-3 text-center text-[13px] text-[#071C2C]/60">{L("अंतर अंदाजे (सरळ रेषेत). तुमचे लोकेशन कुठेही साठवले जात नाही.", "Distances are approximate (straight line). Your location is not stored.", "दूरी अंदाज़न (सीधी रेखा में)। आपकी लोकेशन कहीं सहेजी नहीं जाती।")}</p>
+              <Link href="/branches" onClick={() => setSheet("closed")} className="mt-1 flex min-h-11 items-center justify-center text-sm font-bold text-[#0A9AD9]">{L("सर्व दालने पहा →", "See all stores →", "सभी शाखाएं देखें →")}</Link>
             </>
           )}
         </div>

@@ -16,7 +16,6 @@ import { Preloader } from "@/components/layout/Preloader";
 import { Header } from "@/components/layout/Header";
 import { FishCursor } from "@/components/layout/FishCursor";
 import { StickyActions } from "@/components/layout/StickyActions";
-import { BasketDrawer } from "@/components/basket/BasketDrawer";
 import { FooterCtaBand } from "@/components/layout/FooterCtaBand";
 import { Footer } from "@/components/layout/Footer";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -48,7 +47,7 @@ export async function generateMetadata({
     ? "रत्नागिरी आणि मालवणच्या पहाटे ४:०० AM लिलावातून थेट निवडलेली, ०°C लिक्विड आईसमध्ये सुरक्षित आणलेली, १००% फॉर्मेलिनमुक्त ताजी मासोळी आता कराडमध्ये."
     : isHindi
     ? "रत्नागिरी और मालवण बंदरगाहों पर सुबह ४:०० AM नीलामी से चुनी गई, ०°C लिक्विड आइस में सुरक्षित लाई गई, १००% फॉर्मेलिन मुक्त ताजी मछली अब कराड में।"
-    : "Selected at 4:00 AM coastal harbour auctions across Ratnagiri & Malvan, chilled in 0°C liquid ice slurry, and delivered fresh to homes across Karad.";
+    : "Selected at 4:00 AM coastal harbour auctions across Ratnagiri & Malvan, chilled in 0°C liquid ice slurry, and brought fresh to our stores across Karad.";
 
   return {
     title,
@@ -84,7 +83,7 @@ export default async function LocaleLayout({
 }) {
   const { locale } = await params;
 
-  if (!routing.locales.includes(locale as any)) {
+  if (!routing.locales.includes(locale as (typeof routing.locales)[number])) {
     notFound();
   }
 
@@ -133,11 +132,8 @@ export default async function LocaleLayout({
               {children}
             </main>
 
-            {/* Floating Quick Order Action Pills (WhatsApp + Mobile Call) */}
+            {/* Floating Call FAB (desktop) + phone bottom bar (Call / Nearest store / Stores) */}
             <StickyActions />
-
-            {/* Basket Drawer (Framer Motion right-drawer / bottom-sheet) */}
-            <BasketDrawer />
 
             {/* Persistent Full-Width Footer CTA Band */}
             <FooterCtaBand />

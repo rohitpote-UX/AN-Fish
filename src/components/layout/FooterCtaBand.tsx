@@ -1,24 +1,23 @@
 "use client";
 
-import React, { useRef } from "react";
+import React from "react";
 import { useLocale } from "next-intl";
-import { MessageCircle, Waves, MapPin } from "lucide-react";
+import { Phone, Waves, MapPin } from "lucide-react";
 import { PLACEHOLDERS } from "@/data/placeholders";
+import { useNearestStore } from "./NearestStore";
 
 export function FooterCtaBand() {
   const locale = useLocale();
   const isMarathi = locale === "mr";
-
-  const cleanPhone = PLACEHOLDERS.WHATSAPP_NUMBER.replace(/[^0-9]/g, "");
-  const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(
-    isMarathi
-      ? "नमस्कार AN Fish World कराड, मला आजच्या ताज्या आवकमधून ऑर्डर करायची आहे."
-      : "Hello AN Fish World Karad, I would like to place an order from today's catch."
-  )}`;
+  const isHindi = locale === "hi";
+  const deva = isMarathi || isHindi;
+  const L = (mr: string, en: string, hi: string) => (isMarathi ? mr : isHindi ? hi : en);
+  const phoneTel = PLACEHOLDERS.CONTACT_PHONE.replace(/[^0-9+]/g, "");
+  const { findNearest, sheet } = useNearestStore();
 
   return (
     <aside
-      aria-label="Footer Call to Action"
+      aria-label={L("दालनात या किंवा कॉल करा", "Visit or call", "शाखा पर आएं या कॉल करें")}
       className="relative w-full bg-[#071C2C] text-white py-14 sm:py-20 px-4 sm:px-6 lg:px-12 overflow-hidden border-t border-white/10 z-10"
     >
       {/* 1. Slow Blue Water-Caustics Loop in CSS/SVG */}
@@ -48,53 +47,63 @@ export function FooterCtaBand() {
 
       <div className="relative max-w-5xl mx-auto text-center space-y-8 z-10">
         {/* Eyebrow Pill */}
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-mono-accent text-[#6EC6F0] font-bold uppercase tracking-wider">
+        <div className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-[13px] text-[#6EC6F0] font-bold ${deva ? "font-marathi-display" : "font-mono-accent uppercase tracking-wider"}`}>
           <Waves className="w-3.5 h-3.5 text-[#0A9AD9]" />
-          <span>{isMarathi ? "कराड • थेट बंदर लिलाव" : "KARAD • DAWN HARBOUR SOURCING"}</span>
+          <span>{L("कराड • थेट बंदर लिलाव", "KARAD • DAWN HARBOUR SOURCING", "कराड • सीधे बंदरगाह नीलामी")}</span>
         </div>
 
         {/* H2 Title [C] */}
         <h2
           className={`text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-[1.05] ${
-            isMarathi ? "font-marathi-display" : "font-latin-display"
+            deva ? "font-marathi-display" : "font-latin-display"
           }`}
         >
-          {isMarathi ? "ताजे मासे, घरच्या जेवणासाठी" : "Turn Fresh Catch Into Family Dinners"}
+          {L("ताजे मासे, घरच्या जेवणासाठी", "Turn Fresh Catch Into Family Dinners", "ताज़ा मछली, घर के खाने के लिए")}
         </h2>
 
-        {/* Subhead [C] */}
+        {/* Subhead [C] — visit-or-call only */}
         <p
           className={`text-base sm:text-xl text-white/75 max-w-2xl mx-auto leading-relaxed ${
-            isMarathi ? "font-marathi-body" : "font-sans"
+            deva ? "font-marathi-body" : "font-sans"
           }`}
         >
-          {isMarathi
-            ? "विश्वासार्ह ताजी मासोळी. व्हॉट्सॲपवर ऑर्डर द्या किंवा आमच्या जवळच्या दालनाला भेट द्या."
-            : "Fresh fish you can trust. Order on WhatsApp or visit your nearest counter."}
+          {L(
+            "विश्वासार्ह ताजी मासोळी. दालनात या किंवा कॉल करा — आजची आवक काय आहे ते आम्ही सांगू.",
+            "Fresh fish you can trust. Visit a store or give us a call — we'll tell you what came in today.",
+            "भरोसेमंद ताज़ा मछली। शाखा पर आएं या कॉल करें — आज की आवक हम बताएंगे।"
+          )}
         </p>
 
-        {/* Primary CTA Button */}
+        {/* CTAs: nearest store + call */}
         <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-4">
-          <a
-            id="footer-band-whatsapp-cta"
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full sm:w-auto px-9 py-4 rounded-full bg-[#0A9AD9] hover:bg-[#6EC6F0] text-white hover:text-[#0F1F10] text-xs font-mono-accent font-bold uppercase tracking-wider shadow-lg hover:shadow-[0_4px_24px_rgba(10,154,217,0.5)] transition-all duration-200 flex items-center justify-center gap-2.5 active:scale-95 cursor-pointer"
+          <button
+            id="footer-band-nearest-cta"
+            type="button"
+            onClick={findNearest}
+            aria-haspopup="dialog"
+            className={`w-full sm:w-auto min-h-12 px-9 py-4 rounded-full bg-[#0A9AD9] hover:bg-[#6EC6F0] text-white hover:text-[#02111F] font-bold shadow-lg hover:shadow-[0_4px_24px_rgba(10,154,217,0.5)] transition-all duration-200 flex items-center justify-center gap-2.5 active:scale-95 cursor-pointer ${
+              deva ? "font-marathi-display text-[1.02rem]" : "font-mono-accent text-[13px] uppercase tracking-wider"
+            }`}
           >
-            <MessageCircle className="w-4 h-4 fill-current" />
-            <span>{isMarathi ? "व्हॉट्सॲपवर ऑर्डर द्या" : "Order on WhatsApp"}</span>
-          </a>
+            <MapPin className="w-4 h-4" />
+            <span>{L("जवळचे दालन शोधा", "Find Nearest Store", "नज़दीकी शाखा खोजें")}</span>
+          </button>
 
           <a
-            href="#karad-store"
-            className="w-full sm:w-auto px-8 py-4 rounded-full bg-white/10 hover:bg-white text-white hover:text-[#0F1F10] border border-white/15 text-xs font-mono-accent font-bold uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+            href={`tel:${phoneTel}`}
+            className={`w-full sm:w-auto min-h-12 px-8 py-4 rounded-full bg-white/10 hover:bg-white text-white hover:text-[#02111F] border border-white/15 font-bold transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer active:scale-95 ${
+              deva ? "font-marathi-display text-[1.02rem]" : "font-mono-accent text-[13px] uppercase tracking-wider"
+            }`}
           >
-            <MapPin className="w-3.5 h-3.5 text-[#0A9AD9]" />
-            <span>{isMarathi ? "जवळचे दालन शोधा" : "Find Nearest Counter"}</span>
+            <Phone className="w-4 h-4 text-[#0A9AD9]" />
+            <span>
+              {L("कॉल करा", "Call", "कॉल करें")} <span className="tabular-nums">{PLACEHOLDERS.CONTACT_PHONE}</span>
+            </span>
           </a>
         </div>
       </div>
+
+      {sheet}
 
       <style jsx>{`
         .caustics-ambient {

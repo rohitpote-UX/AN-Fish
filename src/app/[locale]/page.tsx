@@ -3,19 +3,16 @@ import { routing } from "@/i18n/routing";
 import { notFound } from "next/navigation";
 import { Hero, type KhajurTeaser } from "@/components/sections/home/Hero";
 import { getKhajurSettings, loadKhajurProducts } from "@/lib/khajur";
-import { getBranchWhatsappMap } from "@/lib/liveStock";
-import { MaharashtraMapSection } from "@/components/sections/home/MaharashtraMapSection";
+import { getSitePricing } from "@/lib/sitePricing";
 import { SignatureSection } from "@/components/sections/home/SignatureSection";
-import { AboutSection } from "@/components/sections/home/AboutSection";
-import { MenuSection } from "@/components/sections/home/MenuSection";
 import { ServicesSection } from "@/components/sections/home/ServicesSection";
+import { MaharashtraMapSection } from "@/components/sections/home/MaharashtraMapSection";
 import { GallerySection } from "@/components/sections/home/GallerySection";
 import { ReviewsSection } from "@/components/sections/home/ReviewsSection";
-import { OrderSection } from "@/components/sections/home/OrderSection";
 import { FaqSection } from "@/components/sections/home/FaqSection";
 import { ContactSection } from "@/components/sections/home/ContactSection";
 
-// Re-generate every minute so branch WhatsApp numbers stay current.
+// Re-generate every minute so today's prices from the admin stock sheet stay current.
 export const revalidate = 60;
 
 export function generateStaticParams() {
@@ -36,48 +33,44 @@ export default async function HomePage({
   setRequestLocale(locale);
 
   // Small khajur (dates) button in the hero — hidden when the khajur shop is closed or empty.
-  let khajur: KhajurTeaser | null = null;
-  try {
-    const [products, settings] = await Promise.all([loadKhajurProducts(true), getKhajurSettings()]);
-    const cheapest = products.filter((p) => p.price > 0 && p.stock !== 0).sort((a, b) => a.price - b.price)[0];
-    if (settings.isOpen && cheapest) {
-      khajur = { price: cheapest.price, unit: cheapest.unit, image: cheapest.image ?? products.find((p) => p.image)?.image ?? null };
-    }
-  } catch { /* database unreachable: no teaser */ }
+  const khajurPromise = (async (): Promise<KhajurTeaser | null> => {
+    try {
+      const [products, settings] = await Promise.all([loadKhajurProducts(true), getKhajurSettings()]);
+      const cheapest = products.filter((p) => p.price > 0 && p.stock !== 0).sort((a, b) => a.price - b.price)[0];
+      if (settings.isOpen && cheapest) {
+        return { price: cheapest.price, unit: cheapest.unit, image: cheapest.image ?? products.find((p) => p.image)?.image ?? null };
+      }
+    } catch { /* database unreachable: no teaser */ }
+    return null;
+  })();
+
+  // Today's fish prices straight from the admin stock sheet (never static data).
+  const [khajur, pricing] = await Promise.all([khajurPromise, getSitePricing()]);
 
   return (
     <>
-      {/* 01. HERO SECTION (#home) - Centered Logo, Name, Heading, Tagline, 2 Action Buttons & Textured Background */}
-      <Hero khajur={khajur} />
+      {/* 01. HERO (#home) — headline, nearest store + today's catch buttons, fish photo with live price */}
+      <Hero khajur={khajur} pricing={pricing} />
 
-      {/* 02. MAHARASHTRA 3D MAP & FRANCHISE STORES (#franchise-map) - Karad HQ (with 3D Fish), Ishwarpur, Patan & Arabian Sea */}
-      <MaharashtraMapSection whatsappBySlug={await getBranchWhatsappMap()} />
+      {/* 02. TODAY'S CATCH (#todays-catch) — live prices & availability, link to /catch */}
+      <SignatureSection pricing={pricing} />
 
-      {/* 03. SIGNATURE CATCH (#signature) - "आमची खासियत" (Pomfret, Surmai, Tiger Prawns, Rawas) */}
-      <SignatureSection />
-
-      {/* 03. ABOUT SECTION (#about) - "आमच्याबद्दल" (Ameer Nadaf Story, Ratnagiri/Malvan Auctions & Purity) */}
-      <AboutSection />
-
-      {/* 04. INTERACTIVE MENU (#menu) - "आमचे स्पेशल मेनू" (Category filter tabs like Hotel Atithi) */}
-      <MenuSection />
-
-      {/* 05. WHY CHOOSE US (#services) - "आम्हाला का निवडाल?" (4 Core Value Pillars) */}
+      {/* 03. WHY US (#services) — one compact set of value pillars + founder card */}
       <ServicesSection />
 
-      {/* 06. GALLERY (#gallery) - "आमची झलक" (Chilled counter, hygiene, founder, community) */}
+      {/* 04. STORES (#franchise-map) — nearest store, 3 main stores, map (toggle on phones), franchise strip */}
+      <MaharashtraMapSection />
+
+      {/* 05. VIDEOS (#gallery) — 2 videos + link to all videos */}
       <GallerySection />
 
-      {/* 07. CUSTOMER REVIEWS (#reviews) - "आमचे ग्राहक काय म्हणतात?" (Real Karad Testimonials) */}
+      {/* 06. REVIEWS (#reviews) */}
       <ReviewsSection />
 
-      {/* 08. WHATSAPP ORDER BUILDER (#order) - "आजच आपली ऑर्डर नोंदवा!" (Instant WhatsApp Order Form) */}
-      <OrderSection />
-
-      {/* 09. FAQ ACCORDION (#faq) - "वारंवार विचारले जाणारे प्रश्न" */}
+      {/* 07. FAQ (#faq) */}
       <FaqSection />
 
-      {/* 10. CONTACT & MAP (#contact) - "आमच्यापर्यंत कसे पोहोचाल?" (Store Address, Timings & Google Maps) */}
+      {/* 08. VISIT / CALL (#contact) */}
       <ContactSection />
     </>
   );

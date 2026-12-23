@@ -1,232 +1,196 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
+import Image from "next/image";
 import { useTranslations, useLocale } from "next-intl";
-import { FISH_CATALOG, FishItem } from "@/data/fishCatalog";
-import { useDepthStore } from "@/store/useDepthStore";
-import { motion, AnimatePresence } from "framer-motion";
-import { ShoppingBag, ChevronRight, Compass, ShieldCheck } from "lucide-react";
+import { SPECIES_LIST } from "@/data/species";
+import { Link } from "@/i18n/routing";
+import { useNearestStore } from "@/components/layout/NearestStore";
+import { availabilityText, priceText, type SitePricing } from "@/lib/sitePricingShared";
+import { categoryLabel, cutsLine, pickLang, type FishCategory } from "@/components/sections/catch/fishLabels";
+import { ArrowRight, MapPin, Search, ShieldCheck, X } from "lucide-react";
 
-export function CatchCatalogSection() {
+type Cat = FishCategory | "all";
+const ALL_CATS: Cat[] = ["all", "sea", "river", "shellfish"];
+
+export function CatchCatalogSection({ pricing }: { pricing: SitePricing }) {
   const t = useTranslations("catalog");
   const tFish = useTranslations("fish");
   const locale = useLocale();
-  const isMarathi = locale === "mr";
+  const L = (mr: string, en: string, hi: string) => pickLang(locale, mr, en, hi);
+  const { findNearest, sheet } = useNearestStore();
 
-  const [activeCategory, setActiveCategory] = useState<"all" | "sea" | "river" | "shellfish">("all");
-  const [selectedCuts, setSelectedCuts] = useState<Record<string, string>>({});
+  const [activeCategory, setActiveCategory] = useState<Cat>("all");
+  const [query, setQuery] = useState("");
 
-  const addToCart = useDepthStore((state) => state.addToCart);
-  const openOrderDrawer = useDepthStore((state) => state.openOrderDrawer);
+  const nameOf = (sp: (typeof SPECIES_LIST)[number]) =>
+    locale === "mr" ? sp.nameMr : locale === "en" ? sp.nameEn : sp.nameKey ? tFish(sp.nameKey) : sp.nameMr;
 
-  const filteredFish = FISH_CATALOG.filter((item) => {
-    if (activeCategory === "all") return true;
-    return item.category === activeCategory;
-  });
+  // only show category tabs that actually have fish
+  const cats = ALL_CATS.filter((c) => c === "all" || SPECIES_LIST.some((sp) => sp.category === c));
 
-  const handleSelectCut = (fishId: string, cut: string) => {
-    setSelectedCuts((prev) => ({ ...prev, [fishId]: cut }));
-  };
-
-  const handleAddToCart = (fish: FishItem) => {
-    const chosenCut = selectedCuts[fish.id] || fish.cuts[0];
-    addToCart({
-      fish,
-      cut: chosenCut,
-      weight: "500g",
-      quantity: 1,
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return SPECIES_LIST.filter((sp) => {
+      if (activeCategory !== "all" && sp.category !== activeCategory) return false;
+      if (!q) return true;
+      const hay = [sp.nameMr, sp.nameEn, sp.marathiName, sp.scientificName, sp.slug, sp.nameKey ? tFish(sp.nameKey) : ""]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      return hay.includes(q);
     });
-  };
+    // tFish is stable for a locale
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeCategory, query, locale]);
 
   return (
-    <section
-      id="the-catch"
-      data-section="the-catch"
-      className="relative py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto z-10"
-    >
-      {/* Section Header */}
-      <div className="max-w-3xl mb-12">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#063A63]/30 border border-[#0A9AD9]/40 text-xs font-mono-accent text-[#6EC6F0] mb-4">
-          <Compass className="w-3.5 h-3.5" />
-          <span>DEPTH: 15M - 75M • HARBOUR AUCTION</span>
-        </div>
-
-        <h2
-          className={`${
-            isMarathi ? "font-marathi-display" : "font-latin-display"
-          } text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight`}
-        >
-          {t("sectionTitle")}
-        </h2>
-        <p
-          className={`mt-4 text-base sm:text-lg text-[#E9F7FF]/80 ${
-            isMarathi ? "font-marathi-body" : "font-sans"
-          }`}
-        >
-          {t("sectionSubtitle")}
-        </p>
-      </div>
-
-      {/* Category Filter Tabs (Framer Motion layout) */}
-      <div
-        role="tablist"
-        aria-label="Fish Categories"
-        className="flex flex-wrap items-center gap-2.5 mb-10 pb-2 border-b border-[#6EC6F0]/15"
-      >
-        {(["all", "sea", "river", "shellfish"] as const).map((cat) => (
-          <button
-            key={cat}
-            id={`tab-category-${cat}`}
-            role="tab"
-            aria-selected={activeCategory === cat}
-            onClick={() => setActiveCategory(cat)}
-            className={`relative px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer ${
-              activeCategory === cat
-                ? "text-[#05080C] font-bold"
-                : "text-white/70 hover:text-white bg-white/5 hover:bg-white/10"
-            }`}
-          >
-            {activeCategory === cat && (
-              <motion.div
-                layoutId="activeTabBadge"
-                className="absolute inset-0 rounded-full bg-[#0A9AD9] shadow-[0_0_15px_rgba(10,154,217,0.5)]"
-                transition={{ type: "spring", stiffness: 380, damping: 30 }}
-              />
-            )}
-            <span className="relative z-10">{t(`tabs.${cat}`)}</span>
-          </button>
-        ))}
-      </div>
-
-      {/* Fish Grid */}
-      <motion.div
-        layout
-        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-      >
-        <AnimatePresence>
-          {filteredFish.map((fish) => {
-            const currentCut = selectedCuts[fish.id] || fish.cuts[0];
-            const badgeLabel = fish.badgeKey ? tFish(fish.badgeKey) : null;
-            const tasteNotes = tFish(fish.tasteNotesKey);
-            const culinaryNotes = tFish(fish.culinaryUseKey);
-
-            return (
-              <motion.article
-                layout
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.3 }}
-                key={fish.id}
-                className="group relative rounded-2xl bg-[#02111F]/70 border border-[#6EC6F0]/20 hover:border-[#0A9AD9] p-6 backdrop-blur-md transition-all duration-300 hover:shadow-[0_12px_36px_rgba(10,154,217,0.25)] flex flex-col justify-between"
+    <section id="the-catch" data-section="the-catch" className="relative z-10 mx-auto max-w-7xl px-4 pb-16 pt-10 sm:px-6 lg:px-8">
+      {/* Sticky category bar + search */}
+      <div className="sticky top-[4.5rem] z-30 -mx-4 mb-8 border-b border-[#6EC6F0]/15 bg-[#071A24]/95 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div role="tablist" aria-label={L("मासळीचे प्रकार", "Fish categories", "मछली के प्रकार")} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none]">
+            {cats.map((cat) => {
+              const active = activeCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveCategory(cat)}
+                  className={`min-h-11 shrink-0 cursor-pointer whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors ${
+                    active ? "bg-[#0A9AD9] text-white shadow-[0_0_15px_rgba(10,154,217,0.45)]" : "bg-white/5 text-white/75 hover:bg-white/10 hover:text-white"
+                  }`}
+                >
+                  {categoryLabel(cat, locale)}
+                </button>
+              );
+            })}
+          </div>
+          <label className="relative block md:w-72">
+            <span className="sr-only">{L("मासा शोधा", "Search fish", "मछली खोजें")}</span>
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#6EC6F0]" aria-hidden="true" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={L("मासा शोधा… (उदा. सुरमई)", "Search fish… (e.g. Surmai)", "मछली खोजें… (जैसे सुरमई)")}
+              className="h-11 w-full rounded-full border border-[#6EC6F0]/25 bg-[#02111F]/80 pl-10 pr-10 text-base text-white placeholder:text-white/45 focus:border-[#0A9AD9] focus:outline-none"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                aria-label={L("शोध पुसा", "Clear search", "खोज साफ करें")}
+                className="absolute right-0.5 top-1/2 grid size-11 -translate-y-1/2 cursor-pointer place-items-center text-white/60 hover:text-white"
               >
-                <div>
-                  {/* Top Tags: Depth + Badge */}
-                  <div className="flex items-center justify-between gap-2 mb-4">
-                    <span className="px-2.5 py-1 rounded-md bg-[#05080C] text-[10px] font-mono-accent text-[#6EC6F0] border border-[#6EC6F0]/20">
-                      {fish.depthMeters}M DEPTH
-                    </span>
-                    {badgeLabel && (
-                      <span className="px-2.5 py-1 rounded-full bg-[#0A9AD9]/20 text-[10px] font-semibold text-white border border-[#0A9AD9]/40">
-                        {badgeLabel}
+                <X className="size-4" />
+              </button>
+            )}
+          </label>
+        </div>
+      </div>
+
+      {pricing.show && pricing.updatedAt && (
+        <p className="mb-6 text-sm font-medium text-[#E9F7FF]/70">
+          {L(`आजचे भाव ${pricing.updatedAt} वाजता अपडेट केले`, `Today's prices updated at ${pricing.updatedAt}`, `आज के भाव ${pricing.updatedAt} बजे अपडेट किए`)}
+        </p>
+      )}
+
+      {filtered.length === 0 ? (
+        <div className="rounded-2xl border border-[#6EC6F0]/20 bg-[#02111F]/60 p-10 text-center">
+          <p className="text-base text-white/80">{L("असा मासा सापडला नाही. दुसरे नाव वापरून पहा.", "No fish found. Try another name.", "ऐसी मछली नहीं मिली। दूसरा नाम आज़माएं।")}</p>
+          <button
+            type="button"
+            onClick={() => { setQuery(""); setActiveCategory("all"); }}
+            className="mt-4 min-h-11 cursor-pointer rounded-full bg-white/10 px-5 text-sm font-semibold text-white hover:bg-white/15"
+          >
+            {L("सर्व मासे दाखवा", "Show all fish", "सभी मछलियां दिखाएं")}
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {filtered.map((sp) => {
+            const price = priceText(pricing, sp.slug, locale);
+            const avail = availabilityText(pricing, sp.slug, locale);
+            const badge = sp.badgeKey ? tFish(sp.badgeKey) : null;
+            const name = nameOf(sp);
+            const cuts = cutsLine(sp.cuts, locale);
+            return (
+              <article
+                key={sp.slug}
+                className="group relative flex flex-col overflow-hidden rounded-2xl border border-[#6EC6F0]/20 bg-[#02111F]/70 backdrop-blur-md transition-colors duration-300 hover:border-[#0A9AD9]"
+              >
+                <Link href={`/catch/${sp.slug}`} className="relative block aspect-[16/10] w-full bg-[#063A63]/25">
+                  <Image src={sp.image} alt={name} fill sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-contain p-4" />
+                  <div className="absolute inset-x-3 top-3 flex flex-wrap items-center justify-between gap-2">
+                    {avail ? (
+                      <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[0.8125rem] font-bold shadow ${avail.ok ? "bg-emerald-500/90 text-white" : "bg-[#05080C]/90 text-white/85"}`}>
+                        <span className={`size-1.5 rounded-full ${avail.ok ? "bg-white" : "bg-red-400"}`} />
+                        {avail.text}
                       </span>
+                    ) : <span />}
+                    {badge && (
+                      <span className="rounded-full border border-[#0A9AD9]/40 bg-[#02111F]/80 px-3 py-1 text-[0.8125rem] font-semibold text-white">{badge}</span>
                     )}
                   </div>
+                </Link>
 
-                  {/* Fish Name & Scientific nomenclature */}
-                  <h3
-                    className={`${
-                      isMarathi ? "font-marathi-display" : "font-latin-display"
-                    } text-2xl font-bold text-white group-hover:text-[#6EC6F0] transition-colors`}
-                  >
-                    {isMarathi ? fish.marathiName : tFish(fish.nameKey)}
+                <div className="flex flex-1 flex-col p-5 sm:p-6">
+                  <h3 className={`${locale === "en" ? "font-latin-display" : "font-marathi-display"} text-2xl font-bold text-white`}>
+                    <Link href={`/catch/${sp.slug}`} className="transition-colors group-hover:text-[#6EC6F0]">{name}</Link>
                   </h3>
-                  <div className="text-[11px] font-mono-accent text-white/40 italic mt-0.5">
-                    {fish.scientificName}
-                  </div>
+                  {sp.scientificName && <div className="mt-0.5 text-[0.8125rem] italic text-white/45">{sp.scientificName}</div>}
 
-                  {/* Daily Price & Min Order */}
-                  <div className="mt-4 flex items-baseline gap-2">
-                    <span className="text-xl font-bold font-mono-accent text-[#6EC6F0]">
-                      {fish.price}
-                    </span>
-                    <span className="text-xs text-white/50">
-                      (Min: {fish.minOrderWeight})
-                    </span>
-                  </div>
+                  <div className="mt-3 text-xl font-bold text-[#6EC6F0]">{price.text}</div>
 
-                  {/* Taste Profile & Recipe notes */}
-                  <p
-                    className={`mt-3 text-xs sm:text-sm text-white/75 leading-relaxed ${
-                      isMarathi ? "font-marathi-body" : "font-sans"
-                    }`}
-                  >
-                    {tasteNotes}
-                  </p>
+                  {sp.tasteNotesKey && (
+                    <p className="mt-3 text-sm leading-relaxed text-white/75">{tFish(sp.tasteNotesKey)}</p>
+                  )}
+                  {sp.culinaryUseKey && (
+                    <p className="mt-2 text-sm text-[#6EC6F0]/90">
+                      <span className="text-white/55">{L("कशासाठी उत्तम: ", "Best for: ", "किसके लिए बढ़िया: ")}</span>
+                      {tFish(sp.culinaryUseKey)}
+                    </p>
+                  )}
+                  {cuts && (
+                    <p className="mt-3 border-t border-white/10 pt-3 text-sm text-white/80">
+                      <span className="text-white/55">{L("कोणते कटिंग मिळते: ", "Cuts available: ", "कौन सी कटिंग मिलती है: ")}</span>
+                      {cuts}
+                    </p>
+                  )}
 
-                  <div className="mt-2 text-xs text-[#6EC6F0]/90 font-medium">
-                    <span className="text-white/50">Best with: </span>
-                    {culinaryNotes}
-                  </div>
-
-                  {/* Artisanal Cut Selector */}
-                  <div className="mt-5 pt-4 border-t border-white/10">
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-white/60 mb-2">
-                      {t("cutsLabel")}
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {fish.cuts.map((cutKey) => (
-                        <button
-                          key={cutKey}
-                          id={`cut-btn-${fish.id}-${cutKey}`}
-                          type="button"
-                          onClick={() => handleSelectCut(fish.id, cutKey)}
-                          className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
-                            currentCut === cutKey
-                              ? "bg-[#0A9AD9] text-white font-semibold shadow-sm"
-                              : "bg-white/5 text-white/60 hover:text-white hover:bg-white/10"
-                          }`}
-                        >
-                          {t(`cutTypes.${cutKey}`)}
-                        </button>
-                      ))}
-                    </div>
+                  <div className="mt-auto flex items-center gap-2.5 pt-5">
+                    <button
+                      type="button"
+                      onClick={findNearest}
+                      className="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#0A9AD9] px-4 text-sm font-bold text-white transition-colors hover:bg-[#6EC6F0] hover:text-[#05080C]"
+                    >
+                      <MapPin className="size-4" />
+                      {L("जवळचे दालन पहा", "Find nearest store", "नज़दीकी दुकान देखें")}
+                    </button>
+                    <Link
+                      href={`/catch/${sp.slug}`}
+                      aria-label={L(`${name} — माहिती`, `${name} — details`, `${name} — जानकारी`)}
+                      className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-4 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+                    >
+                      {L("माहिती", "Details", "जानकारी")}
+                      <ArrowRight className="size-4 text-[#6EC6F0]" />
+                    </Link>
                   </div>
                 </div>
-
-                {/* Card Actions */}
-                <div className="mt-6 pt-4 border-t border-white/10 flex items-center gap-2.5">
-                  <button
-                    id={`add-to-basket-${fish.id}`}
-                    type="button"
-                    onClick={() => handleAddToCart(fish)}
-                    className="flex-1 py-3 px-4 rounded-xl bg-[#0A9AD9] text-white hover:bg-[#6EC6F0] hover:text-[#05080C] text-xs font-bold transition-all duration-200 flex items-center justify-center gap-2 focus-visible:outline-[#FFFFFF] cursor-pointer"
-                  >
-                    <ShoppingBag className="w-3.5 h-3.5" />
-                    <span>{t("addToCart")}</span>
-                  </button>
-
-                  <button
-                    id={`quick-reserve-${fish.id}`}
-                    type="button"
-                    onClick={() => openOrderDrawer(fish)}
-                    aria-label={`Instant order ${fish.marathiName}`}
-                    className="p-3 rounded-xl bg-white/5 border border-white/15 text-white hover:bg-white/10 transition-colors cursor-pointer"
-                  >
-                    <ChevronRight className="w-4 h-4 text-[#6EC6F0]" />
-                  </button>
-                </div>
-              </motion.article>
+              </article>
             );
           })}
-        </AnimatePresence>
-      </motion.div>
+        </div>
+      )}
 
-      {/* Daily Auction Transparency Disclaimer */}
-      <div className="mt-12 p-4 rounded-xl bg-[#02111F]/50 border border-[#6EC6F0]/20 flex items-start gap-3 text-xs text-white/70">
-        <ShieldCheck className="w-4 h-4 text-[#0A9AD9] flex-shrink-0 mt-0.5" />
+      <div className="mt-12 flex items-start gap-3 rounded-xl border border-[#6EC6F0]/20 bg-[#02111F]/50 p-4 text-sm text-white/75">
+        <ShieldCheck className="mt-0.5 size-4 flex-shrink-0 text-[#0A9AD9]" />
         <p>{t("dailyMarketNote")}</p>
       </div>
+      {sheet}
     </section>
   );
 }

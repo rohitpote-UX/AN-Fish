@@ -4,9 +4,12 @@ import { routing } from "@/i18n/routing";
 import { notFound } from "next/navigation";
 import { generatePageMetadata } from "@/lib/seo";
 import { CatchCatalogSection } from "@/components/sections/CatchCatalogSection";
-import { CatchRangeOverview } from "@/components/sections/catch/CatchRangeOverview";
 import { Marquee } from "@/components/ui/Marquee";
 import { FinalCta } from "@/components/sections/home/FinalCta";
+import { getSitePricing } from "@/lib/sitePricing";
+
+// Live prices / availability come from today's admin stock — refresh every minute.
+export const revalidate = 60;
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -23,8 +26,8 @@ export async function generateMetadata({
     path: "/catch",
     titleMr: "आजची ताजी आवक",
     titleEn: "Today's Catch & Full Seafood Range",
-    descriptionMr: "सिल्व्हर पापलेट, सुरमई, रावस, टायगर कोळंबी व कृष्णा नदीतील ताजी मासोळी. कराडमध्ये घरपोच.",
-    descriptionEn: "Silver Pomfret, King Seer (Surmai), Rawas, Tiger Prawns, and freshwater catch delivered in Karad.",
+    descriptionMr: "सिल्व्हर पापलेट, सुरमई, रावस, टायगर कोळंबी व कृष्णा नदीतील ताजी मासोळी. आजचा भाव पहा आणि जवळच्या दालनात या.",
+    descriptionEn: "Silver Pomfret, King Seer (Surmai), Rawas, Tiger Prawns and freshwater catch. See today's price and visit your nearest AN Fish World store.",
   });
 }
 
@@ -39,25 +42,20 @@ export default async function CatchPage({
 
   const t = await getTranslations("catchPage");
   const isMarathi = locale === "mr" || locale === "hi";
+  const L = (mr: string, en: string, hi: string) => (locale === "en" ? en : locale === "hi" ? hi : mr);
+  const pricing = await getSitePricing();
 
-  const marqueeItems = isMarathi
-    ? [
-        "पहाटे ४:०० AM थेट बंदरावरून निवड",
-        "०°C लिक्विड आईस शीतसाखळी",
-        "१००% फॉर्मेलिन व अमोनियामुक्त",
-        "कराडमध्ये ४५ मिनिटांत घरपोच",
-      ]
-    : [
-        "4:00 AM Harbour Auction Harvest",
-        "0°C Liquid Ice Cold Chain",
-        "100% Formalin & Ammonia Free",
-        "Fast Doorstep Delivery Across Karad",
-      ];
+  const marqueeItems = [
+    L("पहाटे ४:०० थेट बंदरावरून निवड", "4:00 AM harbour auction pick", "सुबह ४:०० सीधे बंदरगाह से चयन"),
+    L("०°C बर्फात शीतसाखळी", "0°C ice cold chain", "०°C बर्फ में कोल्ड चेन"),
+    L("फॉर्मेलिन व अमोनियामुक्त", "Formalin & ammonia free", "फॉर्मेलिन व अमोनिया मुक्त"),
+    L("दालनात या किंवा कॉल करा", "Visit the store or call", "दुकान पर आएं या कॉल करें"),
+  ];
 
   return (
     <div
       data-section="catch-page"
-      className="relative min-h-screen bg-[#071A24] text-white pt-28 sm:pt-36 pb-24 overflow-hidden selection:bg-[#0A9AD9] selection:text-white"
+      className="relative min-h-screen bg-[#071A24] text-white pt-28 sm:pt-36 pb-24 overflow-x-clip selection:bg-[#0A9AD9] selection:text-white"
     >
       {/* Ocean Caustics Backdrops */}
       <div
@@ -70,12 +68,12 @@ export default async function CatchPage({
       />
 
       <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center mb-12">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-[#6EC6F0]/30 text-xs font-mono-accent text-[#6EC6F0] uppercase tracking-wider font-bold mb-5 backdrop-blur-md">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-[#6EC6F0]/30 text-[0.8125rem] font-mono-accent text-[#6EC6F0] uppercase tracking-wider font-bold mb-5 backdrop-blur-md">
           <span className="relative flex h-2 w-2">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
             <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
           </span>
-          <span>{isMarathi ? "दैनिक ताजी आवक • कराड" : "DAILY HARBOUR HARVEST • KARAD"}</span>
+          <span>{L("दैनिक ताजी आवक • कराड", "DAILY HARBOUR HARVEST • KARAD", "दैनिक ताजी आवक • कराड")}</span>
         </div>
 
         <h1
@@ -92,8 +90,7 @@ export default async function CatchPage({
 
       <div className="relative z-10">
         <Marquee items={marqueeItems} />
-        <CatchCatalogSection />
-        <CatchRangeOverview locale={locale} />
+        <CatchCatalogSection pricing={pricing} />
         <FinalCta />
       </div>
     </div>

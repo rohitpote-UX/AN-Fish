@@ -20,9 +20,9 @@ export function LangSwitch({ className = "" }: { className?: string }) {
       type="button"
       onClick={handleToggle}
       aria-label={`Switch language to ${locale === "mr" ? "English" : "Marathi"}`}
-      className={`px-3 py-1.5 rounded-full border border-[#6EC6F0]/30 hover:border-[#6EC6F0] bg-[#02111F]/60 text-xs font-semibold tracking-wider text-white transition-all duration-200 flex items-center gap-1.5 cursor-pointer ${className}`}
+      className={`min-h-11 px-3.5 py-2 rounded-full border border-[#6EC6F0]/30 hover:border-[#6EC6F0] bg-[#02111F]/60 text-[13px] font-semibold tracking-wider text-white transition-all duration-200 flex items-center gap-1.5 cursor-pointer ${className}`}
     >
-      <span className="text-[#0A9AD9] text-[10px] font-mono-accent">
+      <span className="text-[#0A9AD9] text-[13px] font-mono-accent">
         {locale.toUpperCase()}
       </span>
       <span className="text-white/40">/</span>

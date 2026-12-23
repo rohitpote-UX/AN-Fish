@@ -1,154 +1,148 @@
 "use client";
 
-import React, { useState } from "react";
-import { Species, CutType } from "@/types";
-import { useBasketStore } from "@/store/basket";
+import React from "react";
+import Image from "next/image";
+import { Species } from "@/types";
 import { Link } from "@/i18n/routing";
-import { ArrowLeft, ShoppingBag, Send, ShieldCheck, Sparkles } from "lucide-react";
+import { PLACEHOLDERS } from "@/data/placeholders";
+import { useNearestStore } from "@/components/layout/NearestStore";
+import { availabilityText, priceText, type SitePricing } from "@/lib/sitePricingShared";
+import { cutsLine, pickLang } from "@/components/sections/catch/fishLabels";
+import { ArrowLeft, MapPin, Phone, ShieldCheck } from "lucide-react";
 
 interface SpeciesDetailViewProps {
   species: Species;
   locale: string;
+  name: string;
   tasteNotes: string;
   culinaryNotes: string;
   badgeText?: string;
+  pricing: SitePricing;
 }
+
+const PHONE = process.env.NEXT_PUBLIC_PHONE_NUMBER || PLACEHOLDERS.CONTACT_PHONE;
 
 export function SpeciesDetailView({
   species,
   locale,
+  name,
   tasteNotes,
   culinaryNotes,
   badgeText,
+  pricing,
 }: SpeciesDetailViewProps) {
-  const isMarathi = locale === "mr";
-  const availableCuts: CutType[] = species.cuts && species.cuts.length > 0 ? species.cuts : ["curry", "fry", "wholeCleaned"];
-  const [selectedCut, setSelectedCut] = useState<CutType>(availableCuts[0]);
-
-  const addItem = useBasketStore((state) => state.addItem);
-  const openDrawer = useBasketStore((state) => state.openDrawer);
-
-  const handleAdd = () => {
-    addItem({
-      species,
-      cut: selectedCut,
-      cleaningOption: species.cleaningOptions?.[0] ?? "cleaned",
-      weight: "500g",
-      quantity: 1,
-    });
-  };
+  const L = (mr: string, en: string, hi: string) => pickLang(locale, mr, en, hi);
+  const isEn = locale === "en";
+  const { findNearest, sheet } = useNearestStore();
+  const price = priceText(pricing, species.slug, locale);
+  const avail = availabilityText(pricing, species.slug, locale);
+  const cuts = cutsLine(species.cuts, locale);
 
   return (
-    <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <article className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
       {/* Back Link */}
       <Link
         href="/catch"
-        className="inline-flex items-center gap-2 text-xs font-mono-accent text-[#6EC6F0] hover:text-white mb-8"
+        className="mb-6 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#6EC6F0] hover:text-white"
       >
-        <ArrowLeft className="w-4 h-4 text-[#0A9AD9]" />
-        <span>{isMarathi ? "← सर्व मासोळी यादीकडे परत जा" : "← Back to Catch Range"}</span>
+        <ArrowLeft className="size-4 text-[#0A9AD9]" />
+        <span>{L("सर्व मासळी यादीकडे परत", "Back to all fish", "सभी मछलियों की सूची पर वापस")}</span>
       </Link>
 
-      <div className="p-8 sm:p-12 rounded-3xl bg-[#02111F]/80 border border-[#6EC6F0]/25 backdrop-blur-xl shadow-2xl">
-        <div className="flex flex-wrap items-center gap-3 mb-6">
-          <span className="px-3 py-1 rounded-md bg-[#05080C] text-xs font-mono-accent text-[#6EC6F0] border border-[#6EC6F0]/20">
-            {species.depthMeters}M DEPTH
-          </span>
+      <div className="rounded-3xl border border-[#6EC6F0]/25 bg-[#02111F]/80 p-6 shadow-2xl backdrop-blur-xl sm:p-12">
+        <div className="mb-6 flex flex-wrap items-center gap-2.5">
+          {avail && (
+            <span className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-bold ${avail.ok ? "bg-emerald-500/90 text-white" : "bg-[#05080C] text-white/85 ring-1 ring-white/15"}`}>
+              <span className={`size-2 rounded-full ${avail.ok ? "bg-white" : "bg-red-400"}`} />
+              {avail.text}
+            </span>
+          )}
           {badgeText && (
-            <span className="px-3 py-1 rounded-full bg-[#0A9AD9]/20 text-xs font-semibold text-white border border-[#0A9AD9]/40">
+            <span className="rounded-full border border-[#0A9AD9]/40 bg-[#0A9AD9]/20 px-3.5 py-1.5 text-sm font-semibold text-white">
               {badgeText}
             </span>
           )}
         </div>
 
-        {/* Single H1 Landmark */}
-        <h1
-          className={`${
-            isMarathi ? "font-marathi-display" : "font-latin-display"
-          } text-3xl sm:text-5xl font-black text-white leading-tight`}
-        >
-          {species.marathiName}
-        </h1>
-        <div className="text-sm font-mono-accent text-white/50 italic mt-1">
-          {species.scientificName}
-        </div>
+        <div className="grid items-center gap-8 sm:grid-cols-[1fr_auto]">
+          <div>
+            {/* Single H1 Landmark */}
+            <h1 className={`${isEn ? "font-latin-display" : "font-marathi-display"} text-3xl font-black leading-tight text-white sm:text-5xl`}>
+              {name}
+            </h1>
+            {species.scientificName && (
+              <div className="mt-1 text-sm italic text-white/50">{species.scientificName}</div>
+            )}
 
-        {/* Price & Order Limits */}
-        <div className="mt-6 flex items-baseline gap-3">
-          <span className="text-3xl font-black font-mono-accent text-[#6EC6F0]">
-            {species.marketPrice}
-          </span>
-          <span className="text-xs text-white/50">
-            (Min Order Weight: {species.minWeight})
-          </span>
+            {/* Today's price (live, from the stores' stock sheet) */}
+            <div className="mt-6">
+              <div className="text-sm font-semibold text-white/55">{L("आजचा भाव", "Today's price", "आज का भाव")}</div>
+              <div className="mt-1 text-3xl font-black text-[#6EC6F0]">{price.text}</div>
+              {price.live && pricing.updatedAt && (
+                <div className="mt-1 text-[0.8125rem] text-white/50">
+                  {L(`आज ${pricing.updatedAt} वाजता अपडेट`, `Updated today at ${pricing.updatedAt}`, `आज ${pricing.updatedAt} बजे अपडेट`)}
+                </div>
+              )}
+            </div>
+          </div>
+          {species.image && (
+            <div className="relative mx-auto aspect-square w-48 sm:w-56">
+              <Image src={species.image} alt={name} fill sizes="224px" className="object-contain" />
+            </div>
+          )}
         </div>
 
         {/* Taste Profile */}
-        <div className="mt-8 space-y-4">
-          <h2 className="text-base font-bold text-white uppercase tracking-wider">
-            {isMarathi ? "चव आणि वैशिष्ट्ये" : "Flavor Profile & Notes"}
+        <div className="mt-8 space-y-3">
+          <h2 className="text-lg font-bold text-white">
+            {L("चव आणि वैशिष्ट्ये", "Flavour & notes", "स्वाद और खासियत")}
           </h2>
-          <p className="text-base text-white/85 leading-relaxed">{tasteNotes}</p>
+          <p className="text-base leading-relaxed text-white/85">{tasteNotes}</p>
         </div>
 
         {/* Culinary Pairing */}
-        <div className="mt-6 p-4 rounded-xl bg-[#063A63]/30 border border-[#0A9AD9]/30 text-sm text-[#E9F7FF]">
-          <span className="font-bold text-[#6EC6F0]">
-            {isMarathi ? "सर्वोत्तम पाककृती: " : "Recommended Cooking Style: "}
-          </span>
+        <div className="mt-6 rounded-xl border border-[#0A9AD9]/30 bg-[#063A63]/30 p-4 text-base text-[#E9F7FF]">
+          <span className="font-bold text-[#6EC6F0]">{L("कशासाठी उत्तम: ", "Best for: ", "किसके लिए बढ़िया: ")}</span>
           <span>{culinaryNotes}</span>
         </div>
 
-        {/* Custom Cuts Selection */}
-        <div className="mt-8 pt-6 border-t border-white/10">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-white/70 mb-3">
-            {isMarathi ? "आपल्या पसंतीचे कटिंग निवडा:" : "Choose Preferred Cut:"}
-          </h2>
-          <div className="flex flex-wrap gap-2">
-            {availableCuts.map((cut) => (
-              <button
-                key={cut}
-                type="button"
-                onClick={() => setSelectedCut(cut)}
-                className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                  selectedCut === cut
-                    ? "bg-[#0A9AD9] text-white shadow-[0_0_15px_rgba(10,154,217,0.4)]"
-                    : "bg-white/5 text-white/70 hover:text-white hover:bg-white/10"
-                }`}
-              >
-                {cut}
-              </button>
-            ))}
+        {/* Cuts available (info only — fish is bought at the store) */}
+        {cuts && (
+          <div className="mt-6 border-t border-white/10 pt-6">
+            <h2 className="text-base font-bold text-white">{L("कोणते कटिंग मिळते", "Cuts available", "कौन सी कटिंग मिलती है")}</h2>
+            <p className="mt-2 text-base text-white/80">{cuts}</p>
+            <p className="mt-1 text-[0.8125rem] text-white/50">
+              {L("दालनात आपल्या आवडीनुसार कापून मिळते.", "Cut to your liking at the store.", "दुकान पर आपकी पसंद से काटकर मिलती है।")}
+            </p>
           </div>
-        </div>
+        )}
 
-        {/* Action Buttons */}
-        <div className="mt-10 pt-6 border-t border-white/10 flex flex-wrap items-center gap-4">
+        {/* Visit or call */}
+        <div className="mt-10 flex flex-wrap items-center gap-3 border-t border-white/10 pt-6">
           <button
             type="button"
-            onClick={handleAdd}
-            className="flex-1 min-w-[200px] py-4 px-6 rounded-xl bg-[#0A9AD9] hover:bg-[#6EC6F0] hover:text-[#05080C] text-white font-bold text-sm transition-all duration-200 flex items-center justify-center gap-2.5 shadow-[0_0_20px_rgba(10,154,217,0.4)] cursor-pointer"
+            onClick={findNearest}
+            className="flex min-h-12 min-w-[200px] flex-1 cursor-pointer items-center justify-center gap-2.5 rounded-xl bg-[#0A9AD9] px-6 text-base font-bold text-white shadow-[0_0_20px_rgba(10,154,217,0.4)] transition-colors hover:bg-[#6EC6F0] hover:text-[#05080C]"
           >
-            <ShoppingBag className="w-4 h-4" />
-            <span>{isMarathi ? "टोपलीत जोडा (Add to Basket)" : "Add to Basket"}</span>
+            <MapPin className="size-5" />
+            <span>{L("जवळचे दालन पहा", "Find nearest store", "नज़दीकी दुकान देखें")}</span>
           </button>
-
-          <button
-            type="button"
-            onClick={() => openDrawer(species)}
-            className="py-4 px-6 rounded-xl bg-[#02111F] border border-[#6EC6F0]/40 text-white font-bold text-sm hover:border-[#6EC6F0] transition-colors flex items-center gap-2 cursor-pointer"
+          <a
+            href={`tel:${PHONE.replace(/[^0-9+]/g, "")}`}
+            className="flex min-h-12 items-center gap-2 rounded-xl border border-[#6EC6F0]/40 bg-[#02111F] px-6 text-base font-bold text-white transition-colors hover:border-[#6EC6F0]"
           >
-            <Send className="w-4 h-4 text-[#6EC6F0]" />
-            <span>{isMarathi ? "थेट व्हॉट्सॲप ऑर्डर" : "WhatsApp Order"}</span>
-          </button>
+            <Phone className="size-5 text-[#6EC6F0]" />
+            <span>{L("कॉल करा", "Call us", "कॉल करें")}</span>
+          </a>
         </div>
 
         {/* Assurance Note */}
-        <div className="mt-8 flex items-center gap-3 text-xs text-white/60">
-          <ShieldCheck className="w-4 h-4 text-[#0A9AD9]" />
-          <span>१००% शुद्ध शीतसाखळी • थेट ४:०० AM बोटीवरील निवड • शून्य फॉर्मेलिन</span>
+        <div className="mt-8 flex items-center gap-3 text-[0.8125rem] text-white/60">
+          <ShieldCheck className="size-4 shrink-0 text-[#0A9AD9]" />
+          <span>{L("शीतसाखळीत ताजी • पहाटेच्या आवकेतून निवड • फॉर्मेलिनमुक्त", "Kept in cold chain • picked from the dawn catch • formalin-free", "कोल्ड चेन में ताज़ा • सुबह की आवक से चयन • फॉर्मेलिन मुक्त")}</span>
         </div>
       </div>
+      {sheet}
     </article>
   );
 }

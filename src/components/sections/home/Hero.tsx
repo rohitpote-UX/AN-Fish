@@ -4,42 +4,42 @@ import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useLocale } from "next-intl";
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
-import { ArrowRight, MapPin, Clock, ShieldCheck, ChevronDown, Snowflake, Heart } from "lucide-react";
+import { ArrowRight, MapPin, Scissors, ShieldCheck, ChevronDown, Snowflake, Heart } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { useNearestStore } from "@/components/layout/NearestStore";
-import { PLACEHOLDERS } from "@/data/placeholders";
+import { availabilityText, priceText, type SitePricing } from "@/lib/sitePricingShared";
 
 type L = { mr: string; en: string; hi: string };
 
-/** Rotating showcase: real photos + real prices from PLACEHOLDERS only. */
-const SHOWCASE: { id: string; img: string; name: L; alt: L; price: string }[] = [
+/** Rotating showcase: real photos; prices come live from today's admin stock sheet (by species slug). */
+const SHOWCASE: { id: string; slug: string; img: string; name: L; alt: L }[] = [
   {
     id: "pomfret",
+    slug: "silver-pomfret",
     img: "/media/hero/pomfret-large.webp",
     name: { mr: "सिल्व्हर पापलेट", hi: "सिल्वर पापलेट", en: "Silver Pomfret" },
     alt: { mr: "ताजा सिल्व्हर पापलेट", hi: "ताजा सिल्वर पापलेट", en: "Fresh Silver Pomfret on ice" },
-    price: PLACEHOLDERS.PRICES.PAPLET,
   },
   {
     id: "surmai",
+    slug: "king-seer-surmai",
     img: "/media/hero/surmai-large.webp",
     name: { mr: "किंग सुरमई", hi: "किंग सुरमई", en: "King Surmai" },
     alt: { mr: "ताजे किंग सुरमई स्टेक्स", hi: "ताजे किंग सुरमई स्टेक्स", en: "Fresh King Surmai steaks on ice" },
-    price: PLACEHOLDERS.PRICES.SURMAI,
   },
   {
     id: "prawns",
+    slug: "royal-tiger-prawns",
     img: "/media/hero/prawns-large.webp",
     name: { mr: "रॉयल टायगर कोळंबी", hi: "रॉयल टाइगर प्रॉन्स", en: "Royal Tiger Prawns" },
     alt: { mr: "ताजी टायगर कोळंबी", hi: "ताजे टाइगर प्रॉन्स", en: "Fresh Royal Tiger Prawns on ice" },
-    price: PLACEHOLDERS.PRICES.KOLAMBI_TIGER,
   },
   {
     id: "rawas",
+    slug: "indian-salmon-rawas",
     img: "/media/hero/rawas-large.webp",
     name: { mr: "इंडियन सामन (रावस)", hi: "इंडियन सैल्मन (रावस)", en: "Indian Salmon (Rawas)" },
     alt: { mr: "ताजे रावस स्टेक्स", hi: "ताजे रावस स्टेक्स", en: "Fresh Rawas (Indian Salmon) steaks on ice" },
-    price: PLACEHOLDERS.PRICES.RAWAS,
   },
 ];
 
@@ -86,11 +86,13 @@ function RotatingHeadline({ phrases, reduce }: { phrases: string[]; reduce: bool
   );
 }
 
-function HeroShowcase({ t, reduce }: { t: (v: L) => string; reduce: boolean }) {
+function HeroShowcase({ t, reduce, pricing, locale }: { t: (v: L) => string; reduce: boolean; pricing: SitePricing | null; locale: string }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
   const item = SHOWCASE[index];
+  const price = priceText(pricing, item.slug, locale);
+  const avail = availabilityText(pricing, item.slug, locale);
 
   // Auto-rotate (off for reduced-motion users, paused on hover/focus)
   useEffect(() => {
@@ -180,10 +182,14 @@ function HeroShowcase({ t, reduce }: { t: (v: L) => string; reduce: boolean }) {
                 aria-live="polite"
               >
                 <div className="min-w-0">
-                  <p className="truncate font-marathi-display text-sm font-bold text-white">{t(item.name)}</p>
-                  <p className="text-xs text-white/60">{t({ mr: "आजचा दर", hi: "आज का भाव", en: "Today's rate" })}</p>
+                  <p className="truncate font-marathi-display text-[15px] font-bold text-white">{t(item.name)}</p>
+                  {avail ? (
+                    <p className={`text-[13px] font-semibold ${avail.ok ? "text-emerald-300" : "text-rose-300"}`}>{avail.text}</p>
+                  ) : (
+                    <p className="text-[13px] text-white/65">{t({ mr: "आजचा दर", hi: "आज का भाव", en: "Today's rate" })}</p>
+                  )}
                 </div>
-                <p className="shrink-0 font-marathi-display text-lg font-extrabold text-[#FBBF24]">{item.price}</p>
+                <p className={`shrink-0 text-right font-marathi-display font-extrabold text-[#FBBF24] ${price.live ? "text-lg" : "text-[14px] leading-tight"}`}>{price.text}</p>
               </motion.div>
             </AnimatePresence>
           </div>
@@ -199,7 +205,7 @@ function HeroShowcase({ t, reduce }: { t: (v: L) => string; reduce: boolean }) {
           <span className="grid size-8 place-items-center rounded-full bg-[#0A9AD9]/15 text-[#0A9AD9]">
             <Snowflake className="size-4" aria-hidden="true" />
           </span>
-          <span className="text-xs font-bold leading-tight">
+          <span className="text-[13px] font-bold leading-tight">
             {t({ mr: "ताजी आवक", hi: "ताजी आवक", en: "Fresh Arrival" })}
             <span className="block font-medium text-[#071A24]/60">
               {t({ mr: "०°C – २°C चिल्ड", hi: "०°C – २°C चिल्ड", en: "Chilled 0°C – 2°C" })}
@@ -209,7 +215,7 @@ function HeroShowcase({ t, reduce }: { t: (v: L) => string; reduce: boolean }) {
       </motion.div>
 
       {/* Pager dots */}
-      <div className="mt-5 flex items-center justify-center gap-2" role="tablist" aria-label="Featured fish">
+      <div className="mt-2 flex items-center justify-center" role="tablist" aria-label={t({ mr: "निवडक मासे", hi: "चुनी हुई मछलियां", en: "Featured fish" })}>
         {SHOWCASE.map((s, i) => (
           <button
             key={s.id}
@@ -218,7 +224,7 @@ function HeroShowcase({ t, reduce }: { t: (v: L) => string; reduce: boolean }) {
             aria-selected={i === index}
             aria-label={t(s.name)}
             onClick={() => setIndex(i)}
-            className="group grid h-6 min-h-0 place-items-center px-1"
+            className="group grid size-11 place-items-center"
           >
             <span
               className={`block h-1.5 rounded-full transition-all duration-300 ${
@@ -235,7 +241,7 @@ function HeroShowcase({ t, reduce }: { t: (v: L) => string; reduce: boolean }) {
 /** Cheapest dates pack currently on sale (from the admin's khajur products). */
 export type KhajurTeaser = { price: number; unit: string; image: string | null };
 
-export function Hero({ khajur }: { khajur?: KhajurTeaser | null }) {
+export function Hero({ khajur, pricing = null }: { khajur?: KhajurTeaser | null; pricing?: SitePricing | null }) {
   const locale = useLocale();
   const reduce = useReducedMotion();
   const t = (v: L) => (locale === "mr" ? v.mr : locale === "hi" ? v.hi : v.en);
@@ -244,7 +250,7 @@ export function Hero({ khajur }: { khajur?: KhajurTeaser | null }) {
 
   const scrollToCatch = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
-    const el = document.getElementById("todays-catch") || document.getElementById("signature");
+    const el = document.getElementById("todays-catch");
     el?.scrollIntoView({ behavior: "smooth" });
   };
 
@@ -264,8 +270,8 @@ export function Hero({ khajur }: { khajur?: KhajurTeaser | null }) {
       text: t({ mr: "१००% फॉर्मेलिन व केमिकलमुक्त", hi: "१००% फॉर्मेलिन व केमिकल मुक्त", en: "100% Formalin & Chemical Free" }),
     },
     {
-      icon: Clock,
-      text: t({ mr: "ऑर्डरनंतर ३० मिनिटांत घरपोच", hi: "ऑर्डर के ३० मिनट में घरपहुंच", en: "Home delivery in 30–45 mins" }),
+      icon: Scissors,
+      text: t({ mr: "मोफत स्वच्छता व कटिंग", hi: "मुफ्त सफाई व कटिंग", en: "Free cleaning & cutting" }),
     },
     {
       icon: MapPin,
@@ -288,7 +294,7 @@ export function Hero({ khajur }: { khajur?: KhajurTeaser | null }) {
   return (
     <section
       id="home"
-      aria-label="AN Fish World Hero"
+      aria-label={t({ mr: "ए एन फिश वर्ल्ड", hi: "ए एन फिश वर्ल्ड", en: "AN Fish World" })}
       className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-[#071A24] text-white"
     >
       {/* Background: single optimised photo + layered navy gradients (no cycling, lighter on mobile) */}
@@ -315,11 +321,13 @@ export function Hero({ khajur }: { khajur?: KhajurTeaser | null }) {
         className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-[#071A24] to-transparent"
       />
 
-      {/* Main content */}
-      <div className="relative mx-auto flex w-full max-w-7xl flex-1 items-center px-5 pb-16 pt-36 sm:px-8 lg:px-12 lg:pt-40">
-        <div className="grid w-full items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-8">
-          {/* LEFT: message */}
-          <div className="max-w-2xl">
+      {/* Main content
+          Phones: headline → 2 main buttons → fish photo, then khajur card + trust row.
+          Desktop: message (left, 2 rows) + photo (right). */}
+      <div className="relative mx-auto flex w-full max-w-7xl flex-1 items-center px-5 pb-12 pt-28 sm:px-8 sm:pt-36 lg:px-12 lg:pb-16 lg:pt-40">
+        <div className="grid w-full items-center gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-x-8 lg:gap-y-0">
+          {/* LEFT (top): message + main actions */}
+          <div className="max-w-2xl lg:col-start-1 lg:row-start-1 lg:self-end">
             <motion.div
               {...rise(0.05)}
               className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/10 py-1.5 pl-1.5 pr-4 backdrop-blur-md"
@@ -334,7 +342,7 @@ export function Hero({ khajur }: { khajur?: KhajurTeaser | null }) {
                   className="size-full object-contain"
                 />
               </span>
-              <span className="font-marathi-display text-xs font-bold uppercase tracking-[0.14em] text-[#6EC6F0] sm:text-[0.8rem]">
+              <span className="font-marathi-display text-[13px] font-bold tracking-wide text-[#6EC6F0] sm:text-[0.85rem]">
                 {t({
                   mr: "ए एन फिश वर्ल्ड · कराड",
                   hi: "ए एन फिश वर्ल्ड · कराड",
@@ -343,7 +351,7 @@ export function Hero({ khajur }: { khajur?: KhajurTeaser | null }) {
               </span>
             </motion.div>
 
-            <motion.h1 {...rise(0.15)} className="mt-6 font-marathi-display">
+            <motion.h1 {...rise(0.15)} className="mt-5 font-marathi-display sm:mt-6">
               <RotatingHeadline
                 reduce={!!reduce}
                 phrases={[
@@ -353,24 +361,9 @@ export function Hero({ khajur }: { khajur?: KhajurTeaser | null }) {
               />
             </motion.h1>
 
-            {/* Small, warm brand line: love from customers */}
-            <motion.p
-              {...rise(0.22)}
-              className="mt-4 inline-flex items-center gap-2 font-marathi-display text-xs font-semibold tracking-wide text-white/80 sm:text-sm"
-            >
-              <Heart className="size-3.5 shrink-0 fill-[#FB7185] text-[#FB7185]" aria-hidden="true" />
-              <span>
-                {t({
-                  mr: "आमच्या लाडक्या ग्राहकांची लाडकी फिश कंपनी",
-                  hi: "हमारे चहेते ग्राहकों की चहेती फिश कंपनी",
-                  en: "The most loved seafood store for our beloved patrons",
-                })}
-              </span>
-            </motion.p>
-
             <motion.p
               {...rise(0.28)}
-              className="mt-6 max-w-xl font-marathi-body text-base leading-relaxed text-white/80 sm:text-lg"
+              className="mt-3 max-w-xl font-marathi-body text-[15px] leading-relaxed text-white/80 sm:mt-5 sm:text-lg"
             >
               {t({
                 mr: "समुद्राची खरी चव, थेट रत्नागिरी व मालवणच्या बंदरातून तुमच्या ताटापर्यंत.",
@@ -379,11 +372,11 @@ export function Hero({ khajur }: { khajur?: KhajurTeaser | null }) {
               })}
             </motion.p>
 
-            <motion.div {...rise(0.4)} className="mt-9 flex flex-col gap-3.5 sm:flex-row sm:items-center">
+            <motion.div {...rise(0.4)} className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:items-center sm:gap-3.5">
               <button
                 type="button"
                 onClick={findNearest}
-                className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-[#0A9AD9] px-8 py-4 font-marathi-display text-base font-bold text-white shadow-[0_18px_40px_-14px_rgba(10,154,217,0.8)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#0B9DD8] hover:shadow-[0_22px_46px_-12px_rgba(10,154,217,0.95)] active:scale-95"
+                className="group inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full bg-[#0A9AD9] px-7 py-3.5 font-marathi-display text-base font-bold text-white shadow-[0_18px_40px_-14px_rgba(10,154,217,0.8)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#0B9DD8] hover:shadow-[0_22px_46px_-12px_rgba(10,154,217,0.95)] active:scale-95"
               >
                 <MapPin className="size-5 shrink-0" />
                 {t({ mr: "आपल्या जवळचे दालन पहा", hi: "अपने पास की शाखा देखें", en: "Find your nearest store" })}
@@ -391,22 +384,29 @@ export function Hero({ khajur }: { khajur?: KhajurTeaser | null }) {
               </button>
               {nearestSheet}
               <a
-                href="#signature"
+                href="#todays-catch"
                 onClick={scrollToCatch}
-                aria-label="View today's fresh fish catch"
-                className="inline-flex items-center justify-center rounded-full border border-white/35 bg-white/5 px-8 py-4 font-marathi-display text-base font-bold text-white backdrop-blur-sm transition-all duration-300 hover:border-white/70 hover:bg-white/15 active:scale-95"
+                className="inline-flex min-h-[52px] items-center justify-center rounded-full border border-white/35 bg-white/5 px-7 py-3.5 font-marathi-display text-base font-bold text-white backdrop-blur-sm transition-all duration-300 hover:border-white/70 hover:bg-white/15 active:scale-95"
               >
                 {t({ mr: "आजची ताजी आवक पहा", hi: "आज की ताजी आवक देखें", en: "View Today's Catch" })}
               </a>
             </motion.div>
+          </div>
 
+          {/* RIGHT: rotating product showcase (on phones: right after the buttons) */}
+          <div className="mx-auto w-full max-w-[22rem] sm:max-w-md lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-none">
+            <HeroShowcase t={t} reduce={!!reduce} pricing={pricing} locale={locale} />
+          </div>
+
+          {/* LEFT (bottom): khajur card + trust row */}
+          <div className="max-w-2xl lg:col-start-1 lg:row-start-2 lg:self-start lg:pt-5">
             {khajur && (
-              <motion.div {...rise(0.46)} className="mt-4">
+              <motion.div {...rise(0.46)}>
                 <Link
                   href="/khajur"
-                  className="group flex w-full items-center gap-3 rounded-2xl border border-[#E0A93B]/45 bg-[#3B2414]/75 p-2 pr-4 backdrop-blur-sm transition-colors hover:border-[#E0A93B] sm:inline-flex sm:w-auto"
+                  className="group flex min-h-[56px] w-full items-center gap-3 rounded-2xl border border-[#E0A93B]/45 bg-[#3B2414]/75 p-2 pr-4 backdrop-blur-sm transition-colors hover:border-[#E0A93B] sm:inline-flex sm:w-auto"
                 >
-                  <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-[#E0A93B]/20 text-2xl" aria-hidden="true">
+                  <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-[#E0A93B]/20 text-xl" aria-hidden="true">
                     {/* eslint-disable-next-line @next/next/no-img-element -- admin uploads are served by our API */}
                     {khajur.image ? <img src={khajur.image} alt="" className="size-full object-cover" /> : "🌴"}
                   </span>
@@ -414,7 +414,7 @@ export function Hero({ khajur }: { khajur?: KhajurTeaser | null }) {
                     <span className="block font-marathi-display text-[15px] font-bold text-white">
                       {t({ mr: "खजूर घरपोच मागवा", hi: "खजूर घर पर मंगाएं", en: "Order dates (khajur) home" })}
                     </span>
-                    <span className="mt-0.5 block text-xs font-semibold text-[#F4C768]">
+                    <span className="mt-0.5 block text-[13px] font-semibold text-[#F4C768]">
                       ₹{khajur.price.toLocaleString("en-IN")} / {khajur.unit} {t({ mr: "पासून", hi: "से", en: "onwards" })}
                     </span>
                   </span>
@@ -425,7 +425,7 @@ export function Hero({ khajur }: { khajur?: KhajurTeaser | null }) {
 
             <motion.ul
               {...rise(0.52)}
-              className="mt-10 grid gap-3 border-t border-white/10 pt-6 sm:grid-cols-3 sm:gap-4"
+              className="mt-6 grid gap-3 border-t border-white/10 pt-5 sm:grid-cols-3 sm:gap-4"
             >
               {trust.map(({ icon: Icon, text }) => (
                 <li key={text} className="flex items-center gap-3 text-sm font-semibold text-white/85">
@@ -436,17 +436,23 @@ export function Hero({ khajur }: { khajur?: KhajurTeaser | null }) {
                 </li>
               ))}
             </motion.ul>
-          </div>
 
-          {/* RIGHT: rotating product showcase */}
-          <HeroShowcase t={t} reduce={!!reduce} />
+            <p className="mt-4 inline-flex items-center gap-2 font-marathi-display text-[13px] font-semibold text-white/70 sm:text-sm">
+              <Heart className="size-3.5 shrink-0 fill-[#FB7185] text-[#FB7185]" aria-hidden="true" />
+              {t({
+                mr: "आमच्या लाडक्या ग्राहकांची लाडकी फिश कंपनी",
+                hi: "हमारे चहेते ग्राहकों की चहेती फिश कंपनी",
+                en: "The most loved seafood store for our beloved patrons",
+              })}
+            </p>
+          </div>
         </div>
 
         {/* Scroll indicator */}
         <a
-          href="#signature"
+          href="#todays-catch"
           onClick={scrollToCatch}
-          aria-label="Scroll to today's catch"
+          aria-label={t({ mr: "आजच्या आवकेकडे जा", hi: "आज की आवक पर जाएं", en: "Scroll to today's catch" })}
           className="absolute bottom-4 left-1/2 hidden -translate-x-1/2 rounded-full p-2 text-white/60 transition-colors hover:text-[#FBBF24] lg:block"
         >
           <ChevronDown className={`size-7 ${reduce ? "" : "animate-bounce"}`} />

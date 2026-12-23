@@ -7,6 +7,10 @@ import { generatePageMetadata } from "@/lib/seo";
 import { SpeciesDetailView } from "./SpeciesDetailView";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, graph, speciesSchema } from "@/lib/schema";
+import { getSitePricing } from "@/lib/sitePricing";
+
+// Live price / availability from today's admin stock — refresh every minute.
+export const revalidate = 60;
 
 export function generateStaticParams() {
   const params: Array<{ locale: string; slug: string }> = [];
@@ -31,9 +35,9 @@ export async function generateMetadata({
     locale,
     path: `/catch/${slug}`,
     titleMr: `ताजी ${sp.nameMr} — कराड, सातारा, सांगली`,
-    titleEn: `Fresh ${sp.nameEn} in Karad — Buy Online`,
-    descriptionMr: `ताजी ${sp.nameMr} ए एन फिश वर्ल्डमध्ये — रत्नागिरी व मालवण बंदरातून थेट, ०–२°C थंड, फॉर्मेलिनमुक्त. आजचा दर पहा व WhatsApp वर ऑर्डर करा.`,
-    descriptionEn: `Buy fresh ${sp.nameEn} (${sp.nameMr}${sp.scientificName ? `, ${sp.scientificName}` : ""}) at AN Fish World, Karad. Harbour-sourced, kept at 0–2°C, formalin-free. See today's rate and order on WhatsApp.`,
+    titleEn: `Fresh ${sp.nameEn} in Karad — AN Fish World`,
+    descriptionMr: `ताजी ${sp.nameMr} ए एन फिश वर्ल्डमध्ये — रत्नागिरी व मालवण बंदरातून थेट, ०–२°C थंड, फॉर्मेलिनमुक्त. आजचा भाव पहा व जवळच्या दालनात या.`,
+    descriptionEn: `Buy fresh ${sp.nameEn} (${sp.nameMr}${sp.scientificName ? `, ${sp.scientificName}` : ""}) at AN Fish World, Karad. Harbour-sourced, kept at 0–2°C, formalin-free. See today's price and visit your nearest store.`,
   });
 }
 
@@ -50,6 +54,7 @@ export default async function SpeciesPage({
   if (!sp) notFound();
 
   const tFish = await getTranslations("fish");
+  const pricing = await getSitePricing();
 
   return (
     <div
@@ -79,7 +84,9 @@ export default async function SpeciesPage({
           species={sp}
           locale={locale}
           tasteNotes={sp.tasteNotesKey ? tFish(sp.tasteNotesKey) : sp.tasteNote}
-          culinaryNotes={sp.culinaryUseKey ? tFish(sp.culinaryUseKey) : (locale === "mr" ? "सर्वोत्तम फ्राय / रस्सा" : "Ideal for Fry / Curry")}
+          culinaryNotes={sp.culinaryUseKey ? tFish(sp.culinaryUseKey) : (locale === "en" ? "Ideal for fry / curry" : locale === "hi" ? "फ्राई / करी के लिए बढ़िया" : "फ्राय / कालवणासाठी उत्तम")}
+          name={locale === "mr" ? sp.nameMr : locale === "en" ? sp.nameEn : sp.nameKey ? tFish(sp.nameKey) : sp.nameMr}
+          pricing={pricing}
           badgeText={sp.badgeKey ? tFish(sp.badgeKey) : undefined}
         />
       </div>

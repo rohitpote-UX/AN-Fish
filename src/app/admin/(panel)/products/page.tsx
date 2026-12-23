@@ -3,12 +3,15 @@ import { db } from "@/lib/db";
 import { requireSuper } from "@/lib/adminAuth";
 import { SPECIES_LIST } from "@/data/species";
 import { ListSearch } from "@/components/admin/ListSearch";
+import { PriceSwitch } from "./PriceSwitch";
+import { getSitePricing } from "@/lib/sitePricing";
 import { NewCategoryForm, NewProductForm, ProductRow } from "./ProductForms";
 
 export default async function ProductsPage() {
   await requireSuper();
   const [fish] = await db().query<RowDataPacket[]>("SELECT id, slug, name_mr, name_en, category, image_url, is_active FROM fish_items ORDER BY is_active DESC, sort_order, id");
   const [cats] = await db().query<RowDataPacket[]>("SELECT slug, name_mr FROM categories WHERE is_active=1 ORDER BY sort_order, id");
+  const pricing = await getSitePricing();
   const categories = cats.map((c) => ({ slug: c.slug as string, nameMr: c.name_mr as string }));
   return (
     <div className="mx-auto max-w-5xl space-y-6">
@@ -16,6 +19,7 @@ export default async function ProductsPage() {
         <h1 className="text-2xl font-extrabold">उत्पादने</h1>
         <p className="text-sm text-[#7A8794]">सर्व शाखांसाठी मासे / सीफूडची एकच यादी. येथे जोडलेले उत्पादन सर्व शाखांच्या स्टॉक व बिलिंग स्क्रीनवर दिसते. बंद केलेले उत्पादन लपते, पण जुन्या विक्रीचा इतिहास तसाच राहतो.</p>
       </div>
+      <PriceSwitch initial={pricing.show} priced={Object.values(pricing.bySlug).filter((x) => x.price).length} updatedAt={pricing.updatedAt} />
       <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#172B3A]/8">
         <h2 className="mb-4 text-lg font-bold">नवीन उत्पादन</h2>
         <NewProductForm cats={categories} />
