@@ -1,531 +1,148 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Image from "next/image";
 import { useLocale } from "next-intl";
 import { motion, useReducedMotion } from "framer-motion";
-import {
-  Anchor,
-  ShieldCheck,
-  Scissors,
-  Truck,
-  Sparkles,
-  CheckCircle2,
-  Heart,
-  Eye,
-  Brain,
-  Activity,
-  Flame,
-  MessageCircle,
-  PhoneCall,
-  Shield,
-  UtensilsCrossed,
-  ZoomIn,
-} from "lucide-react";
+import { Anchor, ShieldCheck, Scissors, Scale, Leaf, ArrowRight } from "lucide-react";
+import { Link } from "@/i18n/routing";
 import { PLACEHOLDERS } from "@/data/placeholders";
 
-const BENEFIT_ACCENTS = ["#34D399", "#FB7185", "#FBBF24", "#A78BFA", "#38BDF8", "#FB923C"];
-
+/**
+ * «आम्हाला का निवडाल?» — ONE compact set of value pillars for the home page.
+ * Merges what used to be repeated in the brand-story timeline, the About block and this section.
+ */
 export function ServicesSection() {
   const locale = useLocale();
   const isMarathi = locale === "mr";
   const isHindi = locale === "hi";
-  const reduceMotion = useReducedMotion();
-  const benefitReveal = (delay = 0) =>
-    reduceMotion
+  const t = (mr: string, en: string, hi: string) => (isMarathi ? mr : isHindi ? hi : en);
+  const reduce = useReducedMotion();
+  const reveal = (delay = 0) =>
+    reduce
       ? {}
       : {
-          initial: { opacity: 0, y: 28 },
+          initial: { opacity: 0, y: 18 },
           whileInView: { opacity: 1, y: 0 },
           viewport: { once: true, margin: "-60px" },
-          transition: { duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] as const },
+          transition: { duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] as const },
         };
-  const [activeImageModal, setActiveImageModal] = useState<string | null>(null);
 
-  const cleanPhone = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || PLACEHOLDERS.WHATSAPP_NUMBER).replace(
-    /[^0-9]/g,
-    ""
-  );
-
-  const getMasalaOrderUrl = (masalaName?: string) => {
-    const text = isMarathi
-      ? `नमस्कार AN Fish कराड, मला ${masalaName ? `"${masalaName}"` : "AN Spices मसाले"} आणि ताजी मासोळी ऑर्डर करायची आहे.`
-      : isHindi
-      ? `नमस्ते AN Fish कराड, मुझे ${masalaName ? `"${masalaName}"` : "AN Spices मसाले"} और ताजी मछली ऑर्डर करनी है।`
-      : `Hello AN Fish Karad, I would like to order ${masalaName ? `"${masalaName}"` : "AN Spices"} with fresh fish.`;
-    return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`;
-  };
-
-  // 1. 4 Core Pillars
-  const services = [
+  const pillars = [
     {
       icon: Anchor,
-      step: "०१",
-      titleMr: "थेट बंदरावरून रोजची ताजी आवक",
-      titleEn: "Daily 4:00 AM Direct Harbour Sourcing",
-      descMr: "रत्नागिरी आणि मालवणच्या पहाटे ४:०० वाजताच्या लिलावातून स्वतः निवडलेली ए-ग्रेड मासोळी. शिळे किंवा साठवलेले मासे आम्ही कधीही विकत नाही.",
-      descEn: "Strictly sourced at 4:00 AM coastal harbour auctions across Ratnagiri and Malvan. No stale warehouse storage.",
-      highlightMr: "दररोज पहाटे ताजी आवक",
-      highlightEn: "Fresh Daily Catch",
+      title: t("थेट बंदरावरून रोजची आवक", "Straight from the harbour, daily", "सीधे बंदरगाह से रोज़ की आवक"),
+      desc: t(
+        "रत्नागिरी व मालवणच्या पहाटेच्या लिलावातून निवडलेली मासोळी.",
+        "Picked at the dawn auctions of Ratnagiri & Malvan.",
+        "रत्नागिरी व मालवण की सुबह की नीलामी से चुनी मछली।"
+      ),
     },
     {
       icon: ShieldCheck,
-      step: "०२",
-      titleMr: "०% फॉर्मेलिन व घातक केमिकल",
-      titleEn: "100% Formalin & Ammonia Free",
-      descMr: "बाजारात मासे टिकवण्यासाठी वापरल्या जाणाऱ्या फॉर्मेलिन किंवा अमोनियापासून १००% मुक्त. केवळ ०°C नैसर्गिक बर्फाच्या स्लरीमध्ये सुरक्षित साठवण.",
-      descEn: "Never treated with toxic chemicals. Kept pristine using food-grade 0°C liquid ice slurry.",
-      highlightMr: "१००% विषमुक्त हमी",
-      highlightEn: "Lab Certified Safe",
+      title: t("०°C बर्फात, केमिकलशिवाय", "On 0°C ice, no chemicals", "०°C बर्फ में, बिना केमिकल"),
+      desc: t(
+        "फॉर्मेलिन किंवा अमोनिया नाही — फक्त नैसर्गिक बर्फाचा गारवा.",
+        "No formalin or ammonia — kept fresh on natural ice only.",
+        "फॉर्मेलिन या अमोनिया नहीं — सिर्फ प्राकृतिक बर्फ की ठंडक।"
+      ),
     },
     {
       icon: Scissors,
-      step: "०३",
-      titleMr: "मोफत आरओ स्वच्छता व चोख कटिंग",
-      titleEn: "Complimentary Clean & Custom Slicing",
-      descMr: "शुद्ध आरओ पाण्याने स्वच्छता केली जाते. आपल्या आवडीनुसार रवा फ्राय स्टेक्स, करी कट, अख्खा साफ किंवा बोनलेस तुकडे – कोणतेही अतिरिक्त शुल्क नाही.",
-      descEn: "Washed in RO purified water and customized into curry cuts, fry slices, or boneless fillets at zero extra charge.",
-      highlightMr: "कोणतेही कटिंग शुल्क नाही",
-      highlightEn: "100% Free Cutting",
+      title: t("मोफत स्वच्छता व कटिंग", "Free cleaning & cutting", "मुफ्त सफाई व कटिंग"),
+      desc: t(
+        "आरओ पाण्याने धुऊन — फ्राय, कालवण किंवा बोनलेस, हवे तसे.",
+        "Washed in RO water and cut for fry, curry or boneless — as you like.",
+        "आरओ पानी से धोकर — फ्राई, करी या बोनलेस, जैसा चाहें।"
+      ),
     },
     {
-      icon: Truck,
-      step: "०४",
-      titleMr: "कराड शहरात जलद होम डिलिव्हरी",
-      titleEn: "Express Doorstep Delivery Across Karad",
-      descMr: "कराड शहर, विद्यानगर, कोल्हापूर नाका आणि लगतच्या १५ किमी परिसरात स्वच्छ थर्मल पॅकिंगमध्ये ३० ते ४५ मिनिटांत घरपोच डिलिव्हरी.",
-      descEn: "Direct to your kitchen in food-grade thermal containers within 30–45 mins in Karad city & surrounding regions.",
-      highlightMr: "थर्मल इन्सुलेटेड पॅकिंग",
-      highlightEn: "Insulated Fresh Packs",
+      icon: Scale,
+      title: t("अचूक डिजिटल वजन", "Honest digital weighing", "सटीक डिजिटल वज़न"),
+      desc: t(
+        "डिजिटल काट्यावर, तुमच्या डोळ्यांसमोर वजन.",
+        "Weighed on a digital scale, right in front of you.",
+        "डिजिटल तराज़ू पर, आपकी आंखों के सामने वज़न।"
+      ),
     },
-  ];
-
-  // 2. Real Masalas (AN Spices)
-  const spicesList = [
-    {
-      nameMr: "AN कोळीवाडा मिक्स (Koliwada Mix)",
-      nameEn: "AN Prawns & Fish Koliwada Mix",
-      descMr: "हॉटेल-स्टाईल कुरकुरीत, लालभडक आणि झणझणीत फ्रायसाठी सर्वोत्तम.",
-      descEn: "Crispy, zesty coastal batter for authentic fish & prawn koliwada fry.",
-      badgeMr: "खवय्यांची पसंती",
-      badgeEn: "Customer Favorite",
-    },
-    {
-      nameMr: "AN २-इन-१ फिश फ्राय मसाला",
-      nameEn: "AN 2-in-1 Fish Fry Masala",
-      descMr: "रवा फ्राय व तवा फ्राय दोन्हीसाठी परिपूर्ण — घरगुती मसाल्यांचा सुवास.",
-      descEn: "Versatile blend for crisp rava shallow fry or authentic coastal tawa fry.",
-      badgeMr: "स्पेशल फ्राय",
-      badgeEn: "Crisp Fry",
-    },
-    {
-      nameMr: "AN मालवणी फिश करी मिक्स",
-      nameEn: "AN Malvani Fish Curry Mix",
-      descMr: "अस्सल कोकणी पद्धतीचा काळा मसाला व खोबऱ्याच्या रश्श्याची गावरान चव.",
-      descEn: "Rich Konkani spice blend for thick, aromatic coastal fish curries.",
-      badgeMr: "अस्सल मालवणी",
-      badgeEn: "Authentic Malvani",
-    },
-    {
-      nameMr: "AN कोळंबी कालवण मसाला (Prawns Curry)",
-      nameEn: "AN Prawns Curry Masala Mix",
-      descMr: "कोळंबीच्या गोडव्याला सुसंगत असा रसरशीत व घमघमाट सुटणारा मसाला.",
-      descEn: "Tailored spice balance enhancing natural sweetness of succulent prawns.",
-      badgeMr: "रसरशीत चव",
-      badgeEn: "Rich Gravy",
-    },
-  ];
-
-  // 3. Real Benefits from AN Fish Karad Store Board
-  const fishBenefits = [
-    {
-      icon: Activity,
-      titleMr: "शरीरास लोह, जस्त व आयोडिन",
-      titleEn: "Rich in Iron, Zinc & Iodine",
-      descMr: "माशांच्या सेवनाने शरीराला आवश्यक खनिजे मिळतात, ज्यामुळे शरीराची प्रतिकारशक्ती व ऊर्जा वाढते.",
-      descEn: "Packed with vital micronutrients that bolster immunity and natural body energy.",
-    },
-    {
-      icon: Heart,
-      titleMr: "रक्तदाब व कोलेस्टेरॉल नियंत्रण",
-      titleEn: "Controls BP & Cholesterol",
-      descMr: "नैसर्गिक ओमेगा-३ फॅटी ॲसिडमुळे हृदयाचे ठोके निरोगी राहतात व कोलेस्टेरॉल आटोक्यात राहते.",
-      descEn: "Heart-friendly natural Omega-3s balance good cholesterol and steady blood pressure.",
-    },
-    {
-      icon: Eye,
-      titleMr: "डोळ्यांचे आरोग्य व तेज सुधारते",
-      titleEn: "Improves Vision & Eye Health",
-      descMr: "माशातील मुबलक 'अ' जीवनसत्वामुळे नजर तीक्ष्ण राहते आणि डोळ्यांचा थकवा दूर होतो.",
-      descEn: "High natural Vitamin A fortifies vision clarity and combats screen eye fatigue.",
-    },
-    {
-      icon: Brain,
-      titleMr: "मेंदूचा विकास व स्मरणशक्ती",
-      titleEn: "Sharp Brain & Memory Growth",
-      descMr: "लहान मुलांच्या मेंदूच्या वाढीसाठी आणि अल्झायमर्सची लक्षणे कमी करण्यासाठी गुणकारी.",
-      descEn: "Essential fatty acids foster cognitive development in children and mental sharpness in elders.",
-    },
-    {
-      icon: Shield,
-      titleMr: "सांधेदुखी व संधिवातावर उपयुक्त",
-      titleEn: "Relieves Joint Pain & Arthritis",
-      descMr: "हाडे व सांध्यांची झीज भरून काढण्यासाठी आणि नैसर्गिक वंगण टिकवण्यासाठी उपयुक्त.",
-      descEn: "Anti-inflammatory marine oils lubricate joints and soothe chronic stiffness.",
-    },
-    {
-      icon: Flame,
-      titleMr: "त्वचेचे सौंदर्य व वजन नियंत्रण",
-      titleEn: "Glowing Skin & Healthy Weight",
-      descMr: "रावस व सागरी माशांमुळे त्वचा तुकतुकीत होते आणि शरीरावरील चरबी कमी होण्यास मदत होते.",
-      descEn: "Salmon & marine species rejuvenate skin hydration while aiding lean body metabolism.",
-    },
-  ];
-
-  const additionalBadges = [
-    isMarathi
-      ? "अचूक डिजिटल वजन काटा (शून्य फेरफार)"
-      : isHindi
-      ? "सटीक डिजिटल तराजू (शून्य हेरफेर)"
-      : "Precision Digital Weighing Scales",
-    isMarathi
-      ? "हॉटेल्स व केटरर्ससाठी घाऊक पुरवठा"
-      : isHindi
-      ? "होटलों व केटरर्स के लिए थोक आपूर्ति"
-      : "Bulk Supply for Hotels & Caterers",
-    isMarathi
-      ? "लग्न व घरगुती कार्यक्रमांसाठी स्पेशल ऑर्डर्स"
-      : isHindi
-      ? "शादी व पारिवारिक आयोजनों के लिए स्पेशल ऑर्डर"
-      : "Wedding & Family Feast Party Orders",
-    isMarathi
-      ? "रविवारी स्पेशल पहाटेची ताजी मासोळी"
-      : isHindi
-      ? "रविवार स्पेशल सुबह की ताजी मछली"
-      : "Sunday Dawn Special Family Hours",
   ];
 
   return (
     <section
       id="services"
-      className="relative py-12 lg:py-16 bg-[#FFFFFF] text-[#071A24] overflow-hidden scroll-mt-20 border-b border-[#071A24]/08"
-      aria-label="Why Choose AN Fish World"
+      className="relative scroll-mt-20 bg-[#F3F9FD] py-10 text-[#071A24] sm:py-14 lg:py-16"
+      aria-labelledby="why-us-title"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
-        {/* ================= SECTION HEADER ================= */}
-        <div className="text-center max-w-3xl mx-auto mb-8 lg:mb-10 space-y-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#EBF8FF] border border-[#0B9DD8]/30 text-xs font-bold text-[#0B9DD8] uppercase tracking-wider">
-            <Sparkles className="w-3.5 h-3.5 text-[#0B9DD8]" />
-            <span>
-              {isMarathi
-                ? "कराडकरांचा पसंतीचा ब्रँड • अस्सल गावरान विश्वास"
-                : isHindi
-                ? "कराडवासियों का पसंदीदा ब्रांड • खरा भरोसा"
-                : "The AN Fish Standards & Trust"}
-            </span>
-          </div>
-
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight font-marathi-display text-[#071A24]">
-            {isMarathi ? "आम्हाला का निवडाल?" : isHindi ? "हमें क्यों चुनें?" : "Why Choose AN Fish?"}
-          </h2>
-
-          <p className="text-sm sm:text-base text-[#071A24]/75 font-marathi-body leading-relaxed">
-            {isMarathi
-              ? "केवळ मासे विकणे हा आमचा उद्देश नाही, तर प्रत्येक कराडकरांच्या कुटुंबाला आरोग्यास हितकारक, शुद्ध आणि समुद्रासारखाच चविष्ट गावरान अनुभव देणे ही आमची जबाबदारी आहे."
-              : isHindi
-              ? "केवल मछली बेचना हमारा उद्देश्य नहीं है, बल्कि प्रत्येक कराडवासी के परिवार को स्वास्थ्यप्रद, शुद्ध और समुद्र जैसा ही स्वादिष्ट अनुभव देना हमारी जिम्मेदारी है।"
-              : "Our commitment to pristine cold-chain standards, ethical weighing, and authentic coastal flavour in every kitchen."}
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-12">
+        <div className="mb-6 max-w-2xl sm:mb-8">
+          <p className="font-marathi-display text-sm font-bold text-[#0A9AD9]">
+            {t("कराडकरांचा विश्वास", "Why Karad trusts us", "कराड का भरोसा")}
           </p>
+          <h2 id="why-us-title" className="mt-1 font-marathi-display text-[1.75rem] font-extrabold leading-tight tracking-tight sm:text-4xl">
+            {t("आम्हाला का निवडाल?", "Why choose AN Fish World?", "हमें क्यों चुनें?")}
+          </h2>
         </div>
 
-        {/* ================= 4 CORE SERVICE CARDS ================= */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 mb-10 lg:mb-12">
-          {services.map((item, idx) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={idx}
-                className="relative bg-[#F8FAFC] border border-[#071A24]/08 hover:border-[#0A9AD9] p-6 sm:p-8 rounded-2xl transition-all duration-300 hover:shadow-xl group flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-4 mb-4">
-                    <div className="w-12 h-12 rounded-xl bg-[#0A9AD9]/10 text-[#0A9AD9] flex items-center justify-center group-hover:bg-[#0A9AD9] group-hover:text-white transition-colors duration-300">
-                      <Icon className="w-6 h-6" />
-                    </div>
-                    <span className="text-2xl font-black text-[#071A24]/15 font-mono-accent">
-                      {item.step}
-                    </span>
-                  </div>
-
-                  <h3 className="text-xl font-bold font-marathi-display text-[#071A24] group-hover:text-[#0A9AD9] transition-colors">
-                    {isMarathi ? item.titleMr : item.titleEn}
-                  </h3>
-
-                  <p className="mt-3 text-sm text-[#071A24]/75 font-marathi-body leading-relaxed">
-                    {isMarathi ? item.descMr : item.descEn}
-                  </p>
-                </div>
-
-                <div className="mt-6 pt-4 border-t border-[#071A24]/08 flex items-center gap-2 text-xs font-bold text-[#0A9AD9]">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                  <span>{isMarathi ? item.highlightMr : item.highlightEn}</span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* ================= FEATURE 1: AN SPICES (अस्सल गावरान मसाले) ================= */}
-        <div className="mb-10 lg:mb-12 rounded-3xl bg-gradient-to-br from-[#071A24] via-[#0B2533] to-[#071A24] text-white p-6 sm:p-10 lg:p-12 border border-[#0A9AD9]/30 shadow-2xl overflow-hidden relative">
-          {/* Subtle Ambient Glow */}
-          <div
-            className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-[#F59E0B]/10 blur-3xl pointer-events-none"
-            aria-hidden="true"
-          />
-
-          <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            {/* Left: Real Store Display Rack Photo */}
-            <div className="lg:col-span-5 flex flex-col items-center">
-              <div
-                onClick={() => setActiveImageModal("/media/an-spices-display.jpg")}
-                className="group relative w-full max-w-sm rounded-2xl overflow-hidden border-2 border-white/15 hover:border-[#F59E0B] shadow-2xl cursor-pointer bg-black/40 transition-all duration-300 hover:scale-[1.02]"
-              >
-                <div className="relative aspect-3/4 w-full">
-                  <Image
-                    src="/media/an-spices-display.webp"
-                    alt="AN Spices Display Rack Karad"
-                    width={480}
-                    height={640}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-                  <div className="absolute bottom-3 inset-x-3 flex items-center justify-between text-xs font-bold">
-                    <span className="px-3 py-1 rounded-full bg-[#F59E0B] text-[#071A24] font-extrabold shadow-md">
-                      {isMarathi ? "प्रत्यक्ष दुकानातील रॅक" : isHindi ? "स्टोर का डिस्प्ले रैक" : "Live Store Rack"}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-white/90 bg-black/60 px-2.5 py-1 rounded-full backdrop-blur-xs">
-                      <ZoomIn className="size-3.5" />
-                      {isMarathi ? "मोठे करा" : isHindi ? "बड़ा करें" : "Zoom"}
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <p className="text-[0.72rem] text-white/60 font-marathi-body mt-2 text-center">
-                {isMarathi
-                  ? "कराड दालनातील अधिकृत AN Spices डिस्प्ले रॅक"
-                  : isHindi
-                  ? "कराड स्टोर में आधिकारिक AN Spices डिस्प्ले रैक"
-                  : "Official AN Spices rack at Karad counter"}
-              </p>
-            </div>
-
-            {/* Right: Village POV Content for Spices */}
-            <div className="lg:col-span-7 space-y-5">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F59E0B]/20 text-amber-300 border border-[#F59E0B]/40 text-xs font-bold uppercase tracking-wider">
-                <UtensilsCrossed className="size-3.5 text-amber-300" />
-                <span>
-                  {isMarathi
-                    ? "माशांसोबत मसालाही आमचाच!"
-                    : isHindi
-                    ? "मछली के साथ मसाला भी हमारा ही!"
-                    : "Fresh Catch + Authentic Spices"}
-                </span>
-              </div>
-
-              <div>
-                <h3 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold font-marathi-display text-white leading-tight">
-                  {isMarathi
-                    ? "मालवणी, आगरी कोळी व कोकणी मसाल्यांचे एकमेव केंद्र"
-                    : isHindi
-                    ? "मालवणी, आगरी कोली व कोंकणी मसालों का एकमात्र केंद्र"
-                    : "AN Spices — Authentic Malvani, Agri Koli & Konkani Blends"}
-                </h3>
-                <p className="mt-2.5 text-sm sm:text-base text-white/80 font-marathi-body leading-relaxed">
-                  {isMarathi
-                    ? "ताजी मासोळी आणली, पण घरी रस्सा आणि फ्राय गावरान चवीचा झाला नाही तर मज्जा येत नाही! म्हणूनच AN Fish घेऊन आले आहे खास घरगुती पद्धतीने बनवलेले मसाले — जे तुमच्या प्रत्येक जेवणाला देतील अस्सल कोकणी व मालवणी बाज."
-                    : isHindi
-                    ? "ताजी मछली लाए, लेकिन घर पर करी और फ्राई असली स्वाद का न बने तो मज़ा नहीं आता! इसीलिए AN Fish लेकर आया है खास घरेलू पद्धति से तैयार मसाले — जो आपके हर भोजन को देंगे असली कोंकणी व मालवणी स्वाद।"
-                    : "Fresh fish deserves genuine coastal seasoning. Our proprietary in-house stone-ground blends bring authentic Malvani, Koliwada and Konkani coastal flavours straight to your family table."}
-                </p>
-              </div>
-
-              {/* 4 Spice Variety Badges Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                {spicesList.map((spice, idx) => (
-                  <div
-                    key={idx}
-                    className="p-3.5 rounded-xl bg-white/5 border border-white/10 hover:border-[#F59E0B]/60 transition-all duration-200"
-                  >
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="font-bold text-xs sm:text-sm text-amber-300 font-marathi-display">
-                        {isMarathi || isHindi ? spice.nameMr : spice.nameEn}
-                      </span>
-                      <span className="text-[0.65rem] px-2 py-0.5 rounded-full bg-[#F59E0B]/20 text-amber-200 font-semibold shrink-0">
-                        {isMarathi || isHindi ? spice.badgeMr : spice.badgeEn}
-                      </span>
-                    </div>
-                    <p className="text-[0.75rem] text-white/70 font-marathi-body leading-snug">
-                      {isMarathi || isHindi ? spice.descMr : spice.descEn}
-                    </p>
-                  </div>
-                ))}
-              </div>
-
-              {/* Action Band: Order & Distributorship Callout */}
-              <div className="pt-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                <a
-                  href={getMasalaOrderUrl()}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold text-xs sm:text-sm uppercase tracking-wider transition-all duration-200 shadow-lg cursor-pointer"
-                >
-                  <MessageCircle className="size-4 fill-current" />
-                  <span>
-                    {isMarathi
-                      ? "मसाला व मासे ऑर्डर करा"
-                      : isHindi
-                      ? "मसाला व मछली ऑर्डर करें"
-                      : "Order Spices on WhatsApp"}
-                  </span>
-                </a>
-
-                <a
-                  href="tel:+919130639524"
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-[#F59E0B] hover:text-[#071A24] text-white font-bold text-xs sm:text-sm transition-all duration-200 border border-white/15 cursor-pointer"
-                >
-                  <PhoneCall className="size-4" />
-                  <span>
-                    {isMarathi
-                      ? "डिस्ट्रीब्युटरशिप: ९१३०६३९५२४"
-                      : isHindi
-                      ? "डिस्ट्रीब्यूटरशिप: ९१३०६३९५२४"
-                      : "Distributorship: 9130639524"}
-                  </span>
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* ================= FEATURE 2: BENEFITS OF EATING FISH (मासे खाण्याचे फायदे) ================= */}
-        <div className="relative mb-10 overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#0B2535] via-[#082030] to-[#061822] p-7 text-white shadow-[0_30px_70px_-30px_rgba(7,26,36,0.7)] sm:p-12">
-          {/* soft light accents */}
-          <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-[#0A9AD9]/20 blur-3xl" />
-          <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 -left-20 size-80 rounded-full bg-rose-500/10 blur-3xl" />
-
-          <div className="relative">
-            {/* Header */}
-            <motion.div {...benefitReveal()} className="mx-auto mb-8 max-w-3xl text-center">
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-bold text-[#7DD3FC] backdrop-blur">
-                <Heart className="size-3.5 fill-rose-400 text-rose-400" />
-                {isMarathi ? "आरोग्याची गावरान गुरुकिल्ली" : isHindi ? "उत्तम स्वास्थ्य की कुंजी" : "Pure Health from River & Sea"}
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+          {pillars.map(({ icon: Icon, title, desc }, i) => (
+            <motion.li
+              key={title}
+              {...reveal(i * 0.06)}
+              className="flex items-start gap-3.5 rounded-2xl border border-[#071A24]/8 bg-white p-4 sm:flex-col sm:p-5"
+            >
+              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#0A9AD9]/10 text-[#0A9AD9]">
+                <Icon className="size-5" aria-hidden="true" />
               </span>
-              <h3 className="mt-5 font-marathi-display text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl">
-                {isMarathi ? "मासे खाण्याचे अनमोल फायदे" : isHindi ? "मछली खाने के अनमोल फायदे" : "Proven Health Benefits of Eating Fresh Fish"}
-              </h3>
-              <p className="mx-auto mt-4 max-w-2xl font-marathi-body text-[0.95rem] leading-relaxed text-white/70">
-                {isMarathi
-                  ? "गावरान ताकद, निरोगी हृदय आणि तीक्ष्ण नजर — ताज्या माशांचे आरोग्यदायी फायदे."
-                  : isHindi
-                  ? "प्राकृतिक शक्ति, स्वस्थ हृदय और तीक्ष्ण नजर — ताजी मछली खाने के स्वास्थ्य लाभ।"
-                  : "Natural strength, a healthy heart and sharp eyesight — the health benefits of eating fresh fish."}
-              </p>
-            </motion.div>
-
-            {/* 6 benefit cards */}
-            <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {fishBenefits.map((b, idx) => {
-                const Icon = b.icon;
-                const accent = BENEFIT_ACCENTS[idx % BENEFIT_ACCENTS.length];
-                return (
-                  <motion.li
-                    key={idx}
-                    {...benefitReveal(idx * 0.08)}
-                    className="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] p-6 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-white/25 hover:bg-white/[0.07]"
-                  >
-                    {/* accent glow on hover */}
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -right-10 -top-10 size-32 rounded-full opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-40"
-                      style={{ background: accent }}
-                    />
-                    <div className="relative flex items-center justify-between">
-                      <span
-                        className="grid size-12 place-items-center rounded-xl"
-                        style={{ background: `${accent}22`, color: accent, boxShadow: `inset 0 0 0 1px ${accent}40` }}
-                      >
-                        <Icon className="size-6" />
-                      </span>
-                      <span className="font-mono text-xs font-semibold tracking-widest text-white/25">
-                        {String(idx + 1).padStart(2, "0")}
-                      </span>
-                    </div>
-                    <h4 className="relative mt-5 font-marathi-display text-lg font-bold leading-snug text-white">
-                      {isMarathi || isHindi ? b.titleMr : b.titleEn}
-                    </h4>
-                    <p className="relative mt-2 font-marathi-body text-[0.85rem] leading-relaxed text-white/65">
-                      {isMarathi || isHindi ? b.descMr : b.descEn}
-                    </p>
-                  </motion.li>
-                );
-              })}
-            </ul>
-          </div>
-        </div>
-
-        {/* ================= ADDITIONAL TRUST BADGES ================= */}
-        <div className="p-5 rounded-2xl bg-[#EBF8FF] border border-[#0B9DD8]/20 flex flex-wrap items-center justify-center gap-6 sm:gap-10 text-xs sm:text-sm font-semibold text-[#071A24]">
-          {additionalBadges.map((badge, idx) => (
-            <div key={idx} className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#0A9AD9]" />
-              <span>{badge}</span>
-            </div>
+              <div>
+                <h3 className="font-marathi-display text-base font-bold leading-snug">{title}</h3>
+                <p className="mt-1 font-marathi-body text-[14px] leading-relaxed text-[#071A24]/70">{desc}</p>
+              </div>
+            </motion.li>
           ))}
+        </ul>
+
+        <div className="mt-4 grid gap-3 sm:mt-5 sm:gap-4 lg:grid-cols-[1fr_1.4fr]">
+          {/* Soft, non-medical food line */}
+          <p className="flex items-center gap-3 rounded-2xl bg-[#E9F7FF] p-4 font-marathi-body text-[15px] font-semibold leading-snug text-[#063A63]">
+            <Leaf className="size-5 shrink-0 text-emerald-600" aria-hidden="true" />
+            {t("मासे — प्रथिनांनी भरपूर, हलके व पौष्टिक अन्न.", "Fish — high in protein, light and wholesome.", "मछली — प्रोटीन से भरपूर, हल्का व पौष्टिक भोजन।")}
+          </p>
+
+          {/* Compact founder card */}
+          <div className="flex items-center gap-4 rounded-2xl border border-[#071A24]/8 bg-white p-4">
+            <Image
+              src="/media/founder-owner-square.webp"
+              alt={t(`${PLACEHOLDERS.FOUNDER_NAME} — संस्थापक`, `${PLACEHOLDERS.FOUNDER_NAME} — Founder`, `${PLACEHOLDERS.FOUNDER_NAME} — संस्थापक`)}
+              width={64}
+              height={64}
+              className="size-14 shrink-0 rounded-full object-cover object-top ring-2 ring-[#0A9AD9]/30 sm:size-16"
+            />
+            <div className="min-w-0 flex-1">
+              <p className="font-marathi-display text-base font-bold leading-tight">
+                {isMarathi || isHindi ? "अमीर नदाफ" : PLACEHOLDERS.FOUNDER_NAME}
+              </p>
+              <p className="text-[13px] font-medium text-[#0A9AD9]">
+                {isMarathi ? PLACEHOLDERS.FOUNDER_ROLE_MR : isHindi ? "संस्थापक एवं संचालक" : PLACEHOLDERS.FOUNDER_ROLE_EN}
+              </p>
+              <p className="mt-1 font-marathi-body text-[14px] italic leading-snug text-[#071A24]/75">
+                {t(
+                  "“कराडकरांना समुद्रासारखाच ताजा मासा मिळावा, हाच आमचा संकल्प.”",
+                  "“Karad deserves fish as fresh as at the seashore — that is our promise.”",
+                  "“कराड को समुद्र किनारे जैसी ताजी मछली मिले, यही हमारा संकल्प है।”"
+                )}
+              </p>
+            </div>
+            <Link
+              href="/our-story"
+              aria-label={t("आमची कथा वाचा", "Read our story", "हमारी कहानी पढ़ें")}
+              className="hidden min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-[14px] font-bold text-[#063A63] hover:text-[#0A9AD9] sm:inline-flex"
+            >
+              {t("आमची कथा", "Our story", "हमारी कहानी")}
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </div>
-
-      {/* ================= LIGHTBOX IMAGE ZOOM MODAL ================= */}
-      {activeImageModal && (
-        <div
-          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
-          onClick={() => setActiveImageModal(null)}
-        >
-          <div
-            className={`relative w-full bg-[#071A24] rounded-2xl overflow-hidden border border-white/20 p-2 shadow-2xl ${
-              activeImageModal.includes("fish-benefits-board") ? "max-w-4xl" : "max-w-2xl"
-            }`}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div
-              className={`relative max-h-[82vh] w-full rounded-xl overflow-hidden ${
-                activeImageModal.includes("fish-benefits-board") ? "aspect-16/10" : "aspect-3/4"
-              }`}
-            >
-              <Image
-                src={activeImageModal}
-                alt="Enlarged Store Photo"
-                fill
-                className="object-contain"
-              />
-            </div>
-            <div className="p-3 flex items-center justify-between text-white">
-              <span className="text-xs text-white/70">
-                {isMarathi
-                  ? "प्रत्यक्ष AN Fish World दालनाची छायाचित्रे"
-                  : isHindi
-                  ? "प्रत्यक्ष AN Fish World स्टोर की तस्वीरें"
-                  : "Real AN Fish World Outlet Photography"}
-              </span>
-              <button
-                onClick={() => setActiveImageModal(null)}
-                className="px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-[#0A9AD9] hover:text-[#071A24] text-xs font-bold transition-colors cursor-pointer"
-              >
-                {isMarathi ? "बंद करा" : isHindi ? "बंद करें" : "Close"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </section>
   );
 }

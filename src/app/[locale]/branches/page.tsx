@@ -4,9 +4,8 @@ import { routing } from "@/i18n/routing";
 import { notFound } from "next/navigation";
 import { generatePageMetadata } from "@/lib/seo";
 import { BRANCHES_LIST } from "@/data/branches";
-import { PLACEHOLDERS } from "@/data/placeholders";
 import { BranchDetailCard } from "@/components/sections/branches/BranchDetailCard";
-import { ShieldCheck, Truck } from "lucide-react";
+import { BranchesVisitBar } from "@/components/sections/branches/BranchesVisitBar";
 import { FinalCta } from "@/components/sections/home/FinalCta";
 
 export function generateStaticParams() {
@@ -59,7 +58,7 @@ export default async function BranchesPage({
 
       {/* Route Header with single proper H1 */}
       <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center mb-16">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-[#6EC6F0]/30 text-xs font-mono-accent text-[#6EC6F0] uppercase tracking-wider font-bold mb-4 backdrop-blur-md">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-[#6EC6F0]/30 text-[0.8125rem] font-mono-accent text-[#6EC6F0] uppercase tracking-wider font-bold mb-4 backdrop-blur-md">
           <span className="relative flex h-2 w-2">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
             <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
@@ -86,27 +85,8 @@ export default async function BranchesPage({
           ))}
         </div>
 
-        {/* Coverage & Assurance Bar */}
-        <div className="mt-12 rounded-3xl bg-[#02111F]/60 border border-[#6EC6F0]/20 p-8 flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-4">
-            <div className="p-3.5 rounded-2xl bg-[#0A9AD9]/20 border border-[#0A9AD9]/40 text-[#6EC6F0]">
-              <Truck className="w-6 h-6" />
-            </div>
-            <div>
-              <h3 className="text-lg font-bold text-white">
-                {isMarathi ? "कराड शहर व १५ किमी परिसर जलद घरपोच" : isHindi ? "कराड शहर व १५ किमी क्षेत्र में त्वरित होम डिलीवरी" : "Fast Doorstep Delivery Across Karad"}
-              </h3>
-              <p className="text-xs sm:text-sm text-[#E9F7FF]/70">
-                {PLACEHOLDERS.DELIVERY_SLOTS}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 text-xs font-mono-accent text-emerald-300">
-            <ShieldCheck className="w-5 h-5 text-emerald-400" />
-            <span>100% Odor-Free & Clean-Room Butchering</span>
-          </div>
-        </div>
+        {/* Visit or call */}
+        <BranchesVisitBar locale={locale} />
       </div>
 
       <FinalCta />

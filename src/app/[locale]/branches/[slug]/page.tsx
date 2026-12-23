@@ -134,7 +134,7 @@ export default async function BranchDetailPage({
       bestCookingMr: "तवा ग्रिल, रवा फ्राय व पौष्टिक सूप",
       bestCookingEn: "Grill, Pan Fry & Nourishing Soup",
       image: "/media/hero/rawas-free.webp",
-      descMr: "अतिशय पौष्टिक, मऊ व लहान मुले तसेच ज्येष्ठ नागरिकांच्या आरोग्यासाठी डॉक्टर-शिफारस केलेली मासोळी.",
+      descMr: "अतिशय पौष्टिक, मऊ व लहान मुले तसेच ज्येष्ठ नागरिकांसाठी उत्तम मासोळी.",
       descEn: "Heart-healthy, exceptionally tender and rich in vital nutrients.",
     },
     {

@@ -15,10 +15,10 @@ export function BranchDetailCard({ branch, locale }: BranchDetailCardProps) {
     <div className="rounded-3xl bg-gradient-to-b from-[#063A63]/30 to-[#02111F]/80 border border-[#6EC6F0]/20 p-5 sm:p-10 backdrop-blur-md relative overflow-hidden flex flex-col justify-between hover:border-[#0A9AD9] transition-all duration-300 shadow-xl">
       <div className="space-y-4 sm:space-y-6">
         <div className="flex items-center justify-between gap-4">
-          <span className="px-3 py-1 rounded-full bg-[#0A9AD9]/20 border border-[#0A9AD9]/40 text-[#6EC6F0] text-xs font-mono-accent uppercase tracking-wider">
-            {branch.id === "karad-flagship" ? (isMarathi ? "मुख्य दालन" : isHindi ? "मुख्य शाखा" : "Flagship Store") : (isMarathi ? "एक्सप्रेस आउटलेट" : isHindi ? "एक्सप्रेस आउटलेट" : "Express Outlet")}
+          <span className="px-3 py-1 rounded-full bg-[#0A9AD9]/20 border border-[#0A9AD9]/40 text-[#6EC6F0] text-[0.8125rem] font-mono-accent uppercase tracking-wider">
+            {branch.id === "karad-flagship" ? (isMarathi ? "मुख्य दालन" : isHindi ? "मुख्य शाखा" : "Flagship Store") : (isMarathi ? "अधिकृत दालन" : isHindi ? "अधिकृत दुकान" : "Authorized Store")}
           </span>
-          <div className="flex items-center gap-1.5 text-xs text-emerald-400 font-mono-accent">
+          <div className="flex items-center gap-1.5 text-[0.8125rem] text-emerald-400 font-mono-accent">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
             <span>{isMarathi ? "आज चालू" : isHindi ? "आज खुला है" : "Open Today"}</span>
           </div>
@@ -35,10 +35,10 @@ export function BranchDetailCard({ branch, locale }: BranchDetailCardProps) {
               <p className="font-semibold text-white">
                 {isMarathi ? "पत्ता:" : isHindi ? "पता:" : "Address:"}
               </p>
-              <p className="text-xs sm:text-sm mt-0.5">
+              <p className="text-[0.8125rem] sm:text-sm mt-0.5">
                 {isMarathi || isHindi ? branch.addressMr : branch.addressEn}
               </p>
-              <p className="text-xs text-[#6EC6F0] mt-1 font-mono-accent">
+              <p className="text-[0.8125rem] text-[#6EC6F0] mt-1 font-mono-accent">
                 {isMarathi ? "लँडमार्क:" : isHindi ? "लैंडमार्क:" : "Landmark:"} {isMarathi || isHindi ? branch.landmarkMr : branch.landmarkEn}
               </p>
             </div>
@@ -50,7 +50,7 @@ export function BranchDetailCard({ branch, locale }: BranchDetailCardProps) {
               <p className="font-semibold text-white">
                 {isMarathi ? "वेळ:" : isHindi ? "समय:" : "Daily Timings:"}
               </p>
-              <p className="text-xs sm:text-sm mt-0.5">
+              <p className="text-[0.8125rem] sm:text-sm mt-0.5">
                 {isMarathi || isHindi ? branch.hoursMr : branch.hoursEn}
               </p>
             </div>
@@ -62,7 +62,7 @@ export function BranchDetailCard({ branch, locale }: BranchDetailCardProps) {
               <p className="font-semibold text-white">
                 {isMarathi ? "संपर्क:" : isHindi ? "संपर्क:" : "Direct Call:"}
               </p>
-              <p className="text-xs sm:text-sm font-mono-accent mt-0.5">
+              <p className="text-[0.8125rem] sm:text-sm font-mono-accent mt-0.5">
                 {branch.phone}
               </p>
             </div>
@@ -75,7 +75,7 @@ export function BranchDetailCard({ branch, locale }: BranchDetailCardProps) {
           href={branch.googleMapsUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-2 px-5 min-h-12 sm:py-3 rounded-full bg-[#0A9AD9] hover:bg-[#6EC6F0] hover:text-[#05080C] text-white text-xs font-bold uppercase tracking-wider transition-all duration-200 shadow-lg cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-5 min-h-12 sm:py-3 rounded-full bg-[#0A9AD9] hover:bg-[#6EC6F0] hover:text-[#05080C] text-white text-[0.8125rem] font-bold uppercase tracking-wider transition-all duration-200 shadow-lg cursor-pointer"
         >
           <Navigation className="w-4 h-4" />
           <span>{isMarathi ? "गुगल मॅपवर पहा" : isHindi ? "गूगल मैप पर देखें" : "Get Directions"}</span>
@@ -84,7 +84,7 @@ export function BranchDetailCard({ branch, locale }: BranchDetailCardProps) {
 
         <a
           href={`tel:${branch.phone.replace(/[^0-9+]/g, "")}`}
-          className="inline-flex items-center justify-center gap-2 px-5 min-h-12 sm:py-3 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-white text-xs font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-5 min-h-12 sm:py-3 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-white text-[0.8125rem] font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer"
         >
           <Phone className="w-4 h-4 text-[#6EC6F0]" />
           <span>{isMarathi ? "कॉल करा" : isHindi ? "कॉल करें" : "Call Outlet"}</span>
