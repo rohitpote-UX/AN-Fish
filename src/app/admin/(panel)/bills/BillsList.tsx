@@ -1,4 +1,6 @@
 "use client";
+import { Receipt } from "lucide-react";
+import { EmptyState } from "@/components/admin/EmptyState";
 
 import { useState, useTransition } from "react";
 import { Ban, Printer, Wallet } from "lucide-react";
@@ -25,6 +27,7 @@ export function BillsList({ bills, settings, canVoid, showBranch, canCollect = f
   };
 
   const [filter, setFilter] = useState<"all" | "unpaid" | "paid" | "void">("all");
+  const [qry, setQry] = useState("");
   if (bills.length === 0) return <p className="rounded-2xl bg-white p-12 text-center print:hidden text-[#7A8794] shadow-sm ring-1 ring-[#172B3A]/8">या दिवशी बिल नाही.</p>;
   const groups = {
     all: bills,
@@ -32,7 +35,8 @@ export function BillsList({ bills, settings, canVoid, showBranch, canCollect = f
     paid: bills.filter((b) => !b.isVoid && b.paid),
     void: bills.filter((b) => b.isVoid),
   };
-  const shown = groups[filter];
+  const needle = qry.trim().toLowerCase();
+  const shown = !needle ? groups[filter] : groups[filter].filter((b) => `${b.billNo} ${b.customerName ?? ""} ${b.customerPhone ?? ""} ${b.items.map((i) => i.name).join(" ")}`.toLowerCase().includes(needle));
   const tabs = [["all", "सर्व"], ["unpaid", "पैसे बाकी"], ["paid", "पैसे मिळाले"], ["void", "रद्द"]] as const;
   const kg = (q: number) => q.toFixed(3).replace(/\.?0+$/, "");
   const status = (b: BillData) => b.isVoid
@@ -58,7 +62,8 @@ export function BillsList({ bills, settings, canVoid, showBranch, canCollect = f
             </button>
           ))}
         </div>
-        {shown.length === 0 ? <p className="p-10 text-center text-[#7A8794]">या यादीत बिल नाही.</p> : (
+        <div className="border-b border-[#172B3A]/8 p-3"><input value={qry} onChange={(e) => setQry(e.target.value)} placeholder="बिल क्र., ग्राहक किंवा मासा शोधा…" aria-label="बिल शोधा" className="h-10 w-full rounded-xl border border-[#172B3A]/15 px-3.5 text-sm font-semibold outline-none focus:border-[#0EA5A0] sm:max-w-sm" /></div>
+        {shown.length === 0 ? <EmptyState icon={Receipt} title="या यादीत बिल नाही" text="दुसरा फिल्टर किंवा तारीख निवडून पहा." /> : (
           <>
             {/* desktop: table */}
             <table className="hidden w-full text-left text-sm md:table">

@@ -40,7 +40,7 @@ export default async function BranchDetail({ params }: { params: Promise<{ id: s
 
   return (
     <div className="space-y-6">
-      <Link href={await adminHref("/")} className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0D9488]">
+      <Link href={await adminHref("/")} className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0EA5A0]">
         <ArrowLeft className="size-4" /> सर्व शाखा
       </Link>
       <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#071C2C]/10 sm:p-6">

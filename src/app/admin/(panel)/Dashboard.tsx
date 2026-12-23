@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { FilterSheet } from "@/components/admin/FilterSheet";
+import { DateRangeForm } from "@/components/admin/DateRangeForm";
 import { AlertTriangle, ArrowDownRight, ArrowUpRight, ClipboardList, IndianRupee, PackageCheck, Scale, Trash2, Truck, CheckCircle2, Hourglass } from "lucide-react";
 import type { RowDataPacket } from "mysql2";
 import { db } from "@/lib/db";
@@ -82,24 +84,18 @@ export async function HeadDashboard({ sp, fixedBranchId, basePath = "/" }: { sp:
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
+      <div className="flex items-end justify-between gap-3">
+        <div className="min-w-0">
           <h1 className="text-2xl font-extrabold">डॅशबोर्ड</h1>
           <p className="text-sm text-[#7A8794]">{range.from === range.to ? range.from : `${range.from} ते ${range.to}`} · {branchId ? short(String(branches.find((b) => b.id === branchId)?.name ?? "")) : "सर्व शाखा"}</p>
         </div>
-        <Link href={`${reports}?type=daywise`} className="flex h-11 items-center gap-2 rounded-xl bg-[#071D2B] px-4 text-sm font-bold text-white hover:bg-[#0EA5A0]">सर्व रिपोर्ट्स पहा →</Link>
+        <Link href={`${reports}?type=daywise`} className="flex h-11 shrink-0 items-center gap-2 rounded-xl bg-[#071D2B] px-4 text-sm font-bold text-white hover:bg-[#0EA5A0]">सर्व रिपोर्ट्स →</Link>
       </div>
 
-      <section className="space-y-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#172B3A]/8">
+      <FilterSheet summary={`फिल्टर: ${PRESETS.find((p) => p.id === range.preset)?.label ?? `${range.from} ते ${range.to}`} · ${branchId ? short(String(branches.find((b) => b.id === branchId)?.name ?? "")) : "सर्व शाखा"}`}>
         <div className="flex flex-wrap items-center gap-2">
           {PRESETS.map((p) => <Link key={p.id} href={q({ range: p.id, from: null, to: null })} className={chip(range.preset === p.id)}>{p.label}</Link>)}
-          <form action={home} className="ml-auto flex flex-wrap items-center gap-2">
-            {branchId && !fixedBranchId && <input type="hidden" name="branch" value={branchId} />}
-            <input type="date" name="from" defaultValue={range.from} className="h-10 rounded-lg border border-[#172B3A]/15 px-3 text-sm font-semibold" />
-            <span className="text-[#7A8794]">ते</span>
-            <input type="date" name="to" defaultValue={range.to} max={todayIST()} className="h-10 rounded-lg border border-[#172B3A]/15 px-3 text-sm font-semibold" />
-            <button className="h-10 rounded-lg bg-[#071D2B] px-4 text-sm font-bold text-white">पहा</button>
-          </form>
+          <DateRangeForm action={home} from={range.from} to={range.to} max={todayIST()} hidden={branchId && !fixedBranchId ? { branch: branchId } : {}} />
         </div>
         {!fixedBranchId && (
           <div className="flex flex-wrap items-center gap-2 border-t border-[#172B3A]/8 pt-3">
@@ -108,7 +104,7 @@ export async function HeadDashboard({ sp, fixedBranchId, basePath = "/" }: { sp:
             {branches.map((b) => <Link key={b.id} href={q({ branch: String(b.id) })} className={chip(branchId === b.id)}>{short(String(b.name))}</Link>)}
           </div>
         )}
-      </section>
+      </FilterSheet>
 
       {missing.length > 0 && (
         <div className="flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4">

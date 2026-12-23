@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { FilterSheet } from "@/components/admin/FilterSheet";
+import { DateRangeForm } from "@/components/admin/DateRangeForm";
 import { Download } from "lucide-react";
 import type { RowDataPacket } from "mysql2";
 import { db } from "@/lib/db";
@@ -42,11 +44,17 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
 
       <div className="print:hidden">
         <h1 className="text-2xl font-extrabold">रिपोर्ट्स</h1>
-        <p className="text-sm text-[#7A8794]">दिवसानुसार, माशानुसार आणि शाखेनुसार रिपोर्ट पहा. Excel किंवा PDF मध्ये डाउनलोड करा.</p>
+        <p className="text-sm text-[#7A8794]">दिवसानुसार, माशानुसार आणि शाखेनुसार रिपोर्ट पहा. Excel किंवा PDF डाउनलोड करा.</p>
       </div>
 
-      {/* Report type picker */}
-      <div className="grid gap-3 print:hidden sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      {/* Report type picker: chips on phones, cards from md */}
+      <div className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 print:hidden md:hidden">
+        {list.map((r) => (
+          <Link key={r.id} href={`${base}?${qs({ type: r.id })}`} className={`shrink-0 snap-start whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-bold ${r.id === meta.id ? "bg-[#071D2B] text-white" : "bg-white ring-1 ring-[#172B3A]/12"}`}>{r.title}</Link>
+        ))}
+      </div>
+      <p className="-mt-2 text-sm text-[#7A8794] print:hidden md:hidden">{meta.desc}</p>
+      <div className="hidden gap-3 print:hidden md:grid md:grid-cols-3 xl:grid-cols-6">
         {list.map((r) => (
           <Link key={r.id} href={`${base}?${qs({ type: r.id })}`} className={`rounded-2xl p-4 transition ${r.id === meta.id ? "bg-[#071D2B] text-white shadow-lg" : "bg-white ring-1 ring-[#172B3A]/8 hover:ring-[#0EA5A0]"}`}>
             <p className="font-extrabold">{r.title}</p>
@@ -56,17 +64,10 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       </div>
 
       {/* Filters */}
-      <section className="space-y-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#172B3A]/8 print:hidden">
+      <FilterSheet summary={`फिल्टर: ${PRESETS.find((p) => p.id === range.preset)?.label ?? `${range.from} ते ${range.to}`} · ${isHead && branchId ? shortB(branchName) : "सर्व शाखा"}`}>
         <div className="flex flex-wrap items-center gap-2">
           {PRESETS.map((p) => <Link key={p.id} href={`${base}?${qs({ range: p.id, from: null, to: null })}`} className={chip(range.preset === p.id)}>{p.label}</Link>)}
-          <form action={base} className="ml-auto flex flex-wrap items-center gap-2">
-            <input type="hidden" name="type" value={meta.id} />
-            {isHead && branchId && <input type="hidden" name="branch" value={branchId} />}
-            <input type="date" name="from" defaultValue={range.from} className="h-10 rounded-lg border border-[#172B3A]/15 px-3 text-sm font-semibold" />
-            <span className="text-[#7A8794]">ते</span>
-            <input type="date" name="to" defaultValue={range.to} className="h-10 rounded-lg border border-[#172B3A]/15 px-3 text-sm font-semibold" />
-            <button className="h-10 rounded-lg bg-[#071D2B] px-4 text-sm font-bold text-white">पहा</button>
-          </form>
+          <DateRangeForm action={base} from={range.from} to={range.to} hidden={{ type: meta.id, ...(isHead && branchId ? { branch: branchId } : {}) }} />
         </div>
         {isHead && meta.id !== "branchwise" && (
           <div className="flex flex-wrap items-center gap-2 border-t border-[#172B3A]/8 pt-4">
@@ -75,7 +76,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
             {branches.map((b) => <Link key={b.id} href={`${base}?${qs({ branch: String(b.id) })}`} className={chip(branchId === b.id)}>{shortB(String(b.name))}</Link>)}
           </div>
         )}
-      </section>
+      </FilterSheet>
 
       {/* Print-only heading */}
       <div className="hidden print:block">

@@ -20,7 +20,7 @@ export function LoginForm() {
             inputMode="email"
             autoComplete="username"
             required
-            className="h-12 w-full rounded-xl border border-[#071C2C]/15 bg-white pl-11 pr-3 text-base outline-none transition focus:border-[#0D9488] focus:ring-4 focus:ring-[#0D9488]/15"
+            className="h-12 w-full rounded-xl border border-[#071C2C]/15 bg-white pl-11 pr-3 text-base outline-none transition focus:border-[#0EA5A0] focus:ring-4 focus:ring-[#0EA5A0]/15"
             placeholder="98XXXXXXXX"
           />
         </span>
@@ -35,7 +35,7 @@ export function LoginForm() {
             type={show ? "text" : "password"}
             autoComplete="current-password"
             required
-            className="h-12 w-full rounded-xl border border-[#071C2C]/15 bg-white pl-11 pr-12 text-base outline-none transition focus:border-[#0D9488] focus:ring-4 focus:ring-[#0D9488]/15"
+            className="h-12 w-full rounded-xl border border-[#071C2C]/15 bg-white pl-11 pr-12 text-base outline-none transition focus:border-[#0EA5A0] focus:ring-4 focus:ring-[#0EA5A0]/15"
             placeholder="••••••••"
           />
           <button
@@ -58,7 +58,7 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={pending}
-        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#071C2C] text-base font-bold text-white transition hover:bg-[#0D9488] disabled:opacity-70"
+        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#071C2C] text-base font-bold text-white transition hover:bg-[#0EA5A0] disabled:opacity-70"
       >
         {pending ? <Loader2 className="size-5 animate-spin" /> : null}
         {pending ? "तपासत आहे…" : "लॉगिन करा"}

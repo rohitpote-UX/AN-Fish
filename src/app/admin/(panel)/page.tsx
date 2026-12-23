@@ -58,13 +58,13 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
             <h1 className="text-2xl font-extrabold">Abnexa डॅशबोर्ड</h1>
             <p className="text-sm text-[#071C2C]/60">नोंदणीकृत शाखा आणि मासिक पेमेंट · {cur}</p>
           </div>
-          <Link href={await adminHref("/branches/new")} className="flex h-12 items-center gap-2 rounded-xl bg-[#0D9488] px-5 font-bold text-white hover:bg-[#071C2C]">
+          <Link href={await adminHref("/branches/new")} className="flex h-12 items-center gap-2 rounded-xl bg-[#0EA5A0] px-5 font-bold text-white hover:bg-[#071C2C]">
             <Plus className="size-5" /> नवीन शाखा
           </Link>
         </div>
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
           {stat("एकूण शाखा", String(rows.length))}
-          {stat("सुरू शाखा", String(active.length), "text-[#0D9488]")}
+          {stat("सुरू शाखा", String(active.length), "text-[#0EA5A0]")}
           {stat("या महिन्याची अपेक्षित फी", inr(expected))}
           {stat("या महिन्यात मिळाले", inr(received), "text-emerald-600")}
           {stat("एकूण बाकी (सर्व महिने)", inr(totalDue), totalDue > 0 ? "text-red-600" : "")}
@@ -83,7 +83,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
                   <td className="tabular-nums">{r.fee > 0 ? inr(r.fee) : "—"}</td>
                   <td>{r.fee === 0 ? "—" : r.paidNow ? <span className="font-bold text-emerald-600">भरले</span> : <span className="font-bold text-red-600">बाकी</span>}</td>
                   <td className="tabular-nums">{r.unpaid.length || "—"}</td>
-                  <td className="px-4 text-right"><Link href={await adminHref(`/branches/${r.id}`)} className="font-bold text-[#0D9488] hover:underline">उघडा →</Link></td>
+                  <td className="px-4 text-right"><Link href={await adminHref(`/branches/${r.id}`)} className="font-bold text-[#0EA5A0] hover:underline">उघडा →</Link></td>
                 </tr>
               )))}
             </tbody>

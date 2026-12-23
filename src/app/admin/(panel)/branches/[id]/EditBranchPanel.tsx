@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { Pencil } from "lucide-react";
 import { updateBranchAction, type EState } from "../edit-actions";
 
-const inp = "h-11 w-full rounded-lg border border-[#071C2C]/15 bg-white px-3 outline-none focus:border-[#0D9488]";
+const inp = "h-11 w-full rounded-lg border border-[#071C2C]/15 bg-white px-3 outline-none focus:border-[#0EA5A0]";
 
 export function EditBranchPanel({ branchId, b }: { branchId: number; b: { name: string; address: string; whatsapp: string; openTime: string; lat: string; lng: string } }) {
   const [open, setOpen] = useState(false);
@@ -21,8 +21,8 @@ export function EditBranchPanel({ branchId, b }: { branchId: number; b: { name: 
           <label className="block"><span className="mb-1 block text-xs font-semibold text-[#071C2C]/60">Latitude</span><input name="lat" defaultValue={b.lat} inputMode="decimal" className={inp} /></label>
           <label className="block"><span className="mb-1 block text-xs font-semibold text-[#071C2C]/60">Longitude</span><input name="lng" defaultValue={b.lng} inputMode="decimal" className={inp} /></label>
           <div className="flex items-center gap-3 sm:col-span-2">
-            <button disabled={pending} className="h-11 rounded-lg bg-[#071C2C] px-5 text-sm font-bold text-white hover:bg-[#0D9488]">सेव्ह करा</button>
-            {st.ok && <span className="text-sm font-bold text-[#0D9488]">{st.ok}</span>}
+            <button disabled={pending} className="h-11 rounded-lg bg-[#071C2C] px-5 text-sm font-bold text-white hover:bg-[#0EA5A0]">सेव्ह करा</button>
+            {st.ok && <span className="text-sm font-bold text-[#0EA5A0]">{st.ok}</span>}
             {st.error && <span role="alert" className="text-sm font-bold text-red-600">{st.error}</span>}
           </div>
         </form>

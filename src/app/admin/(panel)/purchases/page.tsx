@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Truck } from "lucide-react";
+import { EmptyState } from "@/components/admin/EmptyState";
 import type { RowDataPacket } from "mysql2";
 import { db } from "@/lib/db";
 import { adminHref, requireSession, todayIST } from "@/lib/adminAuth";
@@ -84,7 +86,7 @@ export default async function PurchasesPage({ searchParams }: { searchParams: Pr
       </div>
 
       <section className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-[#172B3A]/8">
-        {rows.length === 0 ? <p className="p-10 text-center text-[#7A8794]">या कालावधीत खरेदी नाही.</p> : (
+        {rows.length === 0 ? <EmptyState icon={Truck} title="या कालावधीत खरेदी नाही" text="नवीन खरेदी नोंदवल्यावर ती इथे दिसेल." /> : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead><tr className="bg-[#F5F7FA] text-xs font-bold text-[#7A8794]"><th className="px-4 py-3">#</th><th>तारीख</th>{isHead && <th>शाखा</th>}<th>पुरवठादार / स्रोत</th><th>माल</th><th className="px-3 text-right">एकूण</th><th className="px-3">पेमेंट</th><th className="px-3 text-right">बाकी</th><th /></tr></thead>

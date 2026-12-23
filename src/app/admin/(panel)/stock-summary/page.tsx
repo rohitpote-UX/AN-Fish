@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { PackageCheck } from "lucide-react";
+import { EmptyState } from "@/components/admin/EmptyState";
 import type { RowDataPacket } from "mysql2";
 import { db } from "@/lib/db";
 import { adminHref, requireAnySession, todayIST } from "@/lib/adminAuth";
@@ -58,7 +60,7 @@ export default async function StockSummaryPage({ searchParams }: { searchParams:
 
       <section className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-[#172B3A]/8">
         {rows.length === 0 ? (
-          <p className="p-12 text-center text-[#7A8794]">या दिवशी स्टॉकची नोंद नाही. शाखा अ‍ॅडमिनने आजचा स्टॉक भरल्यावर इथे दिसेल.</p>
+          <EmptyState icon={PackageCheck} title="या दिवशी स्टॉकची नोंद नाही" text="शाखा अ‍ॅडमिनने आजचा स्टॉक भरल्यावर इथे दिसेल." />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">

@@ -72,7 +72,7 @@ export default async function KhajurOrdersPage({ searchParams }: { searchParams:
       )}
 
       {orders.length === 0 ? <p className="rounded-2xl bg-white p-12 text-center text-[#7A8794] shadow-sm ring-1 ring-[#172B3A]/8">या यादीत ऑर्डर नाही.</p> : (
-        <ul className="grid gap-4 lg:grid-cols-2">{orders.map((o) => <KhajurOrderCard key={o.id} o={o} />)}</ul>
+        <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2 [&>*]:min-w-0">{orders.map((o) => <KhajurOrderCard key={o.id} o={o} />)}</ul>
       )}
       <p className="text-xs text-[#7A8794]">स्थिती: {Object.values(K_STATUS).map((s) => s.t).join(" → ")}. प्रत्येक पायरीवर ग्राहकाला WhatsApp संदेश पाठवता येतो.</p>
     </div>

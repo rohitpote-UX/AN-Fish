@@ -39,7 +39,7 @@ export function AddStaffButton({ branchId, branches }: { branchId: number; branc
   const [st, action, pending] = useActionState<StState, FormData>(async (p, f) => { const r = await createStaffAction(p, f); if (r.ok) { ref.current?.reset(); setOpen(false); } return r; }, {});
   return (
     <>
-      <button onClick={() => setOpen(true)} className="flex h-12 items-center gap-2 rounded-xl bg-[#071D2B] px-5 font-extrabold text-white shadow-lg shadow-[#071D2B]/15 hover:bg-[#0EA5A0]"><UserPlus className="size-5" /> नवीन कर्मचारी</button>
+      <button onClick={() => setOpen(true)} className="flex h-12 shrink-0 items-center gap-2 rounded-xl bg-[#0EA5A0] px-4 font-extrabold text-white shadow-lg shadow-[#0EA5A0]/25 hover:bg-[#071D2B] sm:px-5"><UserPlus className="size-5" /> <span>नवीन<span className="hidden sm:inline"> कर्मचारी</span></span></button>
       {open && (
         <Modal title={<h2 className="text-xl font-extrabold">नवीन कर्मचारी जोडा</h2>} onClose={() => setOpen(false)}>
           <form ref={ref} action={action} className="grid gap-3 sm:grid-cols-2">

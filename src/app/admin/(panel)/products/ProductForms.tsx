@@ -36,7 +36,7 @@ export function ProductRow({ id, nameMr, nameEn, category, imageUrl, image, acti
   const catName = cats.find((c) => c.slug === category)?.nameMr ?? category;
   return (
     <>
-      <tr className={`border-t border-[#172B3A]/8 ${active ? "" : "opacity-55"}`}>
+      <tr data-s={`${nameMr} ${nameEn} ${catName}`} className={`border-t border-[#172B3A]/8 ${active ? "" : "opacity-55"}`}>
         <td className="px-4 py-3">
           <div className="flex items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}

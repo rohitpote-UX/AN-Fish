@@ -68,7 +68,7 @@ export function AttendanceGrid({ month, today, staff, marks }: { month: string; 
             <tr className="bg-[#F5F7FA]">
               <th className="sticky left-0 z-10 min-w-[150px] bg-[#F5F7FA] px-3 py-2 text-left text-xs font-bold text-[#7A8794]">कर्मचारी</th>
               {days.map(({ d, n, wd }) => (
-                <th key={d} className={`px-0 py-1.5 text-center ${d === today ? "bg-[#0EA5A0]/15" : wd === 0 ? "bg-[#DC5252]/6" : ""}`}>
+                <th key={d} className={`px-0 py-1.5 text-center min-w-11 md:min-w-0 ${d === today ? "bg-[#0EA5A0]/15" : wd === 0 ? "bg-[#DC5252]/6" : ""}`}>
                   <span className={`block text-[10px] font-bold ${wd === 0 ? "text-[#DC5252]" : "text-[#7A8794]"}`}>{WEEK[wd]}</span>
                   <span className={`block text-xs font-extrabold ${d === today ? "text-[#0B7F7B]" : ""}`}>{n}</span>
                 </th>
@@ -101,7 +101,7 @@ export function AttendanceGrid({ month, today, staff, marks }: { month: string; 
                         <button
                           type="button" disabled={future} aria-label={`${p.name} ${d} ${st ? S[st].label : "नोंद नाही"}`}
                           onClick={(e) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); setPick({ id: p.id, day: d, x: r.left + r.width / 2, y: r.bottom }); }}
-                          className={`mx-auto grid !min-h-0 size-[22px] place-items-center rounded-[5px] text-[11px] font-extrabold transition hover:scale-110 ${st ? S[st].cell : future ? "bg-[#172B3A]/[0.03] text-transparent" : "border-2 border-dashed border-[#172B3A]/15 hover:border-[#0EA5A0]"} ${pick?.id === p.id && pick.day === d ? "ring-2 ring-[#071D2B] ring-offset-1" : ""}`}
+                          className={`mx-auto grid !min-h-0 size-10 place-items-center rounded-lg text-sm md:size-[22px] md:rounded-[5px] md:text-[11px] font-extrabold transition hover:scale-110 ${st ? S[st].cell : future ? "bg-[#172B3A]/[0.03] text-transparent" : "border-2 border-dashed border-[#172B3A]/15 hover:border-[#0EA5A0]"} ${pick?.id === p.id && pick.day === d ? "ring-2 ring-[#071D2B] ring-offset-1" : ""}`}
                         >{st ? S[st].mark : ""}</button>
                       </td>
                     );

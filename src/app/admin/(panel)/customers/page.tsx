@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Users } from "lucide-react";
+import { EmptyState } from "@/components/admin/EmptyState";
 import { MessageCircle } from "lucide-react";
 import type { RowDataPacket } from "mysql2";
 import { db } from "@/lib/db";
@@ -26,13 +28,13 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
   return (
     <div className="mx-auto max-w-6xl space-y-5">
       <div>
-        <h1 className="text-2xl font-extrabold">ग्राहक (Customers)</h1>
+        <h1 className="text-2xl font-extrabold">ग्राहक</h1>
         <p className="text-sm text-[#7A8794]">वेबसाईट ऑर्डर्स आणि काउंटर बिलांवर ज्यांनी मोबाईल नंबर दिला त्या ग्राहकांची यादी, आपोआप तयार होते. एकूण {total} ग्राहक.</p>
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <form action={base} className="flex gap-2">
+        <form action={base} className="flex w-full gap-2 sm:w-auto">
           {branchFilter && <input type="hidden" name="branch" value={branchFilter} />}
-          <input name="q" defaultValue={q} placeholder="नाव किंवा मोबाईल शोधा…" className="h-11 w-72 rounded-xl border border-[#172B3A]/15 bg-white px-4 outline-none focus:border-[#0EA5A0]" />
+          <input name="q" defaultValue={q} placeholder="नाव किंवा मोबाईल शोधा…" className="h-11 min-w-0 flex-1 rounded-xl border sm:w-72 sm:flex-none border-[#172B3A]/15 bg-white px-4 outline-none focus:border-[#0EA5A0]" />
           <button className="h-11 rounded-xl bg-[#071D2B] px-5 text-sm font-bold text-white">शोधा</button>
         </form>
         {isHead && (
@@ -43,7 +45,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
         )}
       </div>
       <section className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-[#172B3A]/8">
-        {rows.length === 0 ? <p className="p-12 text-center text-[#7A8794]">ग्राहक सापडले नाहीत. ऑर्डर आल्यावर किंवा बिलावर मोबाईल टाकल्यावर इथे दिसतील.</p> : (
+        {rows.length === 0 ? <EmptyState icon={Users} title="ग्राहक सापडले नाहीत" text="ऑर्डर आल्यावर किंवा बिलावर मोबाईल टाकल्यावर इथे दिसतील." /> : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead><tr className="bg-[#F5F7FA] text-xs font-bold text-[#7A8794]"><th className="px-4 py-3">ग्राहक</th><th>मोबाईल</th><th className="text-right">ऑर्डर्स</th><th className="text-right">काउंटर बिले</th><th className="text-right">एकूण खरेदी</th><th>शेवटची खरेदी</th>{isHead && <th className="text-right">शाखा</th>}<th /></tr></thead>

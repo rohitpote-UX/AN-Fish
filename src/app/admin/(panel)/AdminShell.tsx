@@ -72,7 +72,7 @@ export function AdminShell({ groups, roleLabel, userName, homeHref, onLogout, ch
   const pageTitle = groups.flatMap((g) => g.items).find(active)?.label ?? crumbs.at(-1)?.label ?? "";
 
   const nav = (isCollapsed: boolean) => (
-    <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-5">
+    <div className="relative min-h-0 flex-1"><nav className="h-full space-y-6 overflow-y-auto px-3 pb-12 pt-5">
       {groups.map((g) => (
         <div key={g.title}>
           {!isCollapsed && <p className="mb-2 px-3 text-[11px] font-bold tracking-wide text-white/40">{g.title}</p>}
@@ -101,6 +101,8 @@ export function AdminShell({ groups, roleLabel, userName, homeHref, onLogout, ch
         </div>
       ))}
     </nav>
+    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#071D2B] to-transparent" />
+    </div>
   );
 
   return (
@@ -160,7 +162,7 @@ export function AdminShell({ groups, roleLabel, userName, homeHref, onLogout, ch
             )}
           </div>
         </header>
-        <main className="px-4 py-6 sm:px-6 print:p-0">
+        <main className="min-w-0 max-w-full px-4 py-6 sm:px-6 print:p-0">
           <h1 className="sr-only">{pageTitle}</h1>
           {children}
         </main>

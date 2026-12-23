@@ -6,7 +6,7 @@ import { deletePaymentAction, recordPaymentAction, setFeeAction, type FormState 
 
 export type Payment = { id: number; month: string; amount: number; paidOn: string; method: string | null; note: string | null };
 
-const inp = "h-11 w-full rounded-lg border border-[#071C2C]/15 bg-white px-3 outline-none focus:border-[#0D9488]";
+const inp = "h-11 w-full rounded-lg border border-[#071C2C]/15 bg-white px-3 outline-none focus:border-[#0EA5A0]";
 
 export function BillingPanel({ branchId, fee, payments, unpaidMonths, currentMonth, today }: {
   branchId: number; fee: number; payments: Payment[]; unpaidMonths: string[]; currentMonth: string; today: string;
@@ -30,8 +30,8 @@ export function BillingPanel({ branchId, fee, payments, unpaidMonths, currentMon
           <span className="mb-1 block text-xs font-semibold text-[#071C2C]/60">मासिक फी (₹)</span>
           <input name="fee" type="number" step="0.01" min="0" defaultValue={fee} className={inp + " w-40"} />
         </label>
-        <button disabled={feePending} className="h-11 rounded-lg bg-[#071C2C] px-4 text-sm font-bold text-white hover:bg-[#0D9488]">फी सेव्ह</button>
-        {feeState.ok && <span className="text-sm font-bold text-[#0D9488]">{feeState.ok}</span>}
+        <button disabled={feePending} className="h-11 rounded-lg bg-[#071C2C] px-4 text-sm font-bold text-white hover:bg-[#0EA5A0]">फी सेव्ह</button>
+        {feeState.ok && <span className="text-sm font-bold text-[#0EA5A0]">{feeState.ok}</span>}
         {feeState.error && <span className="text-sm font-bold text-red-600">{feeState.error}</span>}
       </form>
 
@@ -47,8 +47,8 @@ export function BillingPanel({ branchId, fee, payments, unpaidMonths, currentMon
         <label className="block"><span className="mb-1 block text-xs font-semibold text-[#071C2C]/60">टीप</span>
           <input name="note" className={inp} /></label>
         <div className="flex items-center gap-3 sm:col-span-2 lg:col-span-5">
-          <button disabled={payPending} className="h-11 rounded-lg bg-[#0D9488] px-5 text-sm font-bold text-white hover:bg-[#071C2C]">पेमेंट नोंदवा</button>
-          {payState.ok && <span className="text-sm font-bold text-[#0D9488]">{payState.ok}</span>}
+          <button disabled={payPending} className="h-11 rounded-lg bg-[#0EA5A0] px-5 text-sm font-bold text-white hover:bg-[#071C2C]">पेमेंट नोंदवा</button>
+          {payState.ok && <span className="text-sm font-bold text-[#0EA5A0]">{payState.ok}</span>}
           {payState.error && <span className="text-sm font-bold text-red-600">{payState.error}</span>}
         </div>
       </form>

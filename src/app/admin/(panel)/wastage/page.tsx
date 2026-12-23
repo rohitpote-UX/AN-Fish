@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Trash2 } from "lucide-react";
+import { EmptyState } from "@/components/admin/EmptyState";
 import type { RowDataPacket } from "mysql2";
 import { db } from "@/lib/db";
 import { adminHref, requireSession, todayIST } from "@/lib/adminAuth";
@@ -64,7 +66,7 @@ export default async function WastagePage({ searchParams }: { searchParams: Prom
           </div>
         )}
         {rows.length === 0 ? (
-          <p className="p-10 text-center text-[#7A8794]">या दिवशी कोणतीही नोंद नाही.</p>
+          <EmptyState icon={Trash2} title="या दिवशी वाया गेलेला माल नाही" text="वाया गेलेला माल नोंदवल्यावर इथे दिसेल." />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">

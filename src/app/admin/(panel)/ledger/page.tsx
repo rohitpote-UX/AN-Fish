@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { History } from "lucide-react";
+import { EmptyState } from "@/components/admin/EmptyState";
 import type { RowDataPacket } from "mysql2";
 import { db } from "@/lib/db";
 import { adminHref, requireSession, todayIST } from "@/lib/adminAuth";
@@ -70,7 +72,7 @@ export default async function LedgerPage({ searchParams }: { searchParams: Promi
           </div>
         )}
         {rows.length === 0 ? (
-          <p className="p-10 text-center text-[#7A8794]">या दिवशी कोणताही बदल नाही.</p>
+          <EmptyState icon={History} title="या दिवशी कोणताही बदल नाही" text="स्टॉकमध्ये बदल झाल्यावर नोंद इथे दिसेल." />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">

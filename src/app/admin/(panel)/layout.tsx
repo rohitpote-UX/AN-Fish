@@ -1,6 +1,7 @@
 import type { RowDataPacket } from "mysql2";
 import { db } from "@/lib/db";
-import { adminHref, requireAnySession } from "@/lib/adminAuth";
+import { adminHref, requireAnySession, todayIST } from "@/lib/adminAuth";
+import { getLowStock } from "@/lib/lowStock";
 import { logoutAction } from "../login/actions";
 import { AdminShell, type NavGroup } from "./AdminShell";
 
@@ -19,6 +20,15 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   if (s.role === "abnexa" || s.role === "super_admin") {
     try { const [k] = await db().query<RowDataPacket[]>("SELECT COUNT(*) n FROM khajur_orders WHERE status='new'"); newKhajur = Number(k[0]?.n ?? 0); } catch {}
   }
+  // Stock alerts: branch manager = fish running low/out; head office = branches that have not entered today's stock
+  let stockBadge = 0;
+  try {
+    if (isBranch && s.branchId) { const ls = await getLowStock(s.branchId); stockBadge = ls.low.length + ls.out.length; }
+    else if (!isCounter) {
+      const [m] = await db().query<RowDataPacket[]>("SELECT COUNT(*) n FROM branches b WHERE b.is_active=1 AND NOT EXISTS (SELECT 1 FROM stock_days sd WHERE sd.branch_id=b.id AND sd.day=? AND sd.price_per_kg>0)", [todayIST()]);
+      stockBadge = Number(m[0]?.n ?? 0);
+    }
+  } catch { /* badges are optional */ }
   const [home, orders, accounts, wastage, ledger, reports, branchesHref, pos, bills, summary, settingsHref, dashboardHref, productsHref, usersHref, customersHref, expensesHref, purchasesHref, suppliersHref, cashHref, staffHref, transfersHref, fishHref, khajurHref, khajurProductsHref, khajurAccountsHref, booksHref] = await Promise.all([adminHref("/"), adminHref("/orders"), adminHref("/accounts"), adminHref("/wastage"), adminHref("/ledger"), adminHref("/reports"), adminHref("/branches"), adminHref("/pos"), adminHref("/bills"), adminHref("/stock-summary"), adminHref("/settings"), adminHref("/dashboard"), adminHref("/products"), adminHref("/users"), adminHref("/customers"), adminHref("/expenses"), adminHref("/purchases"), adminHref("/suppliers"), adminHref("/cash-closing"), adminHref("/staff"), adminHref("/transfers"), adminHref("/fish"), adminHref("/khajur"), adminHref("/khajur/products"), adminHref("/khajur/accounts"), adminHref("/books")]);
   const inv: NavGroup = { title: "स्टॉक", items: [
     { href: fishHref, label: "मासे व फोटो", icon: "fish", match: "/fish" },
@@ -46,7 +56,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         { href: expensesHref, label: "खर्च", icon: "expenses", match: "/expenses" },
         { href: staffHref, label: "कर्मचारी", icon: "staff", match: "/staff" },
         { href: customersHref, label: "ग्राहक", icon: "customers", match: "/customers" },
-        { href: home, label: "आजचा स्टॉक", icon: "stock", match: "/" },
+        { href: home, label: "आजचा स्टॉक", icon: "stock", badge: stockBadge, match: "/" },
         { href: settingsHref, label: "बिलिंग सेटिंग्ज", icon: "settings", match: "/settings" },
       ] }, inv]
     : [
@@ -54,7 +64,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           { href: home, label: "डॅशबोर्ड", icon: "dashboard", match: "/" },
           { href: branchesHref, label: "शाखा", icon: "branches", match: "/branches" },
           { href: orders, label: "ऑर्डर्स", icon: "orders", badge: newOrders, match: "/orders" },
-          { href: summary, label: "शिल्लक स्टॉक", icon: "summary", match: "/stock-summary" },
+          { href: summary, label: "शिल्लक स्टॉक", icon: "summary", badge: stockBadge, match: "/stock-summary" },
           { href: bills, label: "बिले", icon: "bills", match: "/bills" },
           { href: reports, label: "रिपोर्ट्स", icon: "reports", match: "/reports" },
           { href: booksHref, label: "हिशोब वह्या (CA)", icon: "books", match: "/books" },
@@ -80,7 +90,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
 
   const roleLabel = s.role === "abnexa" ? "Abnexa" : s.role === "super_admin" ? "सुपर अ‍ॅडमिन" : isCounter ? "काउंटर" : "शाखा अ‍ॅडमिन";
   return (
-    <AdminShell groups={groups} roleLabel={roleLabel} userName={s.name} homeHref={home} onLogout={logoutAction}>
+    <AdminShell groups={groups} roleLabel={roleLabel} userName={s.name.replace(/\s*\(Head\)$/i, "")} homeHref={home} onLogout={logoutAction}>
       {children}
     </AdminShell>
   );

@@ -27,25 +27,25 @@ export default async function BranchesPage() {
           <p className="text-sm text-[#071C2C]/60">एकूण {branches.length} शाखा · आजची तारीख {todayIST()}</p>
         </div>
         {s.role === "abnexa" && (
-          <Link href={await adminHref("/branches/new")} className="flex h-12 items-center gap-2 rounded-xl bg-[#0D9488] px-5 font-bold text-white hover:bg-[#071C2C]">
+          <Link href={await adminHref("/branches/new")} className="flex h-12 items-center gap-2 rounded-xl bg-[#0EA5A0] px-5 font-bold text-white hover:bg-[#071C2C]">
             <Plus className="size-5" /> नवीन शाखा
           </Link>
         )}
       </div>
       {branches.length === 0 && <p className="rounded-2xl bg-white p-8 text-center text-[#071C2C]/60">अजून शाखा नाही. Abnexa ला शाखा तयार करायला सांगा.</p>}
-      <ul className="grid gap-4 md:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 [&>li]:min-w-0">
         {await Promise.all(
           branches.map(async (b) => (
             <li key={b.id}>
-              <Link href={await adminHref(`/branches/${b.id}`)} className="flex items-center gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#071C2C]/10 transition hover:ring-[#0D9488]">
-                <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#0D9488]/12 text-[#0D9488]"><Store className="size-6" /></span>
+              <Link href={await adminHref(`/branches/${b.id}`)} className="flex min-w-0 items-center gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#071C2C]/10 transition hover:ring-[#0EA5A0]">
+                <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#0EA5A0]/12 text-[#0EA5A0]"><Store className="size-6" /></span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-extrabold">{b.name}</span>
                   <span className="mt-0.5 block text-sm text-[#071C2C]/60">
                     {b.is_active ? "सुरू" : "बंद"} · आज {b.available_fish} प्रकार उपलब्ध · {Number(b.total_kg).toFixed(1)} kg
                   </span>
                 </span>
-                <ChevronRight className="size-5 text-[#071C2C]/35" />
+                <ChevronRight className="size-5 shrink-0 text-[#071C2C]/35" />
               </Link>
             
               <div className="mt-2 flex items-center justify-between rounded-xl bg-white px-4 py-2.5 text-sm ring-1 ring-[#071C2C]/10">
@@ -53,7 +53,7 @@ export default async function BranchesPage() {
                   आजचे ऑर्डर्स: <b className="text-[#071C2C]">{b.orders_today}</b>
                   {Number(b.orders_new) > 0 && <span className="ml-2 rounded-full bg-amber-400 px-2 py-0.5 text-xs font-extrabold text-[#071C2C]">{b.orders_new} नवीन</span>}
                 </span>
-                <Link href={`${ordersBase}?branch=${b.id}`} className="!min-h-0 font-bold text-[#0D9488] hover:underline">ऑर्डर्स पहा →</Link>
+                <Link href={`${ordersBase}?branch=${b.id}`} className="!min-h-0 font-bold text-[#0EA5A0] hover:underline">ऑर्डर्स पहा →</Link>
               </div>
             </li>
           )),

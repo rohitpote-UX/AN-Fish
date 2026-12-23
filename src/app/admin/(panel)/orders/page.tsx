@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { ClipboardList } from "lucide-react";
+import { EmptyState } from "@/components/admin/EmptyState";
 import { Phone, MessageCircle, Clock } from "lucide-react";
 import type { RowDataPacket } from "mysql2";
 import { db } from "@/lib/db";
@@ -58,7 +60,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
     return `${base}?${p}`;
   };
   const chip = (active: boolean) =>
-    `rounded-full px-4 py-2 text-sm font-bold ${active ? "bg-[#071C2C] text-white" : "bg-white text-[#071C2C]/70 ring-1 ring-[#071C2C]/10 hover:ring-[#0D9488]"}`;
+    `rounded-full px-4 py-2 text-sm font-bold ${active ? "bg-[#071C2C] text-white" : "bg-white text-[#071C2C]/70 ring-1 ring-[#071C2C]/10 hover:ring-[#0EA5A0]"}`;
 
   return (
     <div className="space-y-6">
@@ -98,9 +100,9 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
         </div>
       )}
 
-      {orders.length === 0 && <p className="rounded-2xl bg-white p-10 text-center text-[#071C2C]/60">या दिवशी ऑर्डर नाही.</p>}
+      {orders.length === 0 && <div className="rounded-2xl bg-white shadow-sm ring-1 ring-[#172B3A]/8"><EmptyState icon={ClipboardList} title="या दिवशी ऑर्डर नाही" text="वेबसाईटवरून ऑर्डर आली की ती इथे आपोआप दिसेल." /></div>}
 
-      <ul className="grid gap-4 lg:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2 [&>*]:min-w-0">
         {orders.map((o) => {
           const st = o.status as OrderStatus;
           const next = NEXT[st];
@@ -110,7 +112,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
             <li key={o.id} className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#071C2C]/10">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <Link href={`${base}/${o.id}`} className="!min-h-0 text-lg font-extrabold hover:text-[#0D9488] hover:underline">#{o.id} · {o.customer_name}</Link>
+                  <Link href={`${base}/${o.id}`} className="!min-h-0 text-lg font-extrabold hover:text-[#0EA5A0] hover:underline">#{o.id} · {o.customer_name}</Link>
                   <p className="mt-0.5 flex items-center gap-1.5 text-xs text-[#071C2C]/55">
                     <Clock className="size-3.5" />
                     {new Date(o.created_at).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false })}
@@ -131,7 +133,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                     to={next.to}
                     label={next.to === "confirmed" ? "✅ कन्फर्म करा + मेसेज" : next.to === "ready" ? "🏪 तयार + मेसेज" : next.t}
                     waHref={next.to === "completed" ? undefined : waFor(next.to)}
-                    className="h-10 rounded-lg bg-[#0D9488] px-4 text-sm font-bold text-white hover:bg-[#071C2C]"
+                    className="h-10 rounded-lg bg-[#0EA5A0] px-4 text-sm font-bold text-white hover:bg-[#071C2C]"
                   />
                 )}
                 {st !== "cancelled" && st !== "completed" && (

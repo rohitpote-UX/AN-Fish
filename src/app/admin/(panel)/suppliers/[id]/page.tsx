@@ -33,7 +33,7 @@ export default async function SupplierStatement({ params }: { params: Promise<{ 
         {Number(sup.opening_balance) > 0 && !scoped && <p className="mt-2 text-xs text-[#7A8794]">यात आधीची बाकी {fmtInr(Number(sup.opening_balance))} समाविष्ट.</p>}
         <div className="mt-5 border-t border-[#172B3A]/8 pt-5"><PaySupplierForm supplierId={id} /></div>
       </div>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 [&>*]:min-w-0">
         <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#172B3A]/8">
           <h2 className="mb-3 font-extrabold">खरेदी</h2>
           {pur.length === 0 ? <p className="text-sm text-[#7A8794]">नाही.</p> : <ul className="divide-y divide-[#172B3A]/8">{pur.map((r) => (

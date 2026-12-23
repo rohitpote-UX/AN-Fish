@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { ArrowLeftRight } from "lucide-react";
+import { EmptyState } from "@/components/admin/EmptyState";
 import type { RowDataPacket } from "mysql2";
 import { ArrowRight, Truck } from "lucide-react";
 import { db } from "@/lib/db";
@@ -128,7 +130,7 @@ export default async function TransfersPage({ searchParams }: { searchParams: Pr
       </div>
 
       <section className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-[#172B3A]/8">
-        {rows.length === 0 ? <p className="p-10 text-center text-[#7A8794]">या कालावधीत हस्तांतरण नाही.</p> : (
+        {rows.length === 0 ? <EmptyState icon={ArrowLeftRight} title="या कालावधीत हस्तांतरण नाही" text="शाखांमध्ये माल पाठवल्यावर इथे दिसेल." /> : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead><tr className="bg-[#F5F7FA] text-xs font-bold text-[#7A8794]"><th className="px-4 py-3">#</th><th>पाठवले</th><th>कडून → कडे</th><th>माल</th><th className="px-3 text-right">एकूण</th><th className="px-3">स्थिती</th><th /></tr></thead>

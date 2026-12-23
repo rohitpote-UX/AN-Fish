@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { Loader2 } from "lucide-react";
 import { createBranchAction, type FormState } from "../actions";
 
-const inp = "h-12 w-full rounded-xl border border-[#071C2C]/15 bg-white px-3.5 text-base outline-none focus:border-[#0D9488] focus:ring-4 focus:ring-[#0D9488]/15";
+const inp = "h-12 w-full rounded-xl border border-[#071C2C]/15 bg-white px-3.5 text-base outline-none focus:border-[#0EA5A0] focus:ring-4 focus:ring-[#0EA5A0]/15";
 
 function F({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
@@ -44,7 +44,7 @@ export function NewBranchForm() {
       </section>
 
       {state.error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{state.error}</p>}
-      <button disabled={pending} className="flex h-12 items-center gap-2 rounded-xl bg-[#071C2C] px-8 text-base font-bold text-white hover:bg-[#0D9488] disabled:opacity-70">
+      <button disabled={pending} className="flex h-12 items-center gap-2 rounded-xl bg-[#071C2C] px-8 text-base font-bold text-white hover:bg-[#0EA5A0] disabled:opacity-70">
         {pending && <Loader2 className="size-5 animate-spin" />} शाखा तयार करा
       </button>
     </form>

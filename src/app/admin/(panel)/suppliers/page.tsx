@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Truck } from "lucide-react";
+import { EmptyState } from "@/components/admin/EmptyState";
 import type { RowDataPacket } from "mysql2";
 import { db } from "@/lib/db";
 import { adminHref, requireSession } from "@/lib/adminAuth";
@@ -19,7 +21,7 @@ export default async function SuppliersPage() {
       </div>
       <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#172B3A]/8"><h2 className="mb-4 text-lg font-extrabold">नवीन पुरवठादार</h2><NewSupplierForm /></section>
       <section className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-[#172B3A]/8">
-        {rows.length === 0 ? <p className="p-10 text-center text-[#7A8794]">अजून पुरवठादार नाही.</p> : (
+        {rows.length === 0 ? <EmptyState icon={Truck} title="अजून पुरवठादार नाही" text="पहिला पुरवठादार जोडा." /> : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead><tr className="bg-[#F5F7FA] text-xs font-bold text-[#7A8794]"><th className="px-4 py-3">नाव</th><th>प्रकार</th><th>मोबाईल</th><th>अटी</th><th className="px-3 text-right">बाकी</th><th /></tr></thead>

@@ -43,7 +43,7 @@ function calc(r: StockRow, v: Vals, usesBills: boolean, lowKg: number) {
 function Row({ r, v, set, usesBills, lowKg, prevLabel, flash, hidden }: { r: StockRow; v: Vals; set: (p: Partial<Vals>) => void; usesBills: boolean; lowKg: number; prevLabel: string | null; flash: boolean; hidden: boolean }) {
   const c = calc(r, v, usesBills, lowKg);
   const leftCls = c.supply <= 0 ? "bg-[#071C2C]/5 text-[#071C2C]/40" : c.left <= 1e-9 ? "bg-red-100 text-red-700" : c.left < lowKg ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800";
-  const inp = "h-11 w-full rounded-lg border border-[#071C2C]/15 bg-white px-2.5 text-base tabular-nums outline-none focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/20";
+  const inp = "h-11 w-full rounded-lg border border-[#071C2C]/15 bg-white px-2.5 text-base tabular-nums outline-none focus:border-[#0EA5A0] focus:ring-2 focus:ring-[#0EA5A0]/20";
   const lbl = "text-[11px] font-semibold text-[#071C2C]/55 md:hidden";
   return (
     <tr id={`fish-${r.fishId}`} className={`border-t border-[#071C2C]/8 align-middle transition-colors duration-700 max-md:block max-md:py-3 ${flash ? "bg-[#16A36A]/12" : ""} ${hidden ? "!hidden" : ""}`}>
@@ -62,13 +62,13 @@ function Row({ r, v, set, usesBills, lowKg, prevLabel, flash, hidden }: { r: Sto
         <label className={lbl}>सुरुवातीचा स्टॉक (kg)</label>
         <input name={`opening_${r.fishId}`} type="number" step="0.01" min="0" value={v.opening} onChange={(e) => set({ opening: e.target.value })} className={inp} />
         {r.prevLeft !== null && r.prevLeft !== undefined && r.prevLeft > 0 && num(v.opening) !== r.prevLeft && (
-          <button type="button" onClick={() => set({ opening: String(r.prevLeft) })} className="mt-0.5 !min-h-0 text-[11px] font-bold text-[#0D9488] hover:underline">{prevLabel ?? "काल"}: {r.prevLeft} kg ↩</button>
+          <button type="button" onClick={() => set({ opening: String(r.prevLeft) })} className="mt-0.5 !min-h-0 text-[11px] font-bold text-[#0EA5A0] hover:underline">{prevLabel ?? "काल"}: {r.prevLeft} kg ↩</button>
         )}
       </td>
       <td className="px-2 py-2 max-md:inline-block max-md:w-1/2">
         <label className={lbl}>नवीन आवक (kg)</label>
         <input name={`added_${r.fishId}`} type="number" step="0.01" min="0" value={v.added} onChange={(e) => set({ added: e.target.value })} className={inp} />
-        {Math.abs(r.transfer) > 0.004 && <p className={`mt-0.5 text-[11px] font-bold ${r.transfer > 0 ? "text-[#0D9488]" : "text-red-600"}`}>{r.transfer > 0 ? `+ ${r.transfer.toFixed(2)} kg दुसऱ्या शाखेतून आले` : `− ${(-r.transfer).toFixed(2)} kg दुसऱ्या शाखेला पाठवले`}</p>}
+        {Math.abs(r.transfer) > 0.004 && <p className={`mt-0.5 text-[11px] font-bold ${r.transfer > 0 ? "text-[#0EA5A0]" : "text-red-600"}`}>{r.transfer > 0 ? `+ ${r.transfer.toFixed(2)} kg दुसऱ्या शाखेतून आले` : `− ${(-r.transfer).toFixed(2)} kg दुसऱ्या शाखेला पाठवले`}</p>}
       </td>
       <td className="px-2 py-2 text-center text-sm font-bold tabular-nums max-md:inline-block max-md:w-1/2">
         <span className={lbl}>वाया गेले: </span>
@@ -91,8 +91,8 @@ function Row({ r, v, set, usesBills, lowKg, prevLabel, flash, hidden }: { r: Sto
       </td>
       <td className="px-3 py-2 max-md:block">
         <label className="flex cursor-pointer items-center gap-2 text-sm font-bold">
-          <input type="checkbox" name={`soldOut_${r.fishId}`} checked={v.soldOut} onChange={(e) => set({ soldOut: e.target.checked })} className="size-5 accent-[#0D9488]" />
-          <span className={c.out ? "text-red-600" : "text-[#0D9488]"}>{c.out ? "संपले" : "उपलब्ध"}</span>
+          <input type="checkbox" name={`soldOut_${r.fishId}`} checked={v.soldOut} onChange={(e) => set({ soldOut: e.target.checked })} className="size-5 accent-[#0EA5A0]" />
+          <span className={c.out ? "text-red-600" : "text-[#0EA5A0]"}>{c.out ? "संपले" : "उपलब्ध"}</span>
         </label>
       </td>
     </tr>
@@ -226,7 +226,7 @@ export function StockEditor({ branchId, rows, day, usesBills = false, prevDay = 
       <div className="flex flex-wrap items-center gap-2 border-b border-[#071C2C]/8 bg-[#FAFBFB] px-4 py-3">
         <div className="relative w-full sm:w-64">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#071C2C]/40" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }} placeholder="मासा शोधा…" className="h-10 w-full rounded-xl border border-[#071C2C]/12 bg-white pl-9 pr-8 text-sm outline-none focus:border-[#0D9488]" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }} placeholder="मासा शोधा…" className="h-10 w-full rounded-xl border border-[#071C2C]/12 bg-white pl-9 pr-8 text-sm outline-none focus:border-[#0EA5A0]" />
           {q && <button type="button" onClick={() => setQ("")} aria-label="Clear" className="absolute right-2 top-1/2 grid size-6 !min-h-0 -translate-y-1/2 place-items-center rounded-full text-[#071C2C]/50 hover:bg-[#071C2C]/8"><X className="size-3.5" /></button>}
         </div>
         {chip("all", "सर्व")}
@@ -264,13 +264,13 @@ export function StockEditor({ branchId, rows, day, usesBills = false, prevDay = 
             ))}
           </tbody>
         </table>
-        {info.every(({ r, c }) => !visible(r, c.status)) && <p className="p-8 text-center text-[#071C2C]/50">या शोधात मासा नाही. <button type="button" onClick={() => setAdding(true)} className="!min-h-0 font-bold text-[#0D9488] underline">नवीन मासा जोडा</button></p>}
+        {info.every(({ r, c }) => !visible(r, c.status)) && <p className="p-8 text-center text-[#071C2C]/50">या शोधात मासा नाही. <button type="button" onClick={() => setAdding(true)} className="!min-h-0 font-bold text-[#0EA5A0] underline">नवीन मासा जोडा</button></p>}
         <div className={`sticky bottom-0 flex flex-wrap items-center gap-3 border-t px-4 py-3 backdrop-blur ${dirty ? "border-amber-300 bg-amber-50/95" : "border-[#071C2C]/10 bg-white/95"}`}>
-          <button disabled={pending} className="flex h-12 items-center gap-2 rounded-xl bg-[#071C2C] px-7 text-base font-bold text-white hover:bg-[#0D9488] disabled:opacity-70">
+          <button disabled={pending} className="flex h-12 items-center gap-2 rounded-xl bg-[#071C2C] px-7 text-base font-bold text-white hover:bg-[#0EA5A0] disabled:opacity-70">
             {pending && <Loader2 className="size-5 animate-spin" />} सेव्ह करा
           </button>
           {dirty && !pending && <span className="text-sm font-bold text-amber-800">● बदल अजून सेव्ह केलेले नाहीत</span>}
-          {!dirty && state.ok && <span className="flex items-center gap-1.5 text-sm font-bold text-[#0D9488]"><CheckCircle2 className="size-5" /> सेव्ह झाले ({state.at})</span>}
+          {!dirty && state.ok && <span className="flex items-center gap-1.5 text-sm font-bold text-[#0EA5A0]"><CheckCircle2 className="size-5" /> सेव्ह झाले ({state.at})</span>}
           {state.error && <span role="alert" className="text-sm font-bold text-red-600">{state.error}</span>}
         </div>
       </form>

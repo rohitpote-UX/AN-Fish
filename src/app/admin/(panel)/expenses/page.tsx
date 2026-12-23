@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Wallet } from "lucide-react";
+import { EmptyState } from "@/components/admin/EmptyState";
 import type { RowDataPacket } from "mysql2";
 import { db } from "@/lib/db";
 import { adminHref, requireSession, todayIST } from "@/lib/adminAuth";
@@ -78,7 +80,7 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
       </div>
 
       <section className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-[#172B3A]/8">
-        {rows.length === 0 ? <p className="p-10 text-center text-[#7A8794]">नोंद नाही.</p> : (
+        {rows.length === 0 ? <EmptyState icon={Wallet} title="खर्चाची नोंद नाही" text="वरच्या फॉर्ममधून खर्च नोंदवा." /> : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead><tr className="bg-[#F5F7FA] text-xs font-bold text-[#7A8794]"><th className="px-4 py-3">तारीख</th><th>शाखा</th><th>प्रकार</th><th className="px-3 text-right">रक्कम</th><th className="px-3">पेमेंट</th><th>टीप</th><th>नोंद करणारा</th><th /></tr></thead>

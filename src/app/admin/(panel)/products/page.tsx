@@ -2,6 +2,7 @@ import type { RowDataPacket } from "mysql2";
 import { db } from "@/lib/db";
 import { requireSuper } from "@/lib/adminAuth";
 import { SPECIES_LIST } from "@/data/species";
+import { ListSearch } from "@/components/admin/ListSearch";
 import { NewCategoryForm, NewProductForm, ProductRow } from "./ProductForms";
 
 export default async function ProductsPage() {
@@ -12,14 +13,15 @@ export default async function ProductsPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold">उत्पादने (Products)</h1>
+        <h1 className="text-2xl font-extrabold">उत्पादने</h1>
         <p className="text-sm text-[#7A8794]">सर्व शाखांसाठी मासे / सीफूडची एकच यादी. येथे जोडलेले उत्पादन सर्व शाखांच्या स्टॉक व बिलिंग स्क्रीनवर दिसते. बंद केलेले उत्पादन लपते, पण जुन्या विक्रीचा इतिहास तसाच राहतो.</p>
       </div>
       <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#172B3A]/8">
         <h2 className="mb-4 text-lg font-extrabold">नवीन उत्पादन</h2>
         <NewProductForm cats={categories} />
       </section>
-      <section className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-[#172B3A]/8">
+      <ListSearch target="prod-list" placeholder="मासा शोधा (मराठी / English)…" />
+      <section id="prod-list" className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-[#172B3A]/8">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead><tr className="bg-[#F5F7FA] text-xs font-bold text-[#7A8794]"><th className="px-4 py-3">उत्पादन</th><th>कॅटेगरी</th><th>स्थिती</th><th /></tr></thead>

@@ -108,7 +108,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
         <a href={`tel:+91${order.customer_phone}`} className="flex h-11 items-center gap-2 rounded-xl border border-[#172B3A]/15 bg-white px-4 text-sm font-bold"><Phone className="size-4" />कॉल</a>
         <a href={wa(st)} target="_blank" rel="noopener noreferrer" className="flex h-11 items-center gap-2 rounded-xl bg-[#25D366] px-4 text-sm font-bold text-[#052E16]"><MessageCircle className="size-4" />WhatsApp</a>
         {next && (
-          <StatusButton orderId={id} to={next.to} label={next.to === "confirmed" ? "✅ कन्फर्म करा + मेसेज" : next.to === "ready" ? "🏪 तयार + मेसेज" : next.t} waHref={next.to === "completed" ? undefined : wa(next.to)} className="h-11 rounded-xl bg-[#0D9488] px-5 text-sm font-bold text-white hover:bg-[#071C2C]" />
+          <StatusButton orderId={id} to={next.to} label={next.to === "confirmed" ? "✅ कन्फर्म करा + मेसेज" : next.to === "ready" ? "🏪 तयार + मेसेज" : next.t} waHref={next.to === "completed" ? undefined : wa(next.to)} className="h-11 rounded-xl bg-[#0EA5A0] px-5 text-sm font-bold text-white hover:bg-[#071C2C]" />
         )}
         {st !== "cancelled" && st !== "completed" && (
           <StatusButton orderId={id} to="cancelled" label="रद्द" waHref={wa("cancelled")} confirmText={`ऑर्डर #${id} रद्द करायची?`} className="h-11 rounded-xl border border-red-200 px-4 text-sm font-bold text-red-600 hover:bg-red-50" />

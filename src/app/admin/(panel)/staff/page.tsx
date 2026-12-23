@@ -82,8 +82,8 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       {/* header */}
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
           <h1 className="text-2xl font-extrabold">कर्मचारी आणि पगार</h1>
           <p className="text-sm text-[#7A8794]">{branchName} · हजेरी, पगार, उचल — सगळे एकाच ठिकाणी</p>
         </div>
@@ -113,7 +113,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
           </div>
         </div>
         {active.length === 0 ? <p className="py-10 text-center text-[#7A8794]">अजून कर्मचारी नाहीत. वर «नवीन कर्मचारी» दाबा.</p> : (
-          <ul className="grid gap-3 md:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 [&>*]:min-w-0">
             {active.map((x) => (
               <li key={x.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-[#F7F9FA] p-3 ring-1 ring-[#172B3A]/6">
                 <Avatar id={x.id} name={x.name} size={40} />
@@ -144,7 +144,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
       <section>
         <h2 className="mb-3 text-lg font-extrabold">पगार खाते — {monthMr(month)}</h2>
         {active.length === 0 ? null : (
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 [&>*]:min-w-0">
             {active.map((x) => {
               const salary = Number(x.monthly_salary);
               const earned = earnedOf(x);
@@ -154,7 +154,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
               const counts = (["present", "half", "absent", "leave"] as const).map((k) => [k, cnt(x.id, k)] as const);
               const marked = counts.reduce((a, [, n]) => a + n, 0);
               return (
-                <article key={x.id} className="flex flex-col rounded-3xl bg-white p-5 shadow-sm ring-1 ring-[#172B3A]/8">
+                <article key={x.id} className="flex min-w-0 flex-col rounded-3xl bg-white p-5 shadow-sm ring-1 ring-[#172B3A]/8">
                   <div className="flex items-start gap-3">
                     <Avatar id={x.id} name={x.name} size={52} />
                     <div className="min-w-0 flex-1">

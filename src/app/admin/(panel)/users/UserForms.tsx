@@ -31,12 +31,12 @@ export function NewUserForm({ branches }: { branches: { id: number; name: string
 export function UserActions({ id, active }: { id: number; active: boolean }) {
   const [st, action, pending] = useActionState<UState, FormData>(resetUserPasswordAction.bind(null, id), {});
   return (
-    <div className="flex flex-wrap items-center justify-end gap-2">
-      <form action={action} className="flex items-center gap-2">
-        <input name="password" type="text" minLength={8} required placeholder="नवीन पासवर्ड" autoComplete="off" className="h-9 w-36 rounded-lg border border-[#172B3A]/15 px-2.5 text-sm outline-none focus:border-[#0EA5A0]" />
-        <button disabled={pending} className="!min-h-0 h-9 rounded-lg bg-[#071D2B] px-3 text-sm font-bold text-white hover:bg-[#0EA5A0]">बदला</button>
+    <div className="flex flex-wrap items-center gap-2 md:flex-nowrap md:justify-end">
+      <form action={action} className="flex w-full items-center gap-2 md:w-auto">
+        <input name="password" type="text" minLength={8} required placeholder="नवीन पासवर्ड" autoComplete="off" className="h-9 min-w-0 flex-1 rounded-lg md:w-36 md:flex-none border border-[#172B3A]/15 px-2.5 text-sm outline-none focus:border-[#0EA5A0]" />
+        <button disabled={pending} className="!min-h-0 h-9 whitespace-nowrap rounded-lg bg-[#071D2B] px-3 text-sm font-bold text-white hover:bg-[#0EA5A0]">बदला</button>
       </form>
-      <form action={toggleUserAction.bind(null, id)}><button className="!min-h-0 h-9 rounded-lg border border-[#172B3A]/15 px-3 text-sm font-bold hover:bg-[#172B3A]/5">{active ? "बंद करा" : "सुरू करा"}</button></form>
+      <form action={toggleUserAction.bind(null, id)}><button className="!min-h-0 h-9 whitespace-nowrap rounded-lg border border-[#172B3A]/15 px-3 text-sm font-bold hover:bg-[#172B3A]/5">{active ? "बंद करा" : "सुरू करा"}</button></form>
       {st.ok && <span className="text-xs font-bold text-[#16A36A]">{st.ok}</span>}
       {st.error && <span className="text-xs font-bold text-[#DC5252]">{st.error}</span>}
     </div>
