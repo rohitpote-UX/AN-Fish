@@ -179,8 +179,8 @@ export function Header() {
       <div
         className={`relative w-full transition-all duration-300 ${
           isScrolled
-            ? "bg-white/95 backdrop-blur-md shadow-md py-2.5 border-b border-[#071A24]/10 text-[#071A24]"
-            : "bg-white/90 backdrop-blur-sm py-3.5 border-b border-[#071A24]/05 text-[#071A24]"
+            ? "bg-white/95 backdrop-blur-md shadow-md py-3.5 border-b border-[#071A24]/10 text-[#071A24]"
+            : "bg-white/90 backdrop-blur-sm py-5 border-b border-[#071A24]/05 text-[#071A24]"
         }`}
       >
         <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#0A9AD9]/40 to-transparent" />
@@ -321,9 +321,8 @@ export function Header() {
             <a
               href="#order"
               onClick={(e) => handleNavClick(e, "#order")}
-              className="hidden min-[480px]:inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-[#0A9AD9] hover:bg-[#071A24] text-white font-bold text-[0.85rem] shadow-[0_10px_24px_-10px_rgba(10,154,217,0.8)] hover:-translate-y-0.5 transition-all duration-300 shadow-md hover:shadow-cyan-500/25 cursor-pointer"
-            >
-              <MessageCircle className="w-3.5 h-3.5 fill-current" />
+              className="hidden min-[480px]:inline-flex shrink-0 whitespace-nowrap items-center gap-2.5 px-5 sm:px-7 py-3 sm:py-3.5 rounded-full bg-gradient-to-r from-[#0A9AD9] to-[#0773B0] hover:from-[#071A24] hover:to-[#0A3A5A] text-white font-extrabold text-[0.98rem] sm:text-[1.05rem] leading-none ring-2 ring-white/70 shadow-[0_14px_30px_-10px_rgba(10,154,217,0.9)] hover:-translate-y-0.5 hover:scale-[1.03] active:scale-95 transition-all duration-300 cursor-pointer">
+              <MessageCircle className="w-5 h-5 fill-current" />
               <span>
                 {locale === "mr"
                   ? "ताजे मासे मागवा"
