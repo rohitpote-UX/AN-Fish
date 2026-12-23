@@ -37,7 +37,7 @@ export default async function StaffStatement({ params }: { params: Promise<{ id:
   const monthRows = [...months.entries()].sort((a, b) => b[0].localeCompare(a[0]));
   const back = await adminHref(`/staff${s.role === "branch_admin" ? "" : `?branch=${st.branch_id}`}`);
   const short = (n: string) => String(n).replace(/^ए एन फिश वर्ल्ड\s*—\s*/, "");
-  const card = (label: string, v: number, tone = "") => <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#172B3A]/8"><p className="text-xs font-bold text-[#7A8794]">{label}</p><p className={`mt-1 text-2xl font-extrabold tabular-nums ${tone}`}>{fmtInr(v)}</p></div>;
+  const card = (label: string, v: number, tone = "") => <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#172B3A]/8"><p className="text-xs font-semibold text-[#7A8794]">{label}</p><p className={`mt-1 text-2xl font-extrabold tabular-nums ${tone}`}>{fmtInr(v)}</p></div>;
 
   return (
     <div className="mx-auto max-w-5xl space-y-5">
@@ -55,20 +55,20 @@ export default async function StaffStatement({ params }: { params: Promise<{ id:
       </div>
 
       <section className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-[#172B3A]/8">
-        <h2 className="px-5 pt-4 text-lg font-extrabold">महिन्यानुसार</h2>
+        <h2 className="px-5 pt-4 text-lg font-bold">महिन्यानुसार</h2>
         {monthRows.length === 0 ? <p className="p-8 text-center text-[#7A8794]">नोंद नाही.</p> : (
           <div className="overflow-x-auto"><table className="mt-2 w-full text-left text-sm">
-            <thead><tr className="bg-[#F5F7FA] text-xs font-bold text-[#7A8794]"><th className="px-5 py-3">महिना</th><th className="px-3 text-right">दिलेला पगार</th><th className="px-3 text-right">उचल कपात</th><th className="px-3 text-right">या महिन्यात दिलेली उचल</th></tr></thead>
+            <thead><tr className="bg-[#F5F7FA] text-xs font-semibold text-[#7A8794]"><th className="px-5 py-3">महिना</th><th className="px-3 text-right">दिलेला पगार</th><th className="px-3 text-right">उचल कपात</th><th className="px-3 text-right">या महिन्यात दिलेली उचल</th></tr></thead>
             <tbody>{monthRows.map(([m, x]) => <tr key={m} className="border-t border-[#172B3A]/8"><td className="px-5 py-3 font-bold">{m}</td><td className="px-3 text-right tabular-nums">{fmtInr(x.salary)}</td><td className="px-3 text-right tabular-nums">{x.recovered > 0 ? fmtInr(x.recovered) : "—"}</td><td className="px-3 text-right tabular-nums">{x.advance > 0 ? fmtInr(x.advance) : "—"}</td></tr>)}</tbody>
           </table></div>
         )}
       </section>
 
       <section className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-[#172B3A]/8">
-        <h2 className="px-5 pt-4 text-lg font-extrabold">सर्व नोंदी — कधी किती दिले</h2>
+        <h2 className="px-5 pt-4 text-lg font-bold">सर्व नोंदी — कधी किती दिले</h2>
         {pay.length === 0 ? <p className="p-8 text-center text-[#7A8794]">अजून काही दिलेले नाही.</p> : (
           <div className="overflow-x-auto"><table className="mt-2 w-full text-left text-sm">
-            <thead><tr className="bg-[#F5F7FA] text-xs font-bold text-[#7A8794]"><th className="px-5 py-3">तारीख</th><th className="px-3">प्रकार</th><th className="px-3 text-right">दिलेली रक्कम</th><th className="px-3 text-right">उचल कपात</th><th className="px-3">महिना</th><th className="px-3">पद्धत</th><th className="px-3">टीप</th><th /></tr></thead>
+            <thead><tr className="bg-[#F5F7FA] text-xs font-semibold text-[#7A8794]"><th className="px-5 py-3">तारीख</th><th className="px-3">प्रकार</th><th className="px-3 text-right">दिलेली रक्कम</th><th className="px-3 text-right">उचल कपात</th><th className="px-3">महिना</th><th className="px-3">पद्धत</th><th className="px-3">टीप</th><th /></tr></thead>
             <tbody>{pay.map((p) => (
               <tr key={p.id} className="border-t border-[#172B3A]/8">
                 <td className="px-5 py-3 font-bold">{String(p.day).slice(0, 10)}</td>

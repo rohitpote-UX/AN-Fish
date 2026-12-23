@@ -44,7 +44,7 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
         <p className="text-sm text-[#7A8794]">वाहतूक, बर्फ-पॅकिंग, कर्मचारी, वीज, भाडे, देखभाल. शाखेनुसार खर्च नोंदवा; मुख्य कार्यालय सामायिक खर्चही नोंदवू शकते.</p>
       </div>
       <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#172B3A]/8">
-        <h2 className="mb-4 text-lg font-extrabold">नवीन खर्च</h2>
+        <h2 className="mb-4 text-lg font-bold">नवीन खर्च</h2>
         <ExpenseForm branches={branches.map((b) => ({ id: b.id, name: short(b.name) }))} isHead={isHead} today={todayIST()} />
       </section>
 
@@ -60,7 +60,7 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
         </div>
         {isHead && (
           <div className="flex flex-wrap items-center gap-2 border-t border-[#172B3A]/8 pt-3">
-            <span className="mr-1 text-xs font-bold text-[#7A8794]">शाखा:</span>
+            <span className="mr-1 text-xs font-semibold text-[#7A8794]">शाखा:</span>
             <Link href={q({ branch: null })} className={chip(!branchFilter)}>सर्व</Link>
             {branches.map((b) => <Link key={b.id} href={q({ branch: String(b.id) })} className={chip(branchFilter === b.id)}>{short(b.name)}</Link>)}
           </div>
@@ -69,7 +69,7 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#172B3A]/8">
-          <p className="text-xs font-bold text-[#7A8794]">एकूण खर्च ({range.from === range.to ? range.from : `${range.from} ते ${range.to}`})</p>
+          <p className="text-xs font-semibold text-[#7A8794]">एकूण खर्च ({range.from === range.to ? range.from : `${range.from} ते ${range.to}`})</p>
           <p className="mt-1 text-3xl font-extrabold tabular-nums text-[#DC5252]">{fmtInr(total)}</p>
           <p className="mt-1 text-xs text-[#7A8794]">{rows.length} नोंदी</p>
         </div>
@@ -83,7 +83,7 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
         {rows.length === 0 ? <EmptyState icon={Wallet} title="खर्चाची नोंद नाही" text="वरच्या फॉर्ममधून खर्च नोंदवा." /> : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead><tr className="bg-[#F5F7FA] text-xs font-bold text-[#7A8794]"><th className="px-4 py-3">तारीख</th><th>शाखा</th><th>प्रकार</th><th className="px-3 text-right">रक्कम</th><th className="px-3">पेमेंट</th><th>टीप</th><th>नोंद करणारा</th><th /></tr></thead>
+              <thead><tr className="bg-[#F5F7FA] text-xs font-semibold text-[#7A8794]"><th className="px-4 py-3">तारीख</th><th>शाखा</th><th>प्रकार</th><th className="px-3 text-right">रक्कम</th><th className="px-3">पेमेंट</th><th>टीप</th><th>नोंद करणारा</th><th /></tr></thead>
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id} className="border-t border-[#172B3A]/8">

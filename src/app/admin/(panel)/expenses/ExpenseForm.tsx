@@ -1,5 +1,7 @@
 "use client";
 
+import { ToastOn } from "@/components/admin/toast";
+
 import { useActionState, useRef } from "react";
 import { Loader2, Trash2 } from "lucide-react";
 import { createExpenseAction, deleteExpenseAction, type XState } from "./actions";
@@ -26,7 +28,7 @@ export function ExpenseForm({ branches, isHead, today }: { branches: { id: numbe
       <label className={`block ${isHead ? "lg:col-span-4" : "lg:col-span-3"}`}><span className={l}>टीप</span><input name="note" maxLength={200} className={inp} /></label>
       <div className="flex items-center gap-3 sm:col-span-2 lg:col-span-6">
         <button disabled={pending} className="flex h-11 items-center gap-2 rounded-lg bg-[#071D2B] px-5 text-sm font-bold text-white hover:bg-[#0EA5A0] disabled:opacity-70">{pending && <Loader2 className="size-4 animate-spin" />} खर्च नोंदवा</button>
-        {st.ok && <span className="text-sm font-bold text-[#16A36A]">{st.ok}</span>}
+        <ToastOn st={st} />{st.ok && <span className="text-sm font-bold text-[#16A36A]">{st.ok}</span>}
         {st.error && <span role="alert" className="text-sm font-bold text-[#DC5252]">{st.error}</span>}
       </div>
     </form>

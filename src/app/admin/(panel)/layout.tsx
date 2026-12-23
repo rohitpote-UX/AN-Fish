@@ -3,7 +3,8 @@ import { db } from "@/lib/db";
 import { adminHref, requireAnySession, todayIST } from "@/lib/adminAuth";
 import { getLowStock } from "@/lib/lowStock";
 import { logoutAction } from "../login/actions";
-import { AdminShell, type NavGroup } from "./AdminShell";
+import { AdminShell, type NavGroup, type TabItem } from "./AdminShell";
+import { shortBranch, branchColor } from "@/lib/branchName";
 
 // Every page inside (panel) requires a valid session.
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
@@ -44,21 +45,28 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         { href: bills, label: "आजची बिले", icon: "bills", match: "/bills" },
       ] }]
     : isBranch
-    ? [{ title: "दैनंदिन काम", items: [
-        { href: dashboardHref, label: "डॅशबोर्ड", icon: "dashboard", match: "/dashboard" },
-        { href: pos, label: "बिलिंग (काउंटर)", icon: "pos", match: "/pos" },
-        { href: summary, label: "शिल्लक स्टॉक", icon: "summary", match: "/stock-summary" },
-        { href: orders, label: "ऑर्डर्स", icon: "orders", badge: newOrders, match: "/orders" },
-        { href: bills, label: "बिले", icon: "bills", match: "/bills" },
-        { href: reports, label: "रिपोर्ट्स", icon: "reports", match: "/reports" },
-        { href: purchasesHref, label: "खरेदी", icon: "purchases", match: "/purchases" },
-        { href: cashHref, label: "रोख बंद करणे", icon: "cash", match: "/cash-closing" },
-        { href: expensesHref, label: "खर्च", icon: "expenses", match: "/expenses" },
-        { href: staffHref, label: "कर्मचारी", icon: "staff", match: "/staff" },
-        { href: customersHref, label: "ग्राहक", icon: "customers", match: "/customers" },
-        { href: home, label: "आजचा स्टॉक", icon: "stock", badge: stockBadge, match: "/" },
-        { href: settingsHref, label: "बिलिंग सेटिंग्ज", icon: "settings", match: "/settings" },
-      ] }, inv]
+    ? [
+        { title: "रोजचे काम", items: [
+          { href: home, label: "आजचा स्टॉक", icon: "stock", badge: stockBadge, match: "/" },
+          { href: pos, label: "बिलिंग (काउंटर)", icon: "pos", match: "/pos" },
+          { href: orders, label: "ऑर्डर्स", icon: "orders", badge: newOrders, match: "/orders" },
+          { href: bills, label: "बिले", icon: "bills", match: "/bills" },
+          { href: summary, label: "शिल्लक स्टॉक", icon: "summary", match: "/stock-summary" },
+        ] },
+        { title: "हिशोब", items: [
+          { href: dashboardHref, label: "डॅशबोर्ड", icon: "dashboard", match: "/dashboard" },
+          { href: cashHref, label: "रोख बंद करणे", icon: "cash", match: "/cash-closing" },
+          { href: expensesHref, label: "खर्च", icon: "expenses", match: "/expenses" },
+          { href: purchasesHref, label: "खरेदी", icon: "purchases", match: "/purchases" },
+          { href: reports, label: "रिपोर्ट्स", icon: "reports", match: "/reports" },
+        ] },
+        { title: "इतर", items: [
+          { href: staffHref, label: "कर्मचारी", icon: "staff", match: "/staff" },
+          { href: customersHref, label: "ग्राहक", icon: "customers", match: "/customers" },
+          { href: settingsHref, label: "बिलिंग सेटिंग्ज", icon: "settings", match: "/settings" },
+        ] },
+        inv,
+      ]
     : [
         { title: "व्यवसाय", items: [
           { href: home, label: "डॅशबोर्ड", icon: "dashboard", match: "/" },
@@ -88,9 +96,33 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         ...(s.role === "abnexa" ? [{ title: "प्रणाली", items: [{ href: accounts, label: "खाती", icon: "accounts" as const, match: "/accounts" }] }] : []),
       ];
 
+  const tabs: TabItem[] = isCounter
+    ? [
+        { href: pos, label: "बिलिंग", icon: "pos", match: "/pos" },
+        { href: summary, label: "स्टॉक", icon: "summary", match: "/stock-summary" },
+        { href: bills, label: "बिले", icon: "bills", match: "/bills" },
+      ]
+    : isBranch
+    ? [
+        { href: pos, label: "बिलिंग", icon: "pos", match: "/pos" },
+        { href: home, label: "स्टॉक", icon: "stock", badge: stockBadge, match: "/" },
+        { href: bills, label: "बिले", icon: "bills", match: "/bills" },
+        { href: orders, label: "ऑर्डर्स", icon: "orders", badge: newOrders, match: "/orders" },
+      ]
+    : [
+        { href: home, label: "डॅशबोर्ड", icon: "dashboard", match: "/" },
+        { href: orders, label: "ऑर्डर्स", icon: "orders", badge: newOrders, match: "/orders" },
+        { href: summary, label: "स्टॉक", icon: "summary", badge: stockBadge, match: "/stock-summary" },
+        { href: bills, label: "बिले", icon: "bills", match: "/bills" },
+      ];
+  let branchLabel = "मुख्य कार्यालय";
+  if (s.branchId) {
+    const [bn] = await db().query<RowDataPacket[]>("SELECT name FROM branches WHERE id=?", [s.branchId]);
+    branchLabel = shortBranch(bn[0]?.name) || branchLabel;
+  }
   const roleLabel = s.role === "abnexa" ? "Abnexa" : s.role === "super_admin" ? "सुपर अ‍ॅडमिन" : isCounter ? "काउंटर" : "शाखा अ‍ॅडमिन";
   return (
-    <AdminShell groups={groups} roleLabel={roleLabel} userName={s.name.replace(/\s*\(Head\)$/i, "")} homeHref={home} onLogout={logoutAction}>
+    <AdminShell groups={groups} tabs={tabs} branchLabel={branchLabel} branchColor={branchColor(s.branchId)} newOrders={isCounter ? -1 : newOrders + newKhajur} roleLabel={roleLabel} userName={shortBranch(s.name.replace(/\s*\(Head\)$/i, ""))} homeHref={home} onLogout={logoutAction}>
       {children}
     </AdminShell>
   );

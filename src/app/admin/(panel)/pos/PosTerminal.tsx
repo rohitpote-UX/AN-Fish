@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { warmUpPrinter } from "@/lib/btPrinter";
 import Image from "next/image";
-import { Delete, Loader2, Pencil, Printer, Search, ShoppingCart, Trash2, Wallet, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { ArrowRight, Delete, Fish, Loader2, Pencil, Phone, Printer, RefreshCw, Search, ShoppingCart, Trash2, Wallet, X } from "lucide-react";
 import type { BillData, PosFish } from "@/lib/pos";
 import { createBillAction } from "./actions";
 import { ReceiptDialog } from "./ReceiptDialog";
@@ -16,7 +18,16 @@ const CAT: Record<string, string> = { sea: "सागरी", river: "नदी�
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 const fmtQty = (q: number) => `${q.toFixed(3).replace(/\.?0+$/, "")} kg`;
 
-export function PosTerminal({ fish, settings, unpaid }: { fish: PosFish[]; settings: BranchSettings; unpaid: BillData[] }) {
+export function PosTerminal({ fish, settings, unpaid, managerTel, stockHref }: {
+  fish: PosFish[]; settings: BranchSettings; unpaid: BillData[];
+  /** Branch phone for the «मॅनेजरला कॉल करा» button (null → hidden). */
+  managerTel: string | null;
+  /** Set only for branch managers: link to the admin home to fill today's stock. */
+  stockHref: string | null;
+}) {
+  const router = useRouter();
+  const [refreshing, startRefresh] = useTransition();
+  const searchRef = useRef<HTMLInputElement>(null);
   const [cart, setCart] = useState<Line[]>([]);
   const [search, setSearch] = useState("");
   const [cat, setCat] = useState("all");
@@ -91,12 +102,62 @@ export function PosTerminal({ fish, settings, unpaid }: { fish: PosFish[]; setti
     });
   };
 
+  // Enter in search → open the weight entry for the first matching fish that is in stock (same as tapping its tile).
+  const addFirstMatch = () => {
+    const first = shown.find((x) => x.left > 0);
+    if (first) setDlg({ fishId: first.id, qtyStr: "", cut: "" });
+  };
+
+  // ----- keyboard shortcuts (laptop counters) -----
+  // The handler is re-pointed every render so it always sees fresh state; the listener itself is attached once.
+  const keyHandler = useRef<(e: KeyboardEvent) => void>(() => {});
+  useEffect(() => {
+    keyHandler.current = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      const typing = !!t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
+      if (receipt) {
+        // ReceiptDialog owns the keyboard; only Esc closes it (the bill is already saved — unpaid ones stay in «पैसे बाकी»).
+        if (e.key === "Escape") { e.preventDefault(); setReceipt(null); setNext(null); }
+        return;
+      }
+      if (dlg) {
+        // Weight dialog: type the weight on the keyboard, Enter = add, Esc = close.
+        if (e.key === "Escape") { e.preventDefault(); setDlg(null); }
+        else if (e.key === "Enter") { e.preventDefault(); confirmDlg(); }
+        else if (/^[0-9]$/.test(e.key) || e.key === ".") { e.preventDefault(); press(e.key); }
+        else if (e.key === "Backspace") { e.preventDefault(); press("⌫"); }
+        else if (e.key.startsWith("F") && e.key.length > 1) e.preventDefault();
+        return;
+      }
+      if (e.key === "F2" || (e.key === "/" && !typing)) {
+        e.preventDefault();
+        searchRef.current?.focus();
+        searchRef.current?.select();
+      } else if (e.key === "F9") {
+        e.preventDefault();
+        if (cart.length > 0 && !pending) checkout("pay");
+      } else if (e.key === "F8") {
+        e.preventDefault();
+        if (cart.length > 0 && !pending) checkout("print");
+      } else if (e.key === "Escape") {
+        if (cartOpen) setCartOpen(false);
+        else if (search || t === searchRef.current) { setSearch(""); searchRef.current?.blur(); }
+      }
+    };
+  });
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => keyHandler.current(e);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   const chip = (on: boolean) => `!min-h-0 h-11 whitespace-nowrap rounded-full px-5 text-sm font-bold ${on ? "bg-[#071D2B] text-white" : "bg-white text-[#172B3A]/75 ring-1 ring-[#172B3A]/12"}`;
 
   const cartPanel = (
     <div className="flex h-full flex-col rounded-2xl bg-white shadow-sm ring-1 ring-[#172B3A]/8">
       <div className="flex items-center justify-between border-b border-[#172B3A]/8 px-4 py-3">
-        <h2 className="flex items-center gap-2 text-lg font-extrabold"><ShoppingCart className="size-5 text-[#0EA5A0]" /> बिल ({cart.length})</h2>
+        <h2 className="flex items-center gap-2 text-lg font-bold"><ShoppingCart className="size-5 text-[#0EA5A0]" /> बिल ({cart.length})</h2>
         <div className="flex items-center gap-2">
           {cart.length > 0 && <button onClick={() => setCart([])} className="!min-h-0 h-9 rounded-lg px-3 text-xs font-bold text-[#DC5252] hover:bg-[#DC5252]/10">सर्व काढा</button>}
           <button onClick={() => setCartOpen(false)} aria-label="Close" className="grid size-9 !min-h-0 place-items-center rounded-lg hover:bg-[#172B3A]/5 lg:hidden"><X className="size-5" /></button>
@@ -169,21 +230,54 @@ export function PosTerminal({ fish, settings, unpaid }: { fish: PosFish[]; setti
       <div className="grid gap-4 lg:grid-cols-[1fr_390px]">
         {/* Fish picker */}
         <div className="min-w-0">
-          <div className="sticky top-16 z-10 -mx-4 space-y-3 bg-[#F5F7FA] px-4 pb-3 pt-1 sm:-mx-6 sm:px-6 lg:static lg:mx-0 lg:px-0">
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-[#7A8794]" />
-              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="मासा शोधा…" className="h-14 w-full rounded-2xl border border-[#172B3A]/12 bg-white pl-12 pr-4 text-lg outline-none focus:border-[#0EA5A0]" />
+          {fish.length > 0 && (
+            <div className="sticky top-16 z-10 -mx-4 space-y-3 bg-[#F5F7FA] px-4 pb-3 pt-1 sm:-mx-6 sm:px-6 lg:static lg:mx-0 lg:px-0">
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-[#7A8794]" />
+                <input
+                  ref={searchRef}
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addFirstMatch(); } }}
+                  placeholder="मासा शोधा…"
+                  enterKeyHint="go"
+                  className="h-14 w-full rounded-2xl border border-[#172B3A]/12 bg-white pl-12 pr-4 text-lg outline-none focus:border-[#0EA5A0]"
+                />
+              </div>
+              {cats.length > 0 && (
+                <div className="flex gap-2 overflow-x-auto pb-1">
+                  <button onClick={() => setCat("all")} className={chip(cat === "all")}>सर्व</button>
+                  {cats.map((c) => <button key={c} onClick={() => setCat(c)} className={chip(cat === c)}>{CAT[c] ?? c}</button>)}
+                </div>
+              )}
+              <p className="hidden items-center gap-2 text-xs font-semibold text-[#7A8794] md:flex">
+                <Kbd>F2</Kbd> शोधा · <Kbd>Enter</Kbd> जोडा · <Kbd>F8</Kbd> प्रिंट · <Kbd>F9</Kbd> पैसे घ्या
+              </p>
             </div>
-            <div className="flex gap-2 overflow-x-auto pb-1">
-              <button onClick={() => setCat("all")} className={chip(cat === "all")}>सर्व</button>
-              {cats.map((c) => <button key={c} onClick={() => setCat(c)} className={chip(cat === c)}>{CAT[c] ?? c}</button>)}
-            </div>
-          </div>
+          )}
 
           {fish.length === 0 ? (
-            <p className="rounded-2xl bg-white p-10 text-center text-[#7A8794]">आज कोणत्याही माशाचा भाव / स्टॉक भरलेला नाही. शाखा अ‍ॅडमिनला आजचा स्टॉक भरायला सांगा.</p>
+            <div className="flex flex-col items-center rounded-2xl bg-white px-6 py-12 text-center shadow-sm ring-1 ring-[#172B3A]/8">
+              <span className="grid size-16 place-items-center rounded-2xl bg-[#0EA5A0]/12 text-[#0EA5A0]"><Fish className="size-8" /></span>
+              <h2 className="mt-4 text-xl font-extrabold text-[#172B3A]">आज स्टॉक भरलेला नाही</h2>
+              <p className="mt-1.5 max-w-sm text-sm font-semibold text-[#7A8794]">मॅनेजरने आजचा भाव व स्टॉक भरल्यावर इथे मासे दिसतील.</p>
+              <div className="mt-6 flex flex-wrap justify-center gap-2">
+                {stockHref ? (
+                  <Link href={stockHref} className="flex h-12 items-center gap-2 rounded-2xl bg-[#16A36A] px-5 font-extrabold text-white shadow-sm hover:brightness-110">
+                    आजचा स्टॉक भरा <ArrowRight className="size-5" />
+                  </Link>
+                ) : managerTel ? (
+                  <a href={`tel:${managerTel}`} className="flex h-12 items-center gap-2 rounded-2xl bg-[#16A36A] px-5 font-extrabold text-white shadow-sm hover:brightness-110">
+                    <Phone className="size-5" /> मॅनेजरला कॉल करा
+                  </a>
+                ) : null}
+                <button onClick={() => startRefresh(() => router.refresh())} disabled={refreshing} className="flex h-12 items-center gap-2 rounded-2xl bg-white px-5 font-extrabold text-[#071D2B] ring-1 ring-[#172B3A]/15 hover:bg-[#F5F7FA] disabled:opacity-60">
+                  <RefreshCw className={`size-5 ${refreshing ? "animate-spin" : ""}`} /> पुन्हा तपासा
+                </button>
+              </div>
+            </div>
           ) : (
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+            <ul className={`grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4 ${cart.length > 0 ? "pb-24 lg:pb-0" : ""}`}>
               {shown.map((x) => {
                 const out = x.left <= 0;
                 const low = !out && x.left < 3;
@@ -196,7 +290,7 @@ export function PosTerminal({ fish, settings, unpaid }: { fish: PosFish[]; setti
                       </div>
                       <div className="p-3">
                         <p className="line-clamp-2 min-h-[2.6em] font-extrabold leading-snug">{x.nameMr}</p>
-                        <p className="mt-1 text-lg font-extrabold tabular-nums text-[#0EA5A0]">{inr(x.price)}<span className="text-xs font-bold text-[#7A8794]"> / kg</span></p>
+                        <p className="mt-1 text-lg font-extrabold tabular-nums text-[#0EA5A0]">{inr(x.price)}<span className="text-xs font-semibold text-[#7A8794]"> / kg</span></p>
                       </div>
                     </button>
                   </li>
@@ -212,9 +306,9 @@ export function PosTerminal({ fish, settings, unpaid }: { fish: PosFish[]; setti
 
       {/* phone: cart bar */}
       {!cartOpen && cart.length > 0 && (
-        <button onClick={() => setCartOpen(true)} className="fixed inset-x-3 bottom-3 z-30 flex h-16 items-center justify-between rounded-2xl bg-[#071D2B] px-5 text-white shadow-2xl lg:hidden">
-          <span className="flex items-center gap-2 font-bold"><ShoppingCart className="size-5" /> बिल ({cart.length})</span>
-          <span className="text-2xl font-extrabold tabular-nums">{inr(total)}</span>
+        <button onClick={() => setCartOpen(true)} aria-label={`बिल पहा (${cart.length})`} className="fixed inset-x-3 bottom-3 z-30 flex h-16 items-center justify-between rounded-2xl bg-[#071D2B] px-5 text-white shadow-2xl lg:hidden">
+          <span className="flex items-center gap-2 font-bold"><ShoppingCart className="size-5" /> बिल ({cart.length}) · <span className="text-xl font-extrabold tabular-nums">{inr(total)}</span></span>
+          <span className="rounded-xl bg-[#0EA5A0] px-4 py-2 text-base font-extrabold">पहा</span>
         </button>
       )}
 
@@ -264,4 +358,8 @@ export function PosTerminal({ fish, settings, unpaid }: { fish: PosFish[]; setti
       {receipt && <ReceiptDialog key={receipt.id} bill={receipt} settings={settings} canCollect startWith={next ?? undefined} onClose={() => { setReceipt(null); setNext(null); }} primary={{ label: "नवीन बिल", onClick: () => { setReceipt(null); setNext(null); } }} />}
     </div>
   );
+}
+
+function Kbd({ children }: { children: React.ReactNode }) {
+  return <kbd className="rounded-md bg-white px-1.5 py-0.5 font-mono text-[11px] font-bold text-[#172B3A] ring-1 ring-[#172B3A]/15">{children}</kbd>;
 }

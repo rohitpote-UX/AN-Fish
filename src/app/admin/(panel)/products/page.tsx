@@ -17,14 +17,14 @@ export default async function ProductsPage() {
         <p className="text-sm text-[#7A8794]">सर्व शाखांसाठी मासे / सीफूडची एकच यादी. येथे जोडलेले उत्पादन सर्व शाखांच्या स्टॉक व बिलिंग स्क्रीनवर दिसते. बंद केलेले उत्पादन लपते, पण जुन्या विक्रीचा इतिहास तसाच राहतो.</p>
       </div>
       <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#172B3A]/8">
-        <h2 className="mb-4 text-lg font-extrabold">नवीन उत्पादन</h2>
+        <h2 className="mb-4 text-lg font-bold">नवीन उत्पादन</h2>
         <NewProductForm cats={categories} />
       </section>
       <ListSearch target="prod-list" placeholder="मासा शोधा (मराठी / English)…" />
       <section id="prod-list" className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-[#172B3A]/8">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead><tr className="bg-[#F5F7FA] text-xs font-bold text-[#7A8794]"><th className="px-4 py-3">उत्पादन</th><th>कॅटेगरी</th><th>स्थिती</th><th /></tr></thead>
+            <thead><tr className="bg-[#F5F7FA] text-xs font-semibold text-[#7A8794]"><th className="px-4 py-3">उत्पादन</th><th>कॅटेगरी</th><th>स्थिती</th><th /></tr></thead>
             <tbody>
               {fish.map((f) => (
                 <ProductRow key={f.id} id={f.id} nameMr={f.name_mr} nameEn={f.name_en} category={f.category ?? ""} imageUrl={f.image_url ?? ""}
@@ -35,7 +35,7 @@ export default async function ProductsPage() {
         </div>
       </section>
       <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#172B3A]/8">
-        <h2 className="mb-1 text-lg font-extrabold">कॅटेगरी</h2>
+        <h2 className="mb-1 text-lg font-bold">कॅटेगरी</h2>
         <p className="mb-4 text-sm text-[#7A8794]">सध्या: {categories.map((c) => c.nameMr).join(" · ")}</p>
         <NewCategoryForm />
       </section>

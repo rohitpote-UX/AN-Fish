@@ -13,7 +13,7 @@ export default async function AccountsPage() {
         <p className="text-sm text-[#071C2C]/60">AN Fish World च्या मुख्य कार्यालयासाठी. हे लॉगिन सर्व शाखांचा स्टॉक, भाव आणि ऑर्डर्स पाहू शकतात, पण पेमेंट/फी आणि नवीन शाखा तयार करणे फक्त Abnexa ला दिसते.</p>
       </div>
       <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#071C2C]/10 sm:p-6">
-        <h2 className="mb-4 text-lg font-extrabold">नवीन सुपर अ‍ॅडमिन</h2>
+        <h2 className="mb-4 text-lg font-bold">नवीन सुपर अ‍ॅडमिन</h2>
         <CreateHeadForm />
       </section>
       <ul className="space-y-3">

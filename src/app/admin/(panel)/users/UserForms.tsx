@@ -1,5 +1,7 @@
 "use client";
 
+import { ToastOn } from "@/components/admin/toast";
+
 import { useActionState } from "react";
 import { createUserAction, resetUserPasswordAction, toggleUserAction, type UState } from "./actions";
 
@@ -21,7 +23,7 @@ export function NewUserForm({ branches }: { branches: { id: number; name: string
         <button disabled={pending} className="h-11 rounded-lg bg-[#0EA5A0] px-5 text-sm font-bold text-white hover:bg-[#071D2B]">वापरकर्ता जोडा</button>
       </div>
       <div className="sm:col-span-2 lg:col-span-3">
-        {st.ok && <span className="text-sm font-bold text-[#16A36A]">{st.ok}</span>}
+        <ToastOn st={st} />{st.ok && <span className="text-sm font-bold text-[#16A36A]">{st.ok}</span>}
         {st.error && <span role="alert" className="text-sm font-bold text-[#DC5252]">{st.error}</span>}
       </div>
     </form>
@@ -37,7 +39,7 @@ export function UserActions({ id, active }: { id: number; active: boolean }) {
         <button disabled={pending} className="!min-h-0 h-9 whitespace-nowrap rounded-lg bg-[#071D2B] px-3 text-sm font-bold text-white hover:bg-[#0EA5A0]">बदला</button>
       </form>
       <form action={toggleUserAction.bind(null, id)}><button className="!min-h-0 h-9 whitespace-nowrap rounded-lg border border-[#172B3A]/15 px-3 text-sm font-bold hover:bg-[#172B3A]/5">{active ? "बंद करा" : "सुरू करा"}</button></form>
-      {st.ok && <span className="text-xs font-bold text-[#16A36A]">{st.ok}</span>}
+      <ToastOn st={st} />{st.ok && <span className="text-xs font-bold text-[#16A36A]">{st.ok}</span>}
       {st.error && <span className="text-xs font-bold text-[#DC5252]">{st.error}</span>}
     </div>
   );

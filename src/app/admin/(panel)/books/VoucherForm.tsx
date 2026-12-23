@@ -78,26 +78,26 @@ export function VoucherForm({ accounts: initial, branches, today }: { accounts: 
 
   return (
     <div className="space-y-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#172B3A]/8">
-      <h2 className="text-lg font-extrabold">नवीन नोंद (Voucher)</h2>
+      <h2 className="text-lg font-bold">नवीन नोंद (Voucher)</h2>
       <div className="flex flex-wrap gap-2">
         {TEMPLATES.map((x, i) => <button key={i} type="button" onClick={() => pick(i)} className={`!min-h-0 rounded-full px-3.5 py-2 text-sm font-bold ${tpl === i ? "bg-[#071D2B] text-white" : "bg-[#172B3A]/5 hover:bg-[#172B3A]/10"}`}>{x.label}</button>)}
       </div>
       <p className="rounded-xl bg-[#F5F7FA] px-3 py-2 text-sm text-[#172B3A]/75">{t.help}</p>
       <div className="grid gap-3 sm:grid-cols-3">
-        <label className="block"><span className="mb-1 block text-xs font-bold text-[#7A8794]">तारीख</span><input type="date" value={day} max={today} onChange={(e) => setDay(e.target.value)} className={inp} /></label>
-        <label className="block"><span className="mb-1 block text-xs font-bold text-[#7A8794]">शाखा (रोख कोणत्या गल्ल्याची)</span>
+        <label className="block"><span className="mb-1 block text-xs font-semibold text-[#7A8794]">तारीख</span><input type="date" value={day} max={today} onChange={(e) => setDay(e.target.value)} className={inp} /></label>
+        <label className="block"><span className="mb-1 block text-xs font-semibold text-[#7A8794]">शाखा (रोख कोणत्या गल्ल्याची)</span>
           <select value={branch} onChange={(e) => { setBranch(e.target.value); setLines(build(tpl, e.target.value)); }} className={inp}><option value="">मुख्य कार्यालय</option>{branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
-        <label className="block"><span className="mb-1 block text-xs font-bold text-[#7A8794]">तपशील (Narration)</span><input value={narration} onChange={(e) => setNarration(e.target.value)} maxLength={250} placeholder={t.label} className={inp} /></label>
+        <label className="block"><span className="mb-1 block text-xs font-semibold text-[#7A8794]">तपशील (Narration)</span><input value={narration} onChange={(e) => setNarration(e.target.value)} maxLength={250} placeholder={t.label} className={inp} /></label>
       </div>
 
       {simple ? (
         <div className="grid gap-3 sm:grid-cols-3">
-          {lines.map((l, i) => <label key={l.key} className="block"><span className="mb-1 block text-xs font-bold text-[#7A8794]">{sides[i] === "dr" ? "नावे (Dr) — पैसे / किंमत कुठे गेली" : "जमा (Cr) — पैसे कुठून आले"}</span>{accSelect(l.account, (v) => set(l.key, { account: v }))}</label>)}
-          <label className="block"><span className="mb-1 block text-xs font-bold text-[#7A8794]">रक्कम (₹)</span><input value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ""))} inputMode="decimal" className={inp + " text-lg font-extrabold"} /></label>
+          {lines.map((l, i) => <label key={l.key} className="block"><span className="mb-1 block text-xs font-semibold text-[#7A8794]">{sides[i] === "dr" ? "नावे (Dr) — पैसे / किंमत कुठे गेली" : "जमा (Cr) — पैसे कुठून आले"}</span>{accSelect(l.account, (v) => set(l.key, { account: v }))}</label>)}
+          <label className="block"><span className="mb-1 block text-xs font-semibold text-[#7A8794]">रक्कम (₹)</span><input value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ""))} inputMode="decimal" className={inp + " text-lg font-extrabold"} /></label>
         </div>
       ) : (
         <div className="space-y-2">
-          <div className="hidden grid-cols-[1fr_140px_140px_40px] gap-2 px-1 text-xs font-bold text-[#7A8794] sm:grid"><span>खाते</span><span>नावे (Dr) ₹</span><span>जमा (Cr) ₹</span><span /></div>
+          <div className="hidden grid-cols-[1fr_140px_140px_40px] gap-2 px-1 text-xs font-semibold text-[#7A8794] sm:grid"><span>खाते</span><span>नावे (Dr) ₹</span><span>जमा (Cr) ₹</span><span /></div>
           {lines.map((l) => (
             <div key={l.key} className="grid grid-cols-2 gap-2 sm:grid-cols-[1fr_140px_140px_40px]">
               <div className="col-span-2 sm:col-span-1">{accSelect(l.account, (v) => set(l.key, { account: v }))}</div>

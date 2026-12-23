@@ -1,5 +1,9 @@
 "use client";
 
+import { ToastOn } from "@/components/admin/toast";
+
+import { shortBranch } from "@/lib/branchName";
+
 import { useActionState, useRef } from "react";
 import { Loader2, Trash2 } from "lucide-react";
 import { createWastageAction, deleteWastageAction, type WState } from "./actions";
@@ -21,7 +25,7 @@ export function WastageForm({ fish, branches, fixedBranch, today }: {
     <form ref={ref} action={action} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
       {!fixedBranch && (
         <label className="block lg:col-span-2"><span className={label}>शाखा</span>
-          <select name="branchId" required className={inp}>{branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
+          <select name="branchId" required className={inp}>{branches.map((b) => <option key={b.id} value={b.id}>{shortBranch(b.name)}</option>)}</select></label>
       )}
       <label className="block lg:col-span-2"><span className={label}>मासा</span>
         <select name="fishId" required className={inp}>{fish.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</select></label>
@@ -35,7 +39,7 @@ export function WastageForm({ fish, branches, fixedBranch, today }: {
         <button disabled={pending} className="flex h-11 items-center gap-2 rounded-lg bg-[#071D2B] px-5 text-sm font-bold text-white hover:bg-[#0EA5A0] disabled:opacity-70">
           {pending && <Loader2 className="size-4 animate-spin" />} नोंद करा
         </button>
-        {st.ok && <span className="text-sm font-bold text-[#16A36A]">{st.ok}</span>}
+        <ToastOn st={st} />{st.ok && <span className="text-sm font-bold text-[#16A36A]">{st.ok}</span>}
         {st.error && <span role="alert" className="text-sm font-bold text-[#DC5252]">{st.error}</span>}
       </div>
     </form>

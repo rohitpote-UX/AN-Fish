@@ -1,5 +1,7 @@
 "use client";
 
+import { ToastOn } from "@/components/admin/toast";
+
 import { useActionState, useState } from "react";
 import { Loader2, Minus, Plus, Printer } from "lucide-react";
 import type { BillData } from "@/lib/pos";
@@ -42,7 +44,7 @@ export function SettingsForm({ branchId, initial, sample }: { branchId: number; 
       <div className="grid gap-6 lg:grid-cols-[1fr_380px] print:hidden">
         <form action={action} className="space-y-6 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#172B3A]/8 sm:p-6">
           <section>
-            <h2 className="text-lg font-extrabold">थर्मल प्रिंटर</h2>
+            <h2 className="text-lg font-bold">थर्मल प्रिंटर</h2>
             <p className="mb-3 text-sm text-[#7A8794]">तुमच्या प्रिंटरच्या कागदाची रुंदी निवडा. ही सेटिंग या शाखेच्या सर्व काउंटरवर लागू होते.</p>
             <input type="hidden" name="paper" value={paper} />
             <div className="grid grid-cols-2 gap-3">
@@ -56,7 +58,7 @@ export function SettingsForm({ branchId, initial, sample }: { branchId: number; 
           </section>
 
           <section>
-            <h2 className="text-lg font-extrabold">बिलाची भाषा</h2>
+            <h2 className="text-lg font-bold">बिलाची भाषा</h2>
             <p className="mb-3 text-sm text-[#7A8794]">बिलावर कोणत्या भाषेत छापायचे ते निवडा.</p>
             <input type="hidden" name="billLang" value={lang} />
             <div className="grid grid-cols-3 gap-3">
@@ -70,7 +72,7 @@ export function SettingsForm({ branchId, initial, sample }: { branchId: number; 
           </section>
 
           <section>
-            <h2 className="text-lg font-extrabold">प्रिंटर मार्जिन</h2>
+            <h2 className="text-lg font-bold">प्रिंटर मार्जिन</h2>
             <p className="mb-3 text-sm text-[#7A8794]">बिलाच्या वर आणि खाली किती कोरा कागद सोडायचा. खालचा मार्जिन वाढवल्यास बिल फाडायला सोपे जाते.</p>
             <div className="grid gap-3 sm:grid-cols-2">
               {stepper("वरचा मार्जिन", "बिल सुरू होण्याआधी", "marginTop", mTop, setMTop)}
@@ -89,13 +91,13 @@ export function SettingsForm({ branchId, initial, sample }: { branchId: number; 
           </section>
 
           <section>
-            <h2 className="text-lg font-extrabold">कमी स्टॉक सूचना</h2>
+            <h2 className="text-lg font-bold">कमी स्टॉक सूचना</h2>
             <p className="mb-3 text-sm text-[#7A8794]">एखाद्या माशाची शिल्लक या वजनापेक्षा कमी झाली की मॅनेजरच्या स्क्रीनवर सूचना दिसते.</p>
             <label className="flex items-center gap-3"><input name="lowStock" type="number" step="0.5" min="0" defaultValue={initial.lowStockKg} className={inp + " max-w-[160px]"} /><span className="font-bold">kg</span></label>
           </section>
 
           <section className="space-y-4">
-            <h2 className="text-lg font-extrabold">बिलावरचा मजकूर</h2>
+            <h2 className="text-lg font-bold">बिलावरचा मजकूर</h2>
             <label className="block">
               <span className="mb-1.5 block text-sm font-semibold">बिलावरचा छोटा पत्ता (ऐच्छिक)</span>
               <input name="billAddress" value={billAddress} onChange={(e) => setBillAddress(e.target.value)} maxLength={80} className={inp} placeholder="उदा. कोल्हापूर नाका, कराड" />
@@ -116,7 +118,7 @@ export function SettingsForm({ branchId, initial, sample }: { branchId: number; 
           </section>
 
           {st.error && <p role="alert" className="rounded-xl bg-[#DC5252]/10 px-4 py-3 text-sm font-bold text-[#DC5252]">{st.error}</p>}
-          {st.ok && <p className="rounded-xl bg-[#16A36A]/10 px-4 py-3 text-sm font-bold text-[#16A36A]">{st.ok}</p>}
+          <ToastOn st={st} />{st.ok && <p className="rounded-xl bg-[#16A36A]/10 px-4 py-3 text-sm font-bold text-[#16A36A]">{st.ok}</p>}
           <button disabled={pending} className="flex h-12 items-center gap-2 rounded-xl bg-[#071D2B] px-8 text-base font-bold text-white hover:bg-[#0EA5A0] disabled:opacity-70">
             {pending && <Loader2 className="size-5 animate-spin" />} सेटिंग्ज सेव्ह करा
           </button>

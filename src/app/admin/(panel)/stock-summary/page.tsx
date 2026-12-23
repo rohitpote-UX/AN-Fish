@@ -24,7 +24,7 @@ export default async function StockSummaryPage({ searchParams }: { searchParams:
   const tot = rows.reduce((a, r) => ({ total: a.total + r.total, wastage: a.wastage + r.wastage, billed: a.billed + r.billedKg, amount: a.amount + r.billedAmount, remaining: a.remaining + r.remaining }), { total: 0, wastage: 0, billed: 0, amount: 0, remaining: 0 });
   const short = (n: string) => n.replace(/^ए एन फिश वर्ल्ड\s*—\s*/, "");
   const stat = (label: string, value: string, tone = "") => (
-    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#172B3A]/8"><p className="text-xs font-bold text-[#7A8794]">{label}</p><p className={`mt-1 text-2xl font-extrabold tabular-nums ${tone}`}>{value}</p></div>
+    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#172B3A]/8"><p className="text-xs font-semibold text-[#7A8794]">{label}</p><p className={`mt-1 text-2xl font-extrabold tabular-nums ${tone}`}>{value}</p></div>
   );
 
   return (
@@ -65,7 +65,7 @@ export default async function StockSummaryPage({ searchParams }: { searchParams:
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="bg-[#F5F7FA] text-xs font-bold text-[#7A8794]">
+                <tr className="bg-[#F5F7FA] text-xs font-semibold text-[#7A8794]">
                   <th className="px-4 py-3">मासा</th><th className="text-right">भाव ₹/kg</th><th className="text-right">सुरुवात</th><th className="text-right">नवीन आवक</th>
                   <th className="text-right">एकूण स्टॉक</th><th className="text-right">काउंटर विक्री (−)</th><th className="text-right">वाया (−)</th><th className="px-4 text-right">शिल्लक</th>
                 </tr>

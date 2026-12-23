@@ -1,10 +1,15 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "@/app/globals.css";
 
 export const metadata: Metadata = {
   title: "AN Fish World — Admin",
   robots: { index: false, follow: false },
+  manifest: "/admin.webmanifest",
+  appleWebApp: { capable: true, title: "AN Fish Admin", statusBarStyle: "black-translucent" },
+  icons: { apple: "/brand/icon-192.png" },
 };
+
+export const viewport: Viewport = { themeColor: "#071D2B", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
   return (

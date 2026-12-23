@@ -70,7 +70,7 @@ export function PrinterSetup({ sample, opts, compact = false }: { sample: BillDa
       {open && (
         <div className="fixed inset-0 z-[80] grid place-items-center bg-black/50 p-3 print:hidden" onClick={() => setOpen(false)}>
           <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-extrabold">प्रिंटर सेटिंग</h2><button onClick={() => setOpen(false)} aria-label="Close" className="grid size-10 place-items-center rounded-lg hover:bg-[#172B3A]/5"><X className="size-5" /></button></div>
+            <div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-bold">प्रिंटर सेटिंग</h2><button onClick={() => setOpen(false)} aria-label="Close" className="grid size-10 place-items-center rounded-lg hover:bg-[#172B3A]/5"><X className="size-5" /></button></div>
             {body}
           </div>
         </div>

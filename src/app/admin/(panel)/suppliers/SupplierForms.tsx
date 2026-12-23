@@ -1,11 +1,13 @@
 "use client";
 
+import { ToastOn } from "@/components/admin/toast";
+
 import { useActionState, useRef } from "react";
 import { createSupplierAction, paySupplierAction, toggleSupplierAction, type SupState } from "./actions";
 
 const inp = "h-11 w-full rounded-lg border border-[#172B3A]/15 bg-white px-3 outline-none focus:border-[#0EA5A0] focus:ring-2 focus:ring-[#0EA5A0]/20";
 const l = "mb-1 block text-xs font-semibold text-[#7A8794]";
-const Msg = ({ st }: { st: SupState }) => <>{st.ok && <span className="text-sm font-bold text-[#16A36A]">{st.ok}</span>}{st.error && <span role="alert" className="text-sm font-bold text-[#DC5252]">{st.error}</span>}</>;
+const Msg = ({ st }: { st: SupState }) => <><ToastOn st={st} />{st.ok && <span className="text-sm font-bold text-[#16A36A]">{st.ok}</span>}{st.error && <span role="alert" className="text-sm font-bold text-[#DC5252]">{st.error}</span>}</>;
 
 export function NewSupplierForm() {
   const ref = useRef<HTMLFormElement>(null);

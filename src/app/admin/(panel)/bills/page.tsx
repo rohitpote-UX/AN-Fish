@@ -32,7 +32,7 @@ export default async function BillsPage({ searchParams }: { searchParams: Promis
   const stat = (Icon: typeof Receipt, label: string, value: string, tone: string, sub?: string, hot = false) => (
     <div className={`flex items-center gap-3 rounded-2xl p-4 shadow-sm ring-1 ${hot ? "bg-amber-50 ring-amber-300" : "bg-white ring-[#172B3A]/8"}`}>
       <span className="grid size-11 shrink-0 place-items-center rounded-xl" style={{ background: `${tone}1A`, color: tone }}><Icon className="size-5" /></span>
-      <div className="min-w-0"><p className="text-xs font-bold text-[#7A8794]">{label}</p><p className={`text-xl font-extrabold tabular-nums ${hot ? "text-amber-800" : ""}`}>{value}</p>{sub && <p className="truncate text-[11px] font-semibold text-[#7A8794]">{sub}</p>}</div>
+      <div className="min-w-0"><p className="text-xs font-semibold text-[#7A8794]">{label}</p><p className={`text-xl font-extrabold tabular-nums ${hot ? "text-amber-800" : ""}`}>{value}</p>{sub && <p className="truncate text-[11px] font-semibold text-[#7A8794]">{sub}</p>}</div>
     </div>
   );
 

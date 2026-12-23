@@ -12,7 +12,7 @@ export default async function KhajurProductsPage() {
         <h1 className="text-2xl font-extrabold">🌴 खजूर उत्पादने</h1>
         <p className="text-sm text-[#7A8794]">इथे जोडलेले खजूर वेबसाइटच्या «खजूर» पानावर लगेच दिसतात. फक्त मुख्य कार्यालय (सुपर अ‍ॅडमिन) बदल करू शकते.</p>
       </div>
-      <section className="space-y-2"><h2 className="text-lg font-extrabold">ऑनलाइन ऑर्डर सेटिंग्ज</h2><KhajurSettingsForm s={settings} /></section>
+      <section className="space-y-2"><h2 className="text-lg font-bold">ऑनलाइन ऑर्डर सेटिंग्ज</h2><KhajurSettingsForm s={settings} /></section>
       <section className="space-y-3"><KhajurProducts products={products} /></section>
     </div>
   );

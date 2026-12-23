@@ -28,7 +28,7 @@ export async function loginAction(_prev: LoginState, form: FormData): Promise<Lo
   if (!u || !ok) return { error: FAIL };
   if (!u.is_active) return { error: "हे खाते बंद केले आहे. कृपया Abnexa शी संपर्क करा." };
 
-  await createSession({ uid: u.id, role: u.role, branchId: u.branch_id, name: u.name });
+  await createSession({ uid: u.id, role: u.role, branchId: u.branch_id, name: u.name }, form.get("remember") === "on");
   redirect(await adminHref("/"));
 }
 

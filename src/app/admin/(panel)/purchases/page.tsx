@@ -54,7 +54,7 @@ export default async function PurchasesPage({ searchParams }: { searchParams: Pr
       </div>
 
       <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#172B3A]/8">
-        <h2 className="mb-4 text-lg font-extrabold">नवीन खरेदी <span className="text-sm font-semibold text-[#7A8794]">· {today}</span></h2>
+        <h2 className="mb-4 text-lg font-bold">नवीन खरेदी <span className="text-sm font-semibold text-[#7A8794]">· {today}</span></h2>
         {fish.length === 0 ? <p className="text-[#7A8794]">आधी «उत्पादने» मध्ये मासे जोडा.</p> : (
           <PurchaseForm fish={fish.map((f) => ({ id: f.id, name: f.name_mr }))} branches={branches.map((b) => ({ id: b.id, name: short(b.name) }))} suppliers={suppliers.map((x) => ({ id: x.id, name: x.name }))} isHead={isHead} />
         )}
@@ -72,7 +72,7 @@ export default async function PurchasesPage({ searchParams }: { searchParams: Pr
         </div>
         {isHead && (
           <div className="flex flex-wrap items-center gap-2 border-t border-[#172B3A]/8 pt-3">
-            <span className="mr-1 text-xs font-bold text-[#7A8794]">शाखा:</span>
+            <span className="mr-1 text-xs font-semibold text-[#7A8794]">शाखा:</span>
             <Link href={q({ branch: null })} className={chip(!branchFilter)}>सर्व</Link>
             {branches.map((b) => <Link key={b.id} href={q({ branch: String(b.id) })} className={chip(branchFilter === b.id)}>{short(b.name)}</Link>)}
           </div>
@@ -81,7 +81,7 @@ export default async function PurchasesPage({ searchParams }: { searchParams: Pr
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[["खरेदी", String(live.length)], ["एकूण खरेदी रक्कम", fmtInr(total)], ["दिलेले", fmtInr(total - due)], ["बाकी (उधार)", fmtInr(due)]].map(([a, b]) => (
-          <div key={a} className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#172B3A]/8"><p className="text-xs font-bold text-[#7A8794]">{a}</p><p className={`mt-1 text-2xl font-extrabold tabular-nums ${a === "बाकी (उधार)" && due > 0 ? "text-[#DC5252]" : ""}`}>{b}</p></div>
+          <div key={a} className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#172B3A]/8"><p className="text-xs font-semibold text-[#7A8794]">{a}</p><p className={`mt-1 text-2xl font-extrabold tabular-nums ${a === "बाकी (उधार)" && due > 0 ? "text-[#DC5252]" : ""}`}>{b}</p></div>
         ))}
       </div>
 
@@ -89,7 +89,7 @@ export default async function PurchasesPage({ searchParams }: { searchParams: Pr
         {rows.length === 0 ? <EmptyState icon={Truck} title="या कालावधीत खरेदी नाही" text="नवीन खरेदी नोंदवल्यावर ती इथे दिसेल." /> : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead><tr className="bg-[#F5F7FA] text-xs font-bold text-[#7A8794]"><th className="px-4 py-3">#</th><th>तारीख</th>{isHead && <th>शाखा</th>}<th>पुरवठादार / स्रोत</th><th>माल</th><th className="px-3 text-right">एकूण</th><th className="px-3">पेमेंट</th><th className="px-3 text-right">बाकी</th><th /></tr></thead>
+              <thead><tr className="bg-[#F5F7FA] text-xs font-semibold text-[#7A8794]"><th className="px-4 py-3">#</th><th>तारीख</th>{isHead && <th>शाखा</th>}<th>पुरवठादार / स्रोत</th><th>माल</th><th className="px-3 text-right">एकूण</th><th className="px-3">पेमेंट</th><th className="px-3 text-right">बाकी</th><th /></tr></thead>
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id} className={`border-t border-[#172B3A]/8 align-top ${r.status === "cancelled" ? "opacity-50" : ""}`}>

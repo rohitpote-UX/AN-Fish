@@ -71,7 +71,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         </div>
         {isHead && meta.id !== "branchwise" && (
           <div className="flex flex-wrap items-center gap-2 border-t border-[#172B3A]/8 pt-4">
-            <span className="mr-1 text-xs font-bold text-[#7A8794]">शाखा:</span>
+            <span className="mr-1 text-xs font-semibold text-[#7A8794]">शाखा:</span>
             <Link href={`${base}?${qs({ branch: null })}`} className={chip(!branchId)}>सर्व शाखा</Link>
             {branches.map((b) => <Link key={b.id} href={`${base}?${qs({ branch: String(b.id) })}`} className={chip(branchId === b.id)}>{shortB(String(b.name))}</Link>)}
           </div>
@@ -89,7 +89,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       <div className="flex flex-wrap items-stretch gap-3">
         {report.summary.map((x) => (
           <div key={x.label} className="min-w-[150px] flex-1 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#172B3A]/8">
-            <p className="text-xs font-bold text-[#7A8794]">{x.label}</p>
+            <p className="text-xs font-semibold text-[#7A8794]">{x.label}</p>
             <p className="mt-1 text-xl font-extrabold tabular-nums">{x.value}</p>
           </div>
         ))}
@@ -107,7 +107,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="bg-[#F5F7FA] text-xs font-bold text-[#7A8794]">
+                <tr className="bg-[#F5F7FA] text-xs font-semibold text-[#7A8794]">
                   {report.columns.map((c) => <th key={c.key} className={`whitespace-nowrap px-3 py-3 ${c.kind === "kg" || c.kind === "inr" || c.kind === "int" ? "text-right" : ""}`}>{c.label}</th>)}
                 </tr>
               </thead>

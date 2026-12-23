@@ -48,7 +48,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
         {rows.length === 0 ? <EmptyState icon={Users} title="ग्राहक सापडले नाहीत" text="ऑर्डर आल्यावर किंवा बिलावर मोबाईल टाकल्यावर इथे दिसतील." /> : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead><tr className="bg-[#F5F7FA] text-xs font-bold text-[#7A8794]"><th className="px-4 py-3">ग्राहक</th><th>मोबाईल</th><th className="text-right">ऑर्डर्स</th><th className="text-right">काउंटर बिले</th><th className="text-right">एकूण खरेदी</th><th>शेवटची खरेदी</th>{isHead && <th className="text-right">शाखा</th>}<th /></tr></thead>
+              <thead><tr className="bg-[#F5F7FA] text-xs font-semibold text-[#7A8794]"><th className="px-4 py-3">ग्राहक</th><th>मोबाईल</th><th className="text-right">ऑर्डर्स</th><th className="text-right">काउंटर बिले</th><th className="text-right">एकूण खरेदी</th><th>शेवटची खरेदी</th>{isHead && <th className="text-right">शाखा</th>}<th /></tr></thead>
               <tbody>
                 {rows.map((c) => (
                   <tr key={c.phone} className="border-t border-[#172B3A]/8">

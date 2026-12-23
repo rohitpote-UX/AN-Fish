@@ -57,7 +57,7 @@ export default async function CashClosingPage({ searchParams }: { searchParams: 
         <h2 className="px-5 pt-4 font-extrabold">मागील दिवसांचे क्लोजिंग</h2>
         {hist.length === 0 ? <p className="p-8 text-center text-[#7A8794]">अजून एकही दिवस बंद केलेला नाही.</p> : (
           <div className="overflow-x-auto"><table className="mt-2 w-full text-left text-sm">
-            <thead><tr className="bg-[#F5F7FA] text-xs font-bold text-[#7A8794]"><th className="px-5 py-3">तारीख</th><th className="px-3 text-right">सुरुवात</th><th className="px-3 text-right">रोख विक्री</th><th className="px-3 text-right">UPI</th><th className="px-3 text-right">असायला हवी</th><th className="px-3 text-right">मोजलेली</th><th className="px-3 text-right">तफावत</th><th className="px-3">कोणी</th></tr></thead>
+            <thead><tr className="bg-[#F5F7FA] text-xs font-semibold text-[#7A8794]"><th className="px-5 py-3">तारीख</th><th className="px-3 text-right">सुरुवात</th><th className="px-3 text-right">रोख विक्री</th><th className="px-3 text-right">UPI</th><th className="px-3 text-right">असायला हवी</th><th className="px-3 text-right">मोजलेली</th><th className="px-3 text-right">तफावत</th><th className="px-3">कोणी</th></tr></thead>
             <tbody>{hist.map((h) => {
               const d = Number(h.difference);
               return (

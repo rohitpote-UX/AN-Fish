@@ -56,7 +56,7 @@ export function PurchaseForm({ fish, branches, suppliers, isHead }: { fish: Opt[
       </div>
 
       <div className="space-y-2">
-        <div className="hidden grid-cols-[1fr_130px_130px_120px_44px] gap-2 px-1 text-xs font-bold text-[#7A8794] md:grid"><span>मासा</span><span>प्रमाण (kg)</span><span>खरेदी भाव ₹/kg</span><span className="text-right">रक्कम</span><span /></div>
+        <div className="hidden grid-cols-[1fr_130px_130px_120px_44px] gap-2 px-1 text-xs font-semibold text-[#7A8794] md:grid"><span>मासा</span><span>प्रमाण (kg)</span><span>खरेदी भाव ₹/kg</span><span className="text-right">रक्कम</span><span /></div>
         {lines.map((x) => (
           <div key={x.key} className="grid grid-cols-2 gap-2 rounded-xl bg-[#F5F7FA] p-2 md:grid-cols-[1fr_130px_130px_120px_44px] md:bg-transparent md:p-0">
             <select value={x.fishId} onChange={(e) => set(x.key, { fishId: e.target.value })} className={inp + " col-span-2 md:col-span-1"} aria-label="मासा">{fish.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</select>

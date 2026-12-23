@@ -71,3 +71,29 @@ export function Donut({ items, format = String }: { items: { label: string; valu
     </div>
   );
 }
+
+/** Friendly placeholder with a faint sample sketch, shown until real data arrives. */
+export function ChartEmpty({ text = "डेटा येताच इथे आलेख दिसेल", compact = false }: { text?: string; compact?: boolean }) {
+  return (
+    <div className={`relative flex flex-col items-center justify-center overflow-hidden rounded-xl bg-[#F5F7FA] ${compact ? "py-6" : "py-10"}`}>
+      <svg viewBox="0 0 300 80" className="absolute inset-x-0 bottom-0 h-3/4 w-full opacity-60" aria-hidden="true" preserveAspectRatio="none">
+        <path d="M0 62 C40 58 55 40 90 44 S150 22 185 30 S245 10 300 16" fill="none" stroke="#0EA5A0" strokeOpacity=".28" strokeWidth="3" strokeDasharray="6 7" strokeLinecap="round" />
+        <path d="M0 62 C40 58 55 40 90 44 S150 22 185 30 S245 10 300 16 V80 H0Z" fill="#0EA5A0" fillOpacity=".05" />
+      </svg>
+      <span className="relative rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-[#7A8794] shadow-sm ring-1 ring-[#172B3A]/8">{text}</span>
+    </div>
+  );
+}
+
+/** Tiny trend line for a number card. */
+export function Spark({ values, color = "#0EA5A0" }: { values: number[]; color?: string }) {
+  if (values.length < 2 || values.every((v) => v === 0)) return null;
+  const W = 96, H = 28, max = Math.max(...values, 1);
+  const pts = values.map((v, i) => `${(i / (values.length - 1)) * W},${H - 2 - (v / max) * (H - 4)}`).join(" ");
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="h-7 w-24" aria-hidden="true">
+      <polyline points={`0,${H} ${pts} ${W},${H}`} fill={color} fillOpacity=".12" stroke="none" />
+      <polyline points={pts} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+    </svg>
+  );
+}

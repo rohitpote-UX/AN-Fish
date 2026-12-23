@@ -57,12 +57,12 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
 
         <div className="grid gap-4 py-5 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <p className="text-xs font-bold text-[#7A8794]">ग्राहक</p>
+            <p className="text-xs font-semibold text-[#7A8794]">ग्राहक</p>
             <p className="flex items-center gap-2 font-bold"><User className="size-4 text-[#7A8794]" />{order.customer_name}</p>
             <p className="flex items-center gap-2 font-semibold"><Phone className="size-4 text-[#7A8794]" />{order.customer_phone}</p>
           </div>
           <div className="space-y-1.5">
-            <p className="text-xs font-bold text-[#7A8794]">शाखा (पिकअप)</p>
+            <p className="text-xs font-semibold text-[#7A8794]">शाखा (पिकअप)</p>
             <p className="font-bold">{order.branch_name}</p>
             {order.branch_address && <p className="flex items-start gap-2 text-sm text-[#172B3A]/75"><MapPin className="mt-0.5 size-4 shrink-0 text-[#7A8794]" />{order.branch_address}</p>}
           </div>
@@ -70,7 +70,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead><tr className="bg-[#F5F7FA] text-xs font-bold text-[#7A8794]"><th className="px-3 py-2.5">माल</th><th>कटिंग</th><th className="text-right">प्रमाण</th><th className="text-right">भाव / kg</th><th className="px-3 text-right">रक्कम</th></tr></thead>
+            <thead><tr className="bg-[#F5F7FA] text-xs font-semibold text-[#7A8794]"><th className="px-3 py-2.5">माल</th><th>कटिंग</th><th className="text-right">प्रमाण</th><th className="text-right">भाव / kg</th><th className="px-3 text-right">रक्कम</th></tr></thead>
             <tbody>
               {items.map((i, k) => (
                 <tr key={k} className="border-t border-[#172B3A]/8">

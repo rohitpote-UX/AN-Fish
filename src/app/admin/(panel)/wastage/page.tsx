@@ -39,7 +39,7 @@ export default async function WastagePage({ searchParams }: { searchParams: Prom
       </div>
 
       <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#172B3A]/8">
-        <h2 className="mb-4 text-lg font-extrabold">नवीन नोंद</h2>
+        <h2 className="mb-4 text-lg font-bold">नवीन नोंद</h2>
         <WastageForm fish={fish.map((f) => ({ id: f.id, name: f.name_mr }))} branches={branches.map((b) => ({ id: b.id, name: b.name }))} fixedBranch={!isHead} today={today} />
       </section>
 
@@ -70,7 +70,7 @@ export default async function WastagePage({ searchParams }: { searchParams: Prom
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead><tr className="bg-[#F5F7FA] text-xs font-bold text-[#7A8794]">
+              <thead><tr className="bg-[#F5F7FA] text-xs font-semibold text-[#7A8794]">
                 <th className="px-4 py-2.5">मासा</th>{isHead && <th>शाखा</th>}<th>प्रमाण</th><th>कारण</th><th>मूल्य</th><th>टीप</th><th>नोंद करणारा</th><th />
               </tr></thead>
               <tbody>

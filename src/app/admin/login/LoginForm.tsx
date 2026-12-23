@@ -49,6 +49,14 @@ export function LoginForm() {
         </span>
       </label>
 
+      <div className="flex items-center justify-between gap-3 pt-1">
+        <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#071C2C]/75">
+          <input type="checkbox" name="remember" defaultChecked className="size-4.5 rounded accent-[#0EA5A0]" />
+          मला लक्षात ठेवा
+        </label>
+        <span className="text-xs text-[#071C2C]/50">३० दिवस</span>
+      </div>
+
       {state.error && (
         <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-700">
           {state.error}

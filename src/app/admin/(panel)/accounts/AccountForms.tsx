@@ -1,5 +1,7 @@
 "use client";
 
+import { ToastOn } from "@/components/admin/toast";
+
 import { useActionState } from "react";
 import { createHeadAction, resetHeadPasswordAction, toggleHeadAction, type AccState } from "./actions";
 
@@ -14,7 +16,7 @@ export function CreateHeadForm() {
       <label className="block"><span className="mb-1 block text-xs font-semibold text-[#071C2C]/60">पासवर्ड (किमान ८)</span><input name="password" type="text" minLength={8} required autoComplete="off" className={inp} /></label>
       <div className="flex items-center gap-3 sm:col-span-3">
         <button disabled={pending} className="h-11 rounded-lg bg-[#0EA5A0] px-5 text-sm font-bold text-white hover:bg-[#071C2C]">खाते तयार करा</button>
-        {st.ok && <span className="text-sm font-bold text-[#0EA5A0]">{st.ok}</span>}
+        <ToastOn st={st} />{st.ok && <span className="text-sm font-bold text-[#0EA5A0]">{st.ok}</span>}
         {st.error && <span className="text-sm font-bold text-red-600">{st.error}</span>}
       </div>
     </form>
@@ -37,7 +39,7 @@ export function HeadRow({ id, name, loginId, active }: { id: number; name: strin
         <form action={toggleHeadAction.bind(null, id)}>
           <button className="h-11 rounded-lg border border-[#071C2C]/20 px-3 text-sm font-bold hover:bg-[#071C2C]/5">{active ? "बंद करा" : "सुरू करा"}</button>
         </form>
-        {st.ok && <span className="text-sm font-bold text-[#0EA5A0]">{st.ok}</span>}
+        <ToastOn st={st} />{st.ok && <span className="text-sm font-bold text-[#0EA5A0]">{st.ok}</span>}
         {st.error && <span className="text-sm font-bold text-red-600">{st.error}</span>}
       </div>
     </li>

@@ -1,5 +1,7 @@
 "use client";
 
+import { shortBranch } from "@/lib/branchName";
+
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, CheckCircle2, Loader2, Plus, Trash2, XCircle } from "lucide-react";
@@ -50,20 +52,20 @@ export function TransferForm({ fish, branches, fromOptions, left, isHead }: {
         <label className="block"><span className={l}>कडून (पाठवणारी शाखा)</span>
           {isHead ? (
             <select value={from} onChange={(e) => { setFrom(e.target.value); if (e.target.value === to) setTo(String(branches.find((b) => String(b.id) !== e.target.value)?.id ?? "")); }} className={inp}>
-              {fromOptions.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+              {fromOptions.map((b) => <option key={b.id} value={b.id}>{shortBranch(b.name)}</option>)}
             </select>
           ) : <p className={inp + " flex items-center bg-[#F5F7FA] font-bold"}>{fromOptions[0]?.name}</p>}
         </label>
         <ArrowRight className="mx-auto mb-3 hidden size-5 text-[#0EA5A0] sm:block" />
         <label className="block"><span className={l}>कडे (मिळणारी शाखा)</span>
           <select value={to} onChange={(e) => setTo(e.target.value)} className={inp}>
-            {toOptions.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+            {toOptions.map((b) => <option key={b.id} value={b.id}>{shortBranch(b.name)}</option>)}
           </select>
         </label>
       </div>
 
       <div className="space-y-2">
-        <div className="hidden grid-cols-[1fr_140px_160px_44px] gap-2 px-1 text-xs font-bold text-[#7A8794] md:grid"><span>मासा</span><span>प्रमाण (kg)</span><span>आत्ता शिल्लक</span><span /></div>
+        <div className="hidden grid-cols-[1fr_140px_160px_44px] gap-2 px-1 text-xs font-semibold text-[#7A8794] md:grid"><span>मासा</span><span>प्रमाण (kg)</span><span>आत्ता शिल्लक</span><span /></div>
         {lines.map((x) => {
           const avail = stockOf(x.fishId);
           const over = avail !== undefined && avail !== null && num(x.qty) > avail + 1e-9;

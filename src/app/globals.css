@@ -274,3 +274,14 @@ body {
 .font-marathi-body {
   font-weight: 500;
 }
+
+/* Admin panel: gentle entrance for cards */
+@keyframes anf-fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes anf-fade { from { opacity: 0; } to { opacity: 1; } }
+.anf-in { animation: anf-fade .35s ease-out both; }
+.anf-stagger > * { animation: anf-fade-up .45s cubic-bezier(.2,.7,.2,1) both; }
+.anf-stagger > *:nth-child(2) { animation-delay: .04s; } .anf-stagger > *:nth-child(3) { animation-delay: .08s; }
+.anf-stagger > *:nth-child(4) { animation-delay: .12s; } .anf-stagger > *:nth-child(5) { animation-delay: .16s; }
+.anf-stagger > *:nth-child(6) { animation-delay: .2s; } .anf-stagger > *:nth-child(7) { animation-delay: .24s; }
+.anf-stagger > *:nth-child(8) { animation-delay: .28s; }
+@media (prefers-reduced-motion: reduce) { .anf-in, .anf-stagger > * { animation: none; } }

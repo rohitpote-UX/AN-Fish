@@ -17,7 +17,7 @@ export function BillingPanel({ branchId, fee, payments, unpaidMonths, currentMon
   return (
     <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#071C2C]/10 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-extrabold">मासिक पेमेंट (फक्त Abnexa ला दिसते)</h2>
+        <h2 className="text-lg font-bold">मासिक पेमेंट (फक्त Abnexa ला दिसते)</h2>
         {unpaidMonths.length > 0 ? (
           <span className="rounded-full bg-red-100 px-3 py-1 text-xs font-bold text-red-700">बाकी: {unpaidMonths.join(", ")}</span>
         ) : (

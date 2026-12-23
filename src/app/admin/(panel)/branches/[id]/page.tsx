@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { shortBranch } from "@/lib/branchName";
 import { notFound } from "next/navigation";
 import { ArrowLeft, MapPin, MessageCircle } from "lucide-react";
 import type { RowDataPacket } from "mysql2";
@@ -46,7 +47,7 @@ export default async function BranchDetail({ params }: { params: Promise<{ id: s
       <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#071C2C]/10 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-extrabold">{b.name}</h1>
+            <h1 className="text-2xl font-extrabold">{shortBranch(b.name)}</h1>
             <p className="mt-1 flex items-start gap-1.5 text-sm text-[#071C2C]/65"><MapPin className="mt-0.5 size-4 shrink-0" />{b.address || "—"}</p>
             <p className="mt-1 flex items-center gap-1.5 text-sm text-[#071C2C]/65"><MessageCircle className="size-4" />WhatsApp: +{b.whatsapp}</p>
           </div>

@@ -76,7 +76,7 @@ export default async function LedgerPage({ searchParams }: { searchParams: Promi
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead><tr className="bg-[#F5F7FA] text-xs font-bold text-[#7A8794]">
+              <thead><tr className="bg-[#F5F7FA] text-xs font-semibold text-[#7A8794]">
                 <th className="px-4 py-2.5">वेळ</th>{isHead && <th>शाखा</th>}<th>मासा</th><th>प्रकार</th><th>आधी</th><th>नंतर</th><th>कारण</th><th>कोणी</th>
               </tr></thead>
               <tbody>

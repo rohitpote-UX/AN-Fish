@@ -25,7 +25,7 @@ export default async function UsersPage() {
         <p className="text-sm text-[#7A8794]">प्रत्येक शाखेचे मॅनेजर आणि कॅशियर. मॅनेजर शाखेचा स्टॉक, भाव, ऑर्डर्स आणि रिपोर्ट्स पाहतो; कॅशियर फक्त बिलिंग करतो. सुपर अ‍ॅडमिन खाती Abnexa व्यवस्थापित करते.</p>
       </div>
       <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#172B3A]/8">
-        <h2 className="mb-4 text-lg font-extrabold">नवीन वापरकर्ता</h2>
+        <h2 className="mb-4 text-lg font-bold">नवीन वापरकर्ता</h2>
         <NewUserForm branches={branches.map((b) => ({ id: b.id, name: short(b.name) }))} />
       </section>
       <ListSearch target="user-list" placeholder="नाव, लॉगिन किंवा शाखा शोधा…" />
@@ -53,7 +53,7 @@ export default async function UsersPage() {
         <section className="hidden overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-[#172B3A]/8 md:block">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead><tr className="bg-[#F5F7FA] text-xs font-bold text-[#7A8794]"><th className="px-4 py-3">नाव</th><th>लॉगिन आयडी</th><th>शाखा</th><th>भूमिका</th><th>स्थिती</th><th /></tr></thead>
+              <thead><tr className="bg-[#F5F7FA] text-xs font-semibold text-[#7A8794]"><th className="px-4 py-3">नाव</th><th>लॉगिन आयडी</th><th>शाखा</th><th>भूमिका</th><th>स्थिती</th><th /></tr></thead>
               <tbody>
                 {users.map((u) => (
                   <tr key={u.id} data-s={`${u.name} ${u.login_id} ${short(u.branch)}`} className={`border-t border-[#172B3A]/8 ${u.is_active ? "" : "opacity-55"}`}>

@@ -19,12 +19,12 @@ export default async function SuppliersPage() {
         <h1 className="text-2xl font-extrabold">पुरवठादार (Suppliers)</h1>
         <p className="text-sm text-[#7A8794]">बंदर / शेत / व्यापारी यांची यादी आणि त्यांना द्यायची बाकी रक्कम. एकूण बाकी: <b className="text-[#DC5252]">{fmtInr(totalDue)}</b></p>
       </div>
-      <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#172B3A]/8"><h2 className="mb-4 text-lg font-extrabold">नवीन पुरवठादार</h2><NewSupplierForm /></section>
+      <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#172B3A]/8"><h2 className="mb-4 text-lg font-bold">नवीन पुरवठादार</h2><NewSupplierForm /></section>
       <section className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-[#172B3A]/8">
         {rows.length === 0 ? <EmptyState icon={Truck} title="अजून पुरवठादार नाही" text="पहिला पुरवठादार जोडा." /> : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead><tr className="bg-[#F5F7FA] text-xs font-bold text-[#7A8794]"><th className="px-4 py-3">नाव</th><th>प्रकार</th><th>मोबाईल</th><th>अटी</th><th className="px-3 text-right">बाकी</th><th /></tr></thead>
+              <thead><tr className="bg-[#F5F7FA] text-xs font-semibold text-[#7A8794]"><th className="px-4 py-3">नाव</th><th>प्रकार</th><th>मोबाईल</th><th>अटी</th><th className="px-3 text-right">बाकी</th><th /></tr></thead>
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id} className={`border-t border-[#172B3A]/8 ${r.is_active ? "" : "opacity-50"}`}>

@@ -29,12 +29,18 @@ function branchEn(slug: string): { branchNameEn: string | null; branchAddressEn:
 }
 
 /** Clearly a sample: fixed made-up numbers, only used to preview / test-print how a bill will look. */
-export function sampleBill(b: { id: number; slug?: string; name: string; address: string | null; whatsapp: string | null }): BillData {
+export function sampleBill(b: { id: number; slug?: string; name: string; address: string | null; whatsapp: string | null }, fish: { mr: string; en: string; rate: number }[] = []): BillData {
+  const f1 = fish[0], f2 = fish[1];
+  const r1 = f1?.rate || 100, r2 = f2?.rate || 200;
+  const a1 = Math.round(1.25 * r1), a2 = Math.round(0.5 * r2);
   return {
     id: 0, branchId: b.id, billNo: 1, day: todayIST(), time: new Date().toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false }),
     branchName: shortBranch(String(b.name)), branchAddress: b.address, branchPhone: b.whatsapp, ...branchEn(b.slug ?? ""), cashier: "Counter",
-    items: [{ name: "नमुना मासा (टेस्ट)", nameEn: "Sample fish (test)", qty: 1.25, rate: 100, amount: 125, cut: "कालवण कट" }, { name: "नमुना मासा २ (टेस्ट)", nameEn: "Sample fish 2 (test)", qty: 0.5, rate: 200, amount: 100, cut: null }],
-    subtotal: 225, discount: 25, total: 200, mode: "split", cash: 100, upi: 100, other: 0, paid: true, customerName: null, customerPhone: null, isVoid: false, voidReason: null,
+    items: [
+      { name: f1?.mr ?? "नमुना मासा (टेस्ट)", nameEn: f1?.en ?? "Sample fish (test)", qty: 1.25, rate: r1, amount: a1, cut: "कालवण कट" },
+      { name: f2?.mr ?? "नमुना मासा २ (टेस्ट)", nameEn: f2?.en ?? "Sample fish 2 (test)", qty: 0.5, rate: r2, amount: a2, cut: null },
+    ],
+    subtotal: a1 + a2, discount: 0, total: a1 + a2, mode: "split", cash: Math.round((a1 + a2) / 2), upi: a1 + a2 - Math.round((a1 + a2) / 2), other: 0, paid: true, customerName: null, customerPhone: null, isVoid: false, voidReason: null,
   };
 }
 

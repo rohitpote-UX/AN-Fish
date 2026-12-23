@@ -8,6 +8,8 @@ import { monthIST, monthsSince } from "@/lib/billing";
 import { StockEditor } from "./StockEditor";
 import { HeadDashboard, BranchStrip } from "./Dashboard";
 import { LowStockAlert } from "./LowStockAlert";
+import { TodayTasks } from "./TodayTasks";
+import { shortBranch } from "@/lib/branchName";
 
 export default async function AdminHome({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const s = await requireSession();
@@ -19,12 +21,13 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-extrabold">{b[0]?.name}</h1>
+          <h1 className="text-2xl font-extrabold">{shortBranch(b[0]?.name)}</h1>
           <p className="text-sm text-[#071C2C]/60">{b[0]?.address}</p>
         </div>
+        <TodayTasks branchId={s.branchId} />
         <LowStockAlert branchId={s.branchId} />
         <BranchStrip branchId={s.branchId} />
-        <StockEditor branchId={s.branchId} {...sheet} />
+        <div id="stock" className="scroll-mt-20"><StockEditor branchId={s.branchId} {...sheet} /></div>
       </div>
     );
   }

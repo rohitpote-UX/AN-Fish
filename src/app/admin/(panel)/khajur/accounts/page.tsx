@@ -34,7 +34,7 @@ export default async function KhajurAccountsPage({ searchParams }: { searchParam
   const chip = (on: boolean) => `whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-bold ${on ? "bg-[#3B2414] text-white" : "bg-white ring-1 ring-[#172B3A]/12 hover:ring-[#B7791F]"}`;
   const n = (v: unknown) => Number(v ?? 0);
   const card = (label: string, value: string, sub: string, tone = "") => (
-    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#172B3A]/8"><p className="text-xs font-bold text-[#7A8794]">{label}</p><p className={`mt-1 text-2xl font-extrabold tabular-nums ${tone}`}>{value}</p><p className="text-xs text-[#7A8794]">{sub}</p></div>
+    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#172B3A]/8"><p className="text-xs font-semibold text-[#7A8794]">{label}</p><p className={`mt-1 text-2xl font-extrabold tabular-nums ${tone}`}>{value}</p><p className="text-xs text-[#7A8794]">{sub}</p></div>
   );
   const maxAmt = Math.max(1, ...byProduct.map((p) => n(p.amount)));
 
@@ -55,7 +55,7 @@ export default async function KhajurAccountsPage({ searchParams }: { searchParam
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 [&>*]:min-w-0">
         <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#172B3A]/8">
-          <h2 className="mb-3 text-lg font-extrabold">खजूरनिहाय विक्री</h2>
+          <h2 className="mb-3 text-lg font-bold">खजूरनिहाय विक्री</h2>
           {byProduct.length === 0 ? <p className="py-8 text-center text-[#7A8794]">या काळात पोहोचलेली ऑर्डर नाही.</p> : (
             <ul className="space-y-3">{byProduct.map((p, i) => (
               <li key={i}>
@@ -65,10 +65,10 @@ export default async function KhajurAccountsPage({ searchParams }: { searchParam
           )}
         </section>
         <section className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-[#172B3A]/8">
-          <h2 className="px-5 pt-5 text-lg font-extrabold">दिवसनिहाय</h2>
+          <h2 className="px-5 pt-5 text-lg font-bold">दिवसनिहाय</h2>
           {byDay.length === 0 ? <p className="p-8 text-center text-[#7A8794]">ऑर्डर नाही.</p> : (
             <table className="mt-3 w-full text-sm">
-              <thead><tr className="bg-[#F5F7FA] text-xs font-bold text-[#7A8794]"><th className="px-5 py-2.5 text-left">तारीख</th><th className="px-3 text-right">ऑर्डर्स</th><th className="px-3 text-right">विक्री</th><th className="px-5 text-right">मिळाले</th></tr></thead>
+              <thead><tr className="bg-[#F5F7FA] text-xs font-semibold text-[#7A8794]"><th className="px-5 py-2.5 text-left">तारीख</th><th className="px-3 text-right">ऑर्डर्स</th><th className="px-3 text-right">विक्री</th><th className="px-5 text-right">मिळाले</th></tr></thead>
               <tbody>{byDay.map((d) => (
                 <tr key={d.d} className="border-t border-[#172B3A]/6"><td className="px-5 py-2.5 font-bold">{String(d.d).split("-").reverse().join("/")}</td><td className="px-3 text-right tabular-nums">{n(d.n)}{n(d.cancelled) > 0 && <span className="text-xs text-red-600"> ({n(d.cancelled)} रद्द)</span>}</td><td className="px-3 text-right font-bold tabular-nums">{fmtInr(n(d.sales))}</td><td className="px-5 text-right tabular-nums text-emerald-700">{fmtInr(n(d.received))}</td></tr>
               ))}</tbody>

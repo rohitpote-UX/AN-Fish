@@ -66,7 +66,7 @@ export function AttendanceGrid({ month, today, staff, marks }: { month: string; 
         <table className="w-full border-separate border-spacing-0 text-sm">
           <thead>
             <tr className="bg-[#F5F7FA]">
-              <th className="sticky left-0 z-10 min-w-[150px] bg-[#F5F7FA] px-3 py-2 text-left text-xs font-bold text-[#7A8794]">कर्मचारी</th>
+              <th className="sticky left-0 z-10 min-w-[150px] bg-[#F5F7FA] px-3 py-2 text-left text-xs font-semibold text-[#7A8794]">कर्मचारी</th>
               {days.map(({ d, n, wd }) => (
                 <th key={d} className={`px-0 py-1.5 text-center min-w-11 md:min-w-0 ${d === today ? "bg-[#0EA5A0]/15" : wd === 0 ? "bg-[#DC5252]/6" : ""}`}>
                   <span className={`block text-[10px] font-bold ${wd === 0 ? "text-[#DC5252]" : "text-[#7A8794]"}`}>{WEEK[wd]}</span>
@@ -123,7 +123,7 @@ export function AttendanceGrid({ month, today, staff, marks }: { month: string; 
           <div className="fixed inset-0 z-[60]" onClick={() => setPick(null)} />
           <div className="fixed z-[61] w-[220px] -translate-x-1/2 rounded-2xl bg-white p-2 shadow-2xl ring-1 ring-[#172B3A]/10"
             style={{ left: Math.min(Math.max(pick.x, 120), (typeof window !== "undefined" ? window.innerWidth : 1000) - 120), top: pick.y + 6 }}>
-            <p className="px-2 pb-1.5 pt-1 text-xs font-bold text-[#7A8794]">{pick.day.split("-").reverse().join("/")}</p>
+            <p className="px-2 pb-1.5 pt-1 text-xs font-semibold text-[#7A8794]">{pick.day.split("-").reverse().join("/")}</p>
             <div className="grid grid-cols-2 gap-1.5">
               {ORDER.map((k) => (
                 <button key={k} onClick={() => set(pick.id, pick.day, k)} className={`flex !min-h-0 h-10 items-center justify-center gap-1.5 rounded-xl text-sm font-extrabold ${S[k].cell} ${data[pick.id]?.[pick.day] === k ? "ring-2 ring-[#071D2B] ring-offset-1" : ""}`}>

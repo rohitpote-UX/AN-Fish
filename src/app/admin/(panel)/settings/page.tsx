@@ -17,7 +17,11 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
 
   const settings = await getBranchSettings(b.id);
   const short = (n: string) => n.replace(/^ए एन फिश वर्ल्ड\s*—\s*/, "");
-  const sample = sampleBill({ id: b.id, slug: b.slug, name: String(b.name), address: b.address, whatsapp: b.whatsapp });
+  // Preview with the branch's real fish and latest prices so the sample looks like a real bill
+  const [fr] = await db().query<RowDataPacket[]>(
+    `SELECT f.name_mr, f.name_en, COALESCE((SELECT sd.price_per_kg FROM stock_days sd WHERE sd.fish_id=f.id AND sd.branch_id=? AND sd.price_per_kg>0 ORDER BY sd.day DESC LIMIT 1),0) AS price
+     FROM fish_items f WHERE f.is_active=1 ORDER BY f.sort_order, f.id LIMIT 2`, [b.id]);
+  const sample = sampleBill({ id: b.id, slug: b.slug, name: String(b.name), address: b.address, whatsapp: b.whatsapp }, fr.map((x) => ({ mr: String(x.name_mr), en: String(x.name_en ?? x.name_mr), rate: Number(x.price) })));
   const base = await adminHref("/settings");
 
   return (

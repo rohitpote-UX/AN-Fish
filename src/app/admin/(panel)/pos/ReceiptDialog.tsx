@@ -139,7 +139,7 @@ export function ReceiptDialog({ bill, settings, onClose, primary, canCollect = f
       <div className="fixed inset-0 z-[60] grid place-items-center bg-black/60 p-4 print:hidden" onClick={onClose}>
         <div className="flex max-h-[96vh] w-full max-w-md flex-col overflow-hidden rounded-2xl bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
           <div className="flex items-center justify-between border-b border-[#172B3A]/10 px-5 py-3">
-            <h2 className="text-lg font-extrabold">बिल क्र. {cur.billNo} · {inr(cur.total)}</h2>
+            <h2 className="text-lg font-bold">बिल क्र. {cur.billNo} · {inr(cur.total)}</h2>
             <button onClick={onClose} aria-label="Close" className="grid size-10 place-items-center rounded-lg hover:bg-[#172B3A]/5"><X className="size-5" /></button>
           </div>
           <div className="min-h-[140px] flex-1 overflow-y-auto bg-[#E9EDF0] p-4">

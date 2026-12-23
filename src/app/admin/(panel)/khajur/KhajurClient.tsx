@@ -1,5 +1,7 @@
 "use client";
 
+import { ToastOn } from "@/components/admin/toast";
+
 import { useActionState, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Ban, CheckCircle2, Loader2, MapPin, MessageCircle, Pencil, Phone, Plus, Wallet, X } from "lucide-react";
@@ -93,7 +95,7 @@ function PayDialog({ id, total, paid, onClose }: { id: number; total: number; pa
       <div className="w-full max-w-sm rounded-[26px] bg-white p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between"><h3 className="text-lg font-extrabold">ऑर्डर #{id} — पैसे मिळाले</h3><button onClick={onClose} aria-label="Close" className="grid size-10 place-items-center rounded-full bg-[#F3F1EC]"><X className="size-5" /></button></div>
         <div className="grid grid-cols-3 gap-2">{(["cod", "upi", "cash"] as const).map((m) => <button key={m} onClick={() => setMode(m)} className={seg(mode === m)}>{m === "cod" ? "डिलिव्हरीवर रोख" : m === "upi" ? "UPI" : "दुकानात रोख"}</button>)}</div>
-        <label className="mt-3 block"><span className="mb-1 block text-xs font-bold text-[#7A8794]">मिळालेली एकूण रक्कम (₹){paid > 0 ? ` · आधी ${inr(paid)}` : ""}</span>
+        <label className="mt-3 block"><span className="mb-1 block text-xs font-semibold text-[#7A8794]">मिळालेली एकूण रक्कम (₹){paid > 0 ? ` · आधी ${inr(paid)}` : ""}</span>
           <input value={amt} onChange={(e) => setAmt(e.target.value.replace(/[^\d.]/g, ""))} inputMode="decimal" className="h-14 w-full rounded-xl border border-[#172B3A]/12 px-4 text-2xl font-extrabold tabular-nums outline-none focus:border-emerald-600" /></label>
         {err && <p className="mt-2 text-sm font-bold text-red-600">{err}</p>}
         <button disabled={busy} onClick={() => start(async () => { const r = await markKhajurPaidAction(id, mode, Number(amt) || 0); if (!r.ok) { setErr(r.error ?? ""); return; } router.refresh(); onClose(); })}
@@ -111,7 +113,7 @@ export function KhajurProductDialog({ p, onClose }: { p: KProductRow | null; onC
   const [st, action, pending] = useActionState<KState, FormData>(async (prev, f) => { const r = await saveKhajurProductAction(p?.id ?? null, prev, f); if (r.ok) onClose(); return r; }, {});
   const setPhoto = (f: File | null) => { if (!fileRef.current) return; const dt = new DataTransfer(); if (f) dt.items.add(f); fileRef.current.files = dt.files; };
   const inp = "h-12 w-full rounded-xl border border-[#172B3A]/12 bg-white px-3.5 text-base outline-none focus:border-[#B7791F] focus:ring-4 focus:ring-[#B7791F]/15";
-  const l = "mb-1.5 block text-xs font-bold text-[#7A8794]";
+  const l = "mb-1.5 block text-xs font-semibold text-[#7A8794]";
   return (
     <div className="fixed inset-0 z-[70] grid place-items-center bg-black/50 p-3" onClick={onClose}>
       <form action={action} className="max-h-[94vh] w-full max-w-xl overflow-y-auto rounded-[26px] bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
@@ -147,7 +149,7 @@ export function KhajurProducts({ products }: { products: KProductRow[] }) {
   return (
     <>
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-extrabold">खजूर प्रकार ({products.length})</h2>
+        <h2 className="text-lg font-bold">खजूर प्रकार ({products.length})</h2>
         <button onClick={() => setEdit("new")} className="flex h-12 items-center gap-2 rounded-xl bg-[#3B2414] px-5 font-extrabold text-white hover:bg-[#B7791F]"><Plus className="size-5" /> नवीन खजूर</button>
       </div>
       {products.length === 0 ? <p className="rounded-2xl bg-white p-12 text-center text-[#7A8794] ring-1 ring-[#172B3A]/8">अजून खजूर जोडलेले नाहीत. «नवीन खजूर» दाबा.</p> : (
@@ -181,7 +183,7 @@ export function KhajurProducts({ products }: { products: KProductRow[] }) {
 export function KhajurSettingsForm({ s }: { s: { whatsapp: string; deliveryCharge: number; freeAbove: number | null; deliveryNote: string; isOpen: boolean } }) {
   const [st, action, pending] = useActionState<KState, FormData>(saveKhajurSettingsAction, {});
   const inp = "h-11 w-full rounded-xl border border-[#172B3A]/12 bg-white px-3 outline-none focus:border-[#B7791F]";
-  const l = "mb-1 block text-xs font-bold text-[#7A8794]";
+  const l = "mb-1 block text-xs font-semibold text-[#7A8794]";
   return (
     <form action={action} className="grid gap-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#172B3A]/8 sm:grid-cols-2 lg:grid-cols-5">
       <label className="flex cursor-pointer items-center gap-3 rounded-xl bg-[#FBF6EE] px-3 lg:col-span-1"><input type="checkbox" name="isOpen" defaultChecked={s.isOpen} className="size-5 accent-[#B7791F]" /><span className="text-sm font-extrabold">ऑनलाइन ऑर्डर चालू</span></label>
@@ -191,7 +193,7 @@ export function KhajurSettingsForm({ s }: { s: { whatsapp: string; deliveryCharg
       <label className="block"><span className={l}>डिलिव्हरी माहिती</span><input name="deliveryNote" defaultValue={s.deliveryNote} maxLength={200} placeholder="उदा. कराड शहरात 24 तासांत" className={inp} /></label>
       <div className="flex flex-wrap items-center gap-3 sm:col-span-2 lg:col-span-5">
         <button disabled={pending} className="h-11 rounded-xl bg-[#3B2414] px-6 text-sm font-extrabold text-white hover:bg-[#B7791F]">{pending && <Loader2 className="mr-1 inline size-4 animate-spin" />}सेटिंग्ज सेव्ह करा</button>
-        {st.ok && <span className="text-sm font-bold text-emerald-700">{st.ok}</span>}{st.error && <span className="text-sm font-bold text-red-600">{st.error}</span>}
+        <ToastOn st={st} />{st.ok && <span className="text-sm font-bold text-emerald-700">{st.ok}</span>}{st.error && <span className="text-sm font-bold text-red-600">{st.error}</span>}
       </div>
     </form>
   );

@@ -28,7 +28,7 @@ export default async function SupplierStatement({ params }: { params: Promise<{ 
       <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-[#172B3A]/8">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div><h1 className="text-2xl font-extrabold">{sup.name}</h1><p className="text-sm text-[#7A8794]">{[sup.supplier_type, sup.phone, sup.address].filter(Boolean).join(" · ") || "—"}</p></div>
-          <div className="text-right"><p className="text-xs font-bold text-[#7A8794]">आपण देणे बाकी</p><p className={`text-3xl font-extrabold tabular-nums ${owed > 0 ? "text-[#DC5252]" : "text-[#16A36A]"}`}>{fmtInr(owed)}</p></div>
+          <div className="text-right"><p className="text-xs font-semibold text-[#7A8794]">आपण देणे बाकी</p><p className={`text-3xl font-extrabold tabular-nums ${owed > 0 ? "text-[#DC5252]" : "text-[#16A36A]"}`}>{fmtInr(owed)}</p></div>
         </div>
         {Number(sup.opening_balance) > 0 && !scoped && <p className="mt-2 text-xs text-[#7A8794]">यात आधीची बाकी {fmtInr(Number(sup.opening_balance))} समाविष्ट.</p>}
         <div className="mt-5 border-t border-[#172B3A]/8 pt-5"><PaySupplierForm supplierId={id} /></div>

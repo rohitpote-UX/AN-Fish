@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { shortBranch } from "@/lib/branchName";
 import { ChevronRight, Plus, Store } from "lucide-react";
 import type { RowDataPacket } from "mysql2";
 import { db } from "@/lib/db";
@@ -40,7 +41,7 @@ export default async function BranchesPage() {
               <Link href={await adminHref(`/branches/${b.id}`)} className="flex min-w-0 items-center gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#071C2C]/10 transition hover:ring-[#0EA5A0]">
                 <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#0EA5A0]/12 text-[#0EA5A0]"><Store className="size-6" /></span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-extrabold">{b.name}</span>
+                  <span className="block truncate font-extrabold">{shortBranch(b.name)}</span>
                   <span className="mt-0.5 block text-sm text-[#071C2C]/60">
                     {b.is_active ? "सुरू" : "बंद"} · आज {b.available_fish} प्रकार उपलब्ध · {Number(b.total_kg).toFixed(1)} kg
                   </span>

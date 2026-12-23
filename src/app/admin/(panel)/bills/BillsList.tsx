@@ -67,7 +67,7 @@ export function BillsList({ bills, settings, canVoid, showBranch, canCollect = f
           <>
             {/* desktop: table */}
             <table className="hidden w-full text-left text-sm md:table">
-              <thead><tr className="bg-[#F5F7FA] text-xs font-bold text-[#7A8794]"><th className="px-4 py-3">बिल क्र.</th><th className="px-3">वेळ</th>{showBranch && <th className="px-3">शाखा</th>}<th className="px-3">माल</th><th className="px-3 text-right">रक्कम</th><th className="px-3">पेमेंट</th><th className="px-4" /></tr></thead>
+              <thead><tr className="bg-[#F5F7FA] text-xs font-semibold text-[#7A8794]"><th className="px-4 py-3">बिल क्र.</th><th className="px-3">वेळ</th>{showBranch && <th className="px-3">शाखा</th>}<th className="px-3">माल</th><th className="px-3 text-right">रक्कम</th><th className="px-3">पेमेंट</th><th className="px-4" /></tr></thead>
               <tbody>
                 {shown.map((b) => (
                   <tr key={b.id} className={`border-t border-[#172B3A]/6 align-middle hover:bg-[#F7F9FA] ${b.isVoid ? "opacity-55" : ""}`}>

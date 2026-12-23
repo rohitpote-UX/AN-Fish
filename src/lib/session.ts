@@ -18,18 +18,21 @@ function key() {
   return new TextEncoder().encode(s);
 }
 
-export async function createSession(s: Session) {
+const REMEMBER_AGE = 60 * 60 * 24 * 30; // 30 days («मला लक्षात ठेवा»)
+
+export async function createSession(s: Session, remember = false) {
+  const age = remember ? REMEMBER_AGE : MAX_AGE;
   const token = await new SignJWT({ ...s })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
-    .setExpirationTime(`${MAX_AGE}s`)
+    .setExpirationTime(`${age}s`)
     .sign(key());
   (await cookies()).set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: MAX_AGE,
+    maxAge: age,
   });
 }
 

@@ -75,7 +75,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
   const kpi = (Icon: typeof Users, label: string, value: string, sub: string, tone: string) => (
     <div className="flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#172B3A]/8">
       <span className="grid size-12 shrink-0 place-items-center rounded-2xl" style={{ background: `${tone}18`, color: tone }}><Icon className="size-6" /></span>
-      <div className="min-w-0"><p className="text-xs font-bold text-[#7A8794]">{label}</p><p className="text-2xl font-extrabold tabular-nums">{value}</p><p className="truncate text-xs text-[#7A8794]">{sub}</p></div>
+      <div className="min-w-0"><p className="text-xs font-semibold text-[#7A8794]">{label}</p><p className="text-2xl font-extrabold tabular-nums">{value}</p><p className="truncate text-xs text-[#7A8794]">{sub}</p></div>
     </div>
   );
 
@@ -102,7 +102,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
       {/* attendance */}
       <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-[#172B3A]/8">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="flex items-center gap-2 text-lg font-extrabold"><CalendarCheck className="size-5 text-[#0EA5A0]" /> हजेरी <span className="text-sm font-semibold text-[#7A8794]">· {day.split("-").reverse().join("/")}</span></h2>
+          <h2 className="flex items-center gap-2 text-lg font-bold"><CalendarCheck className="size-5 text-[#0EA5A0]" /> हजेरी <span className="text-sm font-semibold text-[#7A8794]">· {day.split("-").reverse().join("/")}</span></h2>
           <div className="flex flex-wrap items-center gap-2">
             {active.length > 0 && <MarkAllPresent branchId={b.id} day={day} pending={unmarked} />}
             <form action={base} className="flex items-center gap-2">
@@ -128,7 +128,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
       {/* month register */}
       <section id="register" className="scroll-mt-20 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-[#172B3A]/8">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="flex items-center gap-2 text-lg font-extrabold"><CalendarDays className="size-5 text-[#0EA5A0]" /> महिन्याचे हजेरी पत्रक</h2>
+          <h2 className="flex items-center gap-2 text-lg font-bold"><CalendarDays className="size-5 text-[#0EA5A0]" /> महिन्याचे हजेरी पत्रक</h2>
           <div className="flex items-center gap-1 rounded-2xl bg-[#F5F7FA] p-1">
             <Link href={regHref(shiftMonth(regMonth, -1))} aria-label="मागील महिना" className="grid size-10 place-items-center rounded-xl hover:bg-white"><ChevronLeft className="size-5" /></Link>
             <span className="min-w-[150px] text-center font-extrabold">{monthMr(regMonth)}</span>
@@ -142,7 +142,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
 
       {/* salary cards */}
       <section>
-        <h2 className="mb-3 text-lg font-extrabold">पगार खाते — {monthMr(month)}</h2>
+        <h2 className="mb-3 text-lg font-bold">पगार खाते — {monthMr(month)}</h2>
         {active.length === 0 ? null : (
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 [&>*]:min-w-0">
             {active.map((x) => {
@@ -205,7 +205,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
 
       {/* history */}
       <section className="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-[#172B3A]/8">
-        <div className="flex items-center justify-between px-5 pt-5"><h2 className="text-lg font-extrabold">पगार / उचल — कधी किती दिले</h2><span className="text-xs font-semibold text-[#7A8794]">शेवटच्या 60 नोंदी</span></div>
+        <div className="flex items-center justify-between px-5 pt-5"><h2 className="text-lg font-bold">पगार / उचल — कधी किती दिले</h2><span className="text-xs font-semibold text-[#7A8794]">शेवटच्या 60 नोंदी</span></div>
         {history.length === 0 ? <p className="p-10 text-center text-[#7A8794]">अजून पगार किंवा उचल दिलेली नाही.</p> : (
           <ul className="mt-3 divide-y divide-[#172B3A]/6">
             {history.map((h) => {

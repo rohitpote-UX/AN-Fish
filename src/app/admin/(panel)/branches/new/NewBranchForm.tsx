@@ -21,7 +21,7 @@ export function NewBranchForm() {
   return (
     <form action={action} className="space-y-8">
       <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#071C2C]/10 sm:p-6">
-        <h2 className="mb-4 text-lg font-extrabold">शाखेची माहिती</h2>
+        <h2 className="mb-4 text-lg font-bold">शाखेची माहिती</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <F label="शाखेचे नाव"><input name="name" required className={inp} placeholder="ए एन फिश वर्ल्ड — कराड" /></F>
           <F label="स्लग (URL)" hint="फक्त इंग्रजी लहान अक्षरे आणि '-'"><input name="slug" required className={inp} placeholder="karad-hq" /></F>
@@ -35,7 +35,7 @@ export function NewBranchForm() {
       </section>
 
       <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#071C2C]/10 sm:p-6">
-        <h2 className="mb-1 text-lg font-extrabold">शाखा अ‍ॅडमिन लॉगिन</h2>
+        <h2 className="mb-1 text-lg font-bold">शाखा अ‍ॅडमिन लॉगिन</h2>
         <p className="mb-4 text-sm text-[#071C2C]/55">हा लॉगिन फक्त याच शाखेचा स्टॉक, भाव आणि ऑर्डर्स पाहू शकेल.</p>
         <div className="grid gap-4 sm:grid-cols-2">
           <F label="लॉगिन आयडी (मोबाईल / ईमेल)"><input name="loginId" required autoComplete="off" className={inp} /></F>

@@ -1,5 +1,7 @@
 "use client";
 
+import { ToastOn } from "@/components/admin/toast";
+
 import { useActionState, useState } from "react";
 import { Pencil, Plus } from "lucide-react";
 import { createCategoryAction, createProductAction, toggleProductAction, updateProductAction, type PState } from "./actions";
@@ -8,7 +10,7 @@ const inp = "h-11 w-full rounded-lg border border-[#172B3A]/15 bg-white px-3 out
 export type Cat = { slug: string; nameMr: string };
 
 function Msg({ st }: { st: PState }) {
-  return <>{st.ok && <span className="text-sm font-bold text-[#16A36A]">{st.ok}</span>}{st.error && <span role="alert" className="text-sm font-bold text-[#DC5252]">{st.error}</span>}</>;
+  return <><ToastOn st={st} />{st.ok && <span className="text-sm font-bold text-[#16A36A]">{st.ok}</span>}{st.error && <span role="alert" className="text-sm font-bold text-[#DC5252]">{st.error}</span>}</>;
 }
 
 export function NewProductForm({ cats }: { cats: Cat[] }) {

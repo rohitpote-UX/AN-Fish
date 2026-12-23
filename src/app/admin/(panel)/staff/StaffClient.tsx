@@ -1,5 +1,7 @@
 "use client";
 
+import { ToastOn } from "@/components/admin/toast";
+
 import { useActionState, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCheck, CheckCircle2, Loader2, MessageCircle, Pencil, Plus, Trash2, UserMinus, UserPlus, Wallet, X } from "lucide-react";
@@ -7,9 +9,9 @@ import { KIND_LABEL, MODE_LABEL, slipText, waLink, type Kind } from "@/lib/staff
 import { createStaffAction, deleteStaffPaymentAction, markAllPresentAction, markAttendanceAction, payStaffAction, toggleStaffAction, updateStaffAction, type StState } from "./actions";
 
 const inp = "h-12 w-full rounded-xl border border-[#172B3A]/12 bg-white px-3.5 text-base outline-none focus:border-[#0EA5A0] focus:ring-4 focus:ring-[#0EA5A0]/15";
-const l = "mb-1.5 block text-xs font-bold text-[#7A8794]";
+const l = "mb-1.5 block text-xs font-semibold text-[#7A8794]";
 const inr = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
-const Msg = ({ st }: { st: StState }) => <>{st.ok && <span className="text-sm font-bold text-[#16A36A]">{st.ok}</span>}{st.error && <span role="alert" className="text-sm font-bold text-[#DC5252]">{st.error}</span>}</>;
+const Msg = ({ st }: { st: StState }) => <><ToastOn st={st} />{st.ok && <span className="text-sm font-bold text-[#16A36A]">{st.ok}</span>}{st.error && <span role="alert" className="text-sm font-bold text-[#DC5252]">{st.error}</span>}</>;
 
 const COLORS = ["#0EA5A0", "#3B82C4", "#E9A23B", "#8B5CF6", "#DC5252", "#16A36A", "#0F766E", "#C2410C"];
 export function Avatar({ id, name, size = 44 }: { id: number; name: string; size?: number }) {

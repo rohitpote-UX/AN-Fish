@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { shortBranch } from "@/lib/branchName";
 import { ArrowLeftRight } from "lucide-react";
 import { EmptyState } from "@/components/admin/EmptyState";
 import type { RowDataPacket } from "mysql2";
@@ -81,7 +82,7 @@ export default async function TransfersPage({ searchParams }: { searchParams: Pr
 
       {transit.length > 0 && (
         <section className="rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200">
-          <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold text-amber-900"><Truck className="size-5" /> वाटेत असलेला माल ({transit.length})</h2>
+          <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-amber-900"><Truck className="size-5" /> वाटेत असलेला माल ({transit.length})</h2>
           <ul className="space-y-2">
             {transit.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white p-3 ring-1 ring-amber-200">
@@ -98,7 +99,7 @@ export default async function TransfersPage({ searchParams }: { searchParams: Pr
       )}
 
       <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#172B3A]/8">
-        <h2 className="mb-4 text-lg font-extrabold">माल पाठवा <span className="text-sm font-semibold text-[#7A8794]">· {today}</span></h2>
+        <h2 className="mb-4 text-lg font-bold">माल पाठवा <span className="text-sm font-semibold text-[#7A8794]">· {today}</span></h2>
         {opts.length < 2 ? <p className="text-[#7A8794]">हस्तांतरणासाठी किमान दोन चालू शाखा लागतात.</p> : (
           <TransferForm fish={fish.map((f) => ({ id: f.id, name: f.name_mr }))} branches={opts} fromOptions={fromOptions} left={left} isHead={isHead} />
         )}
@@ -116,16 +117,16 @@ export default async function TransfersPage({ searchParams }: { searchParams: Pr
         </div>
         {isHead && (
           <div className="flex flex-wrap items-center gap-2 border-t border-[#172B3A]/8 pt-3">
-            <span className="mr-1 text-xs font-bold text-[#7A8794]">शाखा:</span>
+            <span className="mr-1 text-xs font-semibold text-[#7A8794]">शाखा:</span>
             <Link href={q({ branch: null })} className={chip(!branchFilter)}>सर्व</Link>
-            {opts.map((b) => <Link key={b.id} href={q({ branch: String(b.id) })} className={chip(branchFilter === b.id)}>{b.name}</Link>)}
+            {opts.map((b) => <Link key={b.id} href={q({ branch: String(b.id) })} className={chip(branchFilter === b.id)}>{shortBranch(b.name)}</Link>)}
           </div>
         )}
       </section>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         {[["हस्तांतरणे", String(live.length)], [scope ? "पाठवलेला माल" : "एकूण पाठवलेला माल", fmtKg(sentKg)], [scope ? "मिळालेला माल" : "एकूण मिळालेला माल", fmtKg(recvKg)]].map(([a, b]) => (
-          <div key={a} className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#172B3A]/8"><p className="text-xs font-bold text-[#7A8794]">{a}</p><p className="mt-1 text-2xl font-extrabold tabular-nums">{b}</p></div>
+          <div key={a} className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#172B3A]/8"><p className="text-xs font-semibold text-[#7A8794]">{a}</p><p className="mt-1 text-2xl font-extrabold tabular-nums">{b}</p></div>
         ))}
       </div>
 
@@ -133,7 +134,7 @@ export default async function TransfersPage({ searchParams }: { searchParams: Pr
         {rows.length === 0 ? <EmptyState icon={ArrowLeftRight} title="या कालावधीत हस्तांतरण नाही" text="शाखांमध्ये माल पाठवल्यावर इथे दिसेल." /> : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead><tr className="bg-[#F5F7FA] text-xs font-bold text-[#7A8794]"><th className="px-4 py-3">#</th><th>पाठवले</th><th>कडून → कडे</th><th>माल</th><th className="px-3 text-right">एकूण</th><th className="px-3">स्थिती</th><th /></tr></thead>
+              <thead><tr className="bg-[#F5F7FA] text-xs font-semibold text-[#7A8794]"><th className="px-4 py-3">#</th><th>पाठवले</th><th>कडून → कडे</th><th>माल</th><th className="px-3 text-right">एकूण</th><th className="px-3">स्थिती</th><th /></tr></thead>
               <tbody>
                 {rows.map((r) => {
                   const [label, cls] = STATUS[r.status] ?? [r.status, ""];

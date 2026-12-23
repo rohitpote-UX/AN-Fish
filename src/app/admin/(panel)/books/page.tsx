@@ -79,7 +79,7 @@ export default async function BooksPage({ searchParams }: { searchParams: Promis
         </div>
         {!noBranch && (
           <div className="flex flex-wrap items-center gap-2 border-t border-[#172B3A]/8 pt-3">
-            <span className="mr-1 text-xs font-bold text-[#7A8794]">शाखा:</span>
+            <span className="mr-1 text-xs font-semibold text-[#7A8794]">शाखा:</span>
             <Link href={`${base}?${qs({ branch: null })}`} className={chip(!branchId)}>संपूर्ण कंपनी</Link>
             {branches.map((b) => <Link key={b.id} href={`${base}?${qs({ branch: String(b.id) })}`} className={chip(branchId === b.id)}>{short(b.name)}</Link>)}
           </div>
@@ -87,7 +87,7 @@ export default async function BooksPage({ searchParams }: { searchParams: Promis
         {tab === "ledger" && report?.accounts && (
           <form action={base} className="flex flex-wrap items-center gap-2 border-t border-[#172B3A]/8 pt-3">
             <input type="hidden" name="b" value="ledger" />{preset ? <input type="hidden" name="range" value={preset.id} /> : <><input type="hidden" name="from" value={from} /><input type="hidden" name="to" value={to} /></>}{branchId && <input type="hidden" name="branch" value={branchId} />}
-            <span className="text-xs font-bold text-[#7A8794]">खाते:</span>
+            <span className="text-xs font-semibold text-[#7A8794]">खाते:</span>
             <select name="acc" defaultValue={report.selected} className="h-10 min-w-[260px] rounded-lg border border-[#172B3A]/15 px-3 text-sm font-semibold">
               {report.accounts.map((a) => <option key={a.code} value={a.code}>{a.name}</option>)}
             </select>
@@ -111,7 +111,7 @@ function BookView({ report, from, to, branch, excel, isBalance }: { report: Book
         <p className="text-sm">{isBalance ? "" : `कालावधी: ${from.split("-").reverse().join("/")} ते ${to.split("-").reverse().join("/")} · `}शाखा: {branch}</p>
       </div>
       <div className="flex flex-wrap items-stretch gap-3">
-        {report.summary.map((x) => <div key={x.label} className="min-w-[150px] flex-1 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#172B3A]/8"><p className="text-xs font-bold text-[#7A8794]">{x.label}</p><p className="mt-1 text-xl font-extrabold tabular-nums">{x.value}</p></div>)}
+        {report.summary.map((x) => <div key={x.label} className="min-w-[150px] flex-1 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#172B3A]/8"><p className="text-xs font-semibold text-[#7A8794]">{x.label}</p><p className="mt-1 text-xl font-extrabold tabular-nums">{x.value}</p></div>)}
         <div className="flex items-center gap-2 print:hidden">
           <a href={excel} className="flex h-11 items-center gap-2 rounded-xl bg-[#16A36A] px-4 text-sm font-bold text-white hover:brightness-110"><Download className="size-4" /> Excel</a>
           <PrintButton />
@@ -119,7 +119,7 @@ function BookView({ report, from, to, branch, excel, isBalance }: { report: Book
       </div>
       {report.warnings?.map((w) => <p key={w} className="flex items-start gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900 ring-1 ring-amber-200 print:hidden"><AlertTriangle className="mt-0.5 size-4 shrink-0" />{w}</p>)}
       <Table r={report} />
-      {report.extra?.map((x) => <div key={x.id} className="space-y-2"><h2 className="pt-2 text-lg font-extrabold">{x.title}</h2><Table r={x} /></div>)}
+      {report.extra?.map((x) => <div key={x.id} className="space-y-2"><h2 className="pt-2 text-lg font-bold">{x.title}</h2><Table r={x} /></div>)}
     </>
   );
 }
@@ -137,7 +137,7 @@ function Table({ r }: { r: BookReport | { columns: BookReport["columns"]; rows: 
   return (
     <div className="overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-[#172B3A]/8 print:shadow-none print:ring-0">
       <table className="w-full text-left text-sm">
-        <thead><tr className="bg-[#F5F7FA] text-xs font-bold text-[#7A8794]">{r.columns.map((c) => <th key={c.key} className={`px-3 py-2.5 ${c.kind === "inr" || c.kind === "kg" || c.kind === "int" ? "text-right" : ""}`}>{c.label}</th>)}</tr></thead>
+        <thead><tr className="bg-[#F5F7FA] text-xs font-semibold text-[#7A8794]">{r.columns.map((c) => <th key={c.key} className={`px-3 py-2.5 ${c.kind === "inr" || c.kind === "kg" || c.kind === "int" ? "text-right" : ""}`}>{c.label}</th>)}</tr></thead>
         <tbody>
           {r.rows.map((row, i) => (
             <tr key={i} className={`border-t border-[#172B3A]/6 ${style(row._style)}`}>
@@ -162,11 +162,11 @@ async function Vouchers({ today }: { today: string }) {
     <div className="space-y-4">
       <VoucherForm accounts={accounts} branches={[...ctx.branches].map(([id, name]) => ({ id, name }))} today={today} />
       <section className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-[#172B3A]/8">
-        <h2 className="px-5 pt-4 text-lg font-extrabold">हाताने केलेल्या नोंदी</h2>
+        <h2 className="px-5 pt-4 text-lg font-bold">हाताने केलेल्या नोंदी</h2>
         <p className="px-5 text-xs text-[#7A8794]">बिले, खरेदी, खर्च, पगार इ. च्या नोंदी आपोआप होतात — त्या इथे दिसत नाहीत (रोजकीर्द मध्ये दिसतात).</p>
         {vs.length === 0 ? <p className="p-8 text-center text-[#7A8794]">अजून नोंद नाही. सुरुवात «सुरुवातीची शिल्लक (Tally मधून)» ने करा.</p> : (
           <table className="mt-3 w-full text-sm">
-            <thead><tr className="bg-[#F5F7FA] text-xs font-bold text-[#7A8794]"><th className="px-5 py-2.5 text-left">#</th><th className="text-left">तारीख</th><th className="text-left">प्रकार</th><th className="text-left">खाती</th><th className="px-3 text-right">रक्कम</th><th /></tr></thead>
+            <thead><tr className="bg-[#F5F7FA] text-xs font-semibold text-[#7A8794]"><th className="px-5 py-2.5 text-left">#</th><th className="text-left">तारीख</th><th className="text-left">प्रकार</th><th className="text-left">खाती</th><th className="px-3 text-right">रक्कम</th><th /></tr></thead>
             <tbody>{vs.map((v) => {
               const lines = ls.filter((l) => l.voucher_id === v.id);
               return (

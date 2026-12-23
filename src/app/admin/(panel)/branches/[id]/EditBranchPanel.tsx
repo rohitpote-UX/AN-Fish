@@ -1,5 +1,7 @@
 "use client";
 
+import { ToastOn } from "@/components/admin/toast";
+
 import { useActionState, useState } from "react";
 import { Pencil } from "lucide-react";
 import { updateBranchAction, type EState } from "../edit-actions";
@@ -22,7 +24,7 @@ export function EditBranchPanel({ branchId, b }: { branchId: number; b: { name: 
           <label className="block"><span className="mb-1 block text-xs font-semibold text-[#071C2C]/60">Longitude</span><input name="lng" defaultValue={b.lng} inputMode="decimal" className={inp} /></label>
           <div className="flex items-center gap-3 sm:col-span-2">
             <button disabled={pending} className="h-11 rounded-lg bg-[#071C2C] px-5 text-sm font-bold text-white hover:bg-[#0EA5A0]">सेव्ह करा</button>
-            {st.ok && <span className="text-sm font-bold text-[#0EA5A0]">{st.ok}</span>}
+            <ToastOn st={st} />{st.ok && <span className="text-sm font-bold text-[#0EA5A0]">{st.ok}</span>}
             {st.error && <span role="alert" className="text-sm font-bold text-red-600">{st.error}</span>}
           </div>
         </form>
