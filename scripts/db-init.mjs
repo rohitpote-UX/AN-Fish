@@ -482,7 +482,7 @@ CREATE TABLE IF NOT EXISTS khajur_order_items (
 ) ENGINE=InnoDB;
 CREATE TABLE IF NOT EXISTS khajur_settings (
   id TINYINT PRIMARY KEY,
-  whatsapp VARCHAR(20) NOT NULL DEFAULT '919604960598',
+  whatsapp VARCHAR(20) NOT NULL DEFAULT '918180053033',
   delivery_charge DECIMAL(8,2) NOT NULL DEFAULT 0,
   free_above DECIMAL(10,2) NULL,              -- free delivery when the order is at least this much
   delivery_note VARCHAR(200) NULL,
@@ -548,7 +548,7 @@ await conn.query(
 if (process.argv.includes("--demo")) {
   const src = readFileSync("src/data/branches.ts", "utf8");
   const geo = readFileSync("src/data/branchGeo.ts", "utf8");
-  const wa = (process.env.DEMO_WHATSAPP || "919604960598");
+  const wa = (process.env.DEMO_WHATSAPP || "918180053033");
   const bRe = /slug:\s*"([^"]+)",\s*nameMr:\s*"([^"]+)"[\s\S]*?addressMr:\s*"([^"]+)"[\s\S]*?hoursMr:\s*"([^"]+)"/g;
   const demo = ["karad-hq", "karad-kolhapur-naka", "satara-guruwar-peth"];
   for (const m of src.matchAll(bRe)) {

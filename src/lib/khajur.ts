@@ -21,7 +21,7 @@ export async function getKhajurSettings(): Promise<KhajurSettings> {
   const [r] = await db().query<RowDataPacket[]>("SELECT * FROM khajur_settings WHERE id=1");
   const x = r[0] ?? {};
   return {
-    whatsapp: String(x.whatsapp ?? "919604960598").replace(/\D/g, ""), deliveryCharge: Number(x.delivery_charge ?? 0),
+    whatsapp: String(x.whatsapp ?? "918180053033").replace(/\D/g, ""), deliveryCharge: Number(x.delivery_charge ?? 0),
     freeAbove: x.free_above === null || x.free_above === undefined ? null : Number(x.free_above), deliveryNote: x.delivery_note ?? "", isOpen: x.is_open === undefined ? true : !!x.is_open,
   };
 }
