@@ -6,6 +6,9 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { canAccessBranch, requireSession, todayIST } from "@/lib/adminAuth";
 import { checkFishImage, storeFishImage } from "@/lib/fishImage";
+import { lockBranch } from "@/lib/branchLock";
+import { STALE_PAGE } from "@/lib/stalePage";
+import { mergeStock, type StockField, type StockVals } from "./stock-editor/merge";
 
 const Row = z.object({
   fishId: z.coerce.number().int().positive(),
@@ -16,32 +19,46 @@ const Row = z.object({
   soldOut: z.boolean(),
 });
 
-export type SaveState = { ok?: boolean; error?: string; at?: string };
+export type SaveState = { ok?: boolean; error?: string; at?: string; conflicts?: { fishId: number; field: StockField }[] };
+
+const FIELD_MR: Record<StockField, string> = { price: "भाव", opening: "सुरुवात", added: "नवीन आवक", closing: "क्लोजिंग", soldOut: "विक्रीसाठी" };
 
 export async function saveStockAction(branchId: number, _p: SaveState, form: FormData): Promise<SaveState> {
   const s = await requireSession();
   if (!canAccessBranch(s, branchId)) return { error: "या शाखेला परवानगी नाही" };
 
-  const rows = [];
-  for (const id of form.getAll("fishId").map(String)) {
+  // A sheet left open overnight still holds yesterday's numbers.
+  if (form.get("day") !== todayIST()) { revalidatePath("/admin", "layout"); return { error: STALE_PAGE }; }
+
+  // `seen_…` fields carry what the screen showed before the user typed, so we can tell their changes from stale numbers.
+  const read = (id: string, pre: string) => {
     const parsed = Row.safeParse({
       fishId: id,
-      price: form.get(`price_${id}`) || 0,
-      opening: form.get(`opening_${id}`) || 0,
-      added: form.get(`added_${id}`) || 0,
-      closing: String(form.get(`closing_${id}`) ?? ""),
-      soldOut: form.get(`soldOut_${id}`) === "on",
+      price: form.get(`${pre}price_${id}`) || 0,
+      opening: form.get(`${pre}opening_${id}`) || 0,
+      added: form.get(`${pre}added_${id}`) || 0,
+      closing: String(form.get(`${pre}closing_${id}`) ?? ""),
+      soldOut: form.get(`${pre}soldOut_${id}`) === "on",
     });
-    if (!parsed.success) return { error: "कृपया योग्य आकडे टाका (० किंवा जास्त)" };
-    rows.push(parsed.data);
+    if (!parsed.success) return null;
+    const { fishId, closing, ...rest } = parsed.data;
+    return { fishId, vals: { ...rest, closing: closing === "" ? null : closing } satisfies StockVals };
+  };
+  const input: { fishId: number; mine: StockVals; seen: StockVals }[] = [];
+  for (const id of form.getAll("fishId").map(String)) {
+    if (!form.has(`seen_price_${id}`)) return { error: "पेज जुने झाले आहे. पेज रिफ्रेश करून पुन्हा सेव्ह करा." };
+    const mine = read(id, ""), seen = read(id, "seen_");
+    if (!mine || !seen) return { error: "कृपया योग्य आकडे टाका (० किंवा जास्त)" };
+    input.push({ fishId: mine.fishId, mine: mine.vals, seen: seen.vals });
   }
 
   const day = todayIST();
   const conn = await db().getConnection();
   try {
     await conn.beginTransaction();
+    await lockBranch(conn, branchId);
     const [prevRows] = await conn.query<RowDataPacket[]>(
-      "SELECT fish_id, price_per_kg, opening_kg, added_kg, transfer_kg, closing_kg FROM stock_days WHERE branch_id=? AND day=? FOR UPDATE",
+      "SELECT fish_id, price_per_kg, opening_kg, added_kg, transfer_kg, closing_kg, sold_out FROM stock_days WHERE branch_id=? AND day=? FOR UPDATE",
       [branchId, day],
     );
     const prev = new Map(prevRows.map((r) => [r.fish_id as number, r]));
@@ -50,19 +67,46 @@ export async function saveStockAction(branchId: number, _p: SaveState, form: For
       [branchId, day],
     );
     const waste = new Map(wRows.map((r) => [r.fish_id as number, Number(r.q)]));
+    const [bRows] = await conn.query<RowDataPacket[]>(
+      "SELECT bi.fish_id, SUM(bi.qty_kg) AS q FROM bill_items bi JOIN bills bl ON bl.id=bi.bill_id WHERE bl.branch_id=? AND bl.bill_day=? AND bl.is_void=0 GROUP BY bi.fish_id",
+      [branchId, day],
+    );
+    const billed = new Map(bRows.map((r) => [r.fish_id as number, Number(r.q)]));
     const [names] = await conn.query<RowDataPacket[]>("SELECT id, name_mr FROM fish_items");
     const nameOf = new Map(names.map((n) => [n.id as number, n.name_mr as string]));
+
+    // Keep changes made elsewhere (purchases, another device) since this sheet was opened.
+    const conflicts: NonNullable<SaveState["conflicts"]> = [];
+    const rows = input.map(({ fishId, mine, seen }) => {
+      const p = prev.get(fishId);
+      const now: StockVals | null = p ? { price: Number(p.price_per_kg), opening: Number(p.opening_kg), added: Number(p.added_kg), closing: p.closing_kg === null ? null : Number(p.closing_kg), soldOut: !!p.sold_out } : null;
+      const m = mergeStock(mine, seen, now);
+      for (const field of m.conflicts) conflicts.push({ fishId, field });
+      return { fishId, ...m.vals };
+    });
+    if (conflicts.length) {
+      await conn.rollback();
+      revalidatePath("/admin", "layout"); // send the current numbers back with this response
+      const list = conflicts.slice(0, 3).map((c) => `${nameOf.get(c.fishId)} (${FIELD_MR[c.field]})`).join(", ");
+      return { conflicts, error: `${list}${conflicts.length > 3 ? ` +${conflicts.length - 3}` : ""}: तुम्ही भरत असताना हा आकडा दुसरीकडून बदलला. आता नवीन आकडा दिसत आहे — तपासा आणि पुन्हा सेव्ह करा.` };
+    }
 
     // Never allow negative stock: closing can't exceed opening + arrivals ± transfers − wastage.
     for (const r of rows) {
       const max = r.opening + r.added + Number(prev.get(r.fishId)?.transfer_kg ?? 0) - (waste.get(r.fishId) ?? 0);
-      if (r.closing !== "" && r.closing > max + 1e-9) {
+      if (r.closing !== null && r.closing > max + 1e-9) {
         await conn.rollback();
         return { error: `${nameOf.get(r.fishId)}: क्लोजिंग स्टॉक (${r.closing} kg) सुरुवात + आवक ± हस्तांतरण − वाया गेलेला माल (${max.toFixed(2)} kg) पेक्षा जास्त असू शकत नाही` };
       }
       if (r.opening + r.added + Number(prev.get(r.fishId)?.transfer_kg ?? 0) < -1e-9) {
         await conn.rollback();
         return { error: `${nameOf.get(r.fishId)}: दुसऱ्या शाखेला पाठवलेला माल वजा केल्यावर स्टॉक शून्यापेक्षा कमी होतो. सुरुवात / आवक तपासा.` };
+      }
+      // Lowering opening / arrivals can't go below what is already sold on bills or wasted.
+      const p = prev.get(r.fishId), used = (waste.get(r.fishId) ?? 0) + (billed.get(r.fishId) ?? 0);
+      if (p && r.opening + r.added < Number(p.opening_kg) + Number(p.added_kg) - 1e-9 && max - (billed.get(r.fishId) ?? 0) < -1e-9) {
+        await conn.rollback();
+        return { error: `${nameOf.get(r.fishId)}: ${used.toFixed(2)} kg आधीच विकले / वाया गेले आहे, म्हणून स्टॉक त्यापेक्षा कमी करता येत नाही. सुरुवात / आवक तपासा.` };
       }
     }
 
@@ -76,17 +120,16 @@ export async function saveStockAction(branchId: number, _p: SaveState, form: For
 
     for (const r of rows) {
       const p = prev.get(r.fishId);
-      const closing = r.closing === "" ? null : r.closing;
       await log(r.fishId, "price", p ? Number(p.price_per_kg) : 0, r.price);
       await log(r.fishId, "opening", p ? Number(p.opening_kg) : 0, r.opening);
       await log(r.fishId, "arrival", p ? Number(p.added_kg) : 0, r.added);
-      await log(r.fishId, "closing", p && p.closing_kg !== null ? Number(p.closing_kg) : null, closing);
+      await log(r.fishId, "closing", p && p.closing_kg !== null ? Number(p.closing_kg) : null, r.closing);
       await conn.query(
         `INSERT INTO stock_days (branch_id, fish_id, day, price_per_kg, opening_kg, added_kg, closing_kg, sold_out, updated_by)
          VALUES (?,?,?,?,?,?,?,?,?)
          ON DUPLICATE KEY UPDATE price_per_kg=VALUES(price_per_kg), opening_kg=VALUES(opening_kg),
            added_kg=VALUES(added_kg), closing_kg=VALUES(closing_kg), sold_out=VALUES(sold_out), updated_by=VALUES(updated_by)`,
-        [branchId, r.fishId, day, r.price, r.opening, r.added, closing, r.soldOut ? 1 : 0, s.uid],
+        [branchId, r.fishId, day, r.price, r.opening, r.added, r.closing, r.soldOut ? 1 : 0, s.uid],
       );
     }
     await conn.commit();

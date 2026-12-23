@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import { MessageCircle, ShoppingBag, Sparkles, Check, Phone } from "lucide-react";
 import { Branch } from "@/types";
 
@@ -9,6 +10,8 @@ export interface LiveFishOption {
   nameMr: string;
   nameEn: string;
   rate: string;
+  /** ₹ per kg as a number (live prices only) */
+  price?: number;
 }
 
 interface BranchOrderCalculatorProps {
@@ -53,6 +56,7 @@ export function BranchOrderCalculator({ branch, locale, liveFish, whatsapp, save
   const isMarathi = locale === "mr";
   const isHindi = locale === "hi";
 
+  const router = useRouter();
   const [selectedFish, setSelectedFish] = useState<LiveFishOption>(fishOptions[0]);
   const [selectedWeight, setSelectedWeight] = useState(WEIGHT_OPTIONS[1]);
   const [selectedCut, setSelectedCut] = useState(CUT_OPTIONS[0]);
@@ -74,7 +78,7 @@ export function BranchOrderCalculator({ branch, locale, liveFish, whatsapp, save
     const cutName = lang === "en" ? selectedCut.nameEn : selectedCut.nameMr;
     const spiceName = lang === "en" ? selectedSpice.nameEn : selectedSpice.nameMr;
     const kg = parseFloat(selectedWeight) || 0;
-    const rate = parseInt(selectedFish.rate.replace(/[^0-9]/g, ""), 10) || 0;
+    const rate = selectedFish.price ?? (parseFloat(selectedFish.rate.replace(/[^0-9.]/g, "")) || 0);
     const total = rate && kg ? Math.round(rate * kg) : 0;
     const inr = (n: number) => "₹" + n.toLocaleString("en-IN");
     const bar = "━━━━━━━━━━━━━━";
@@ -118,6 +122,7 @@ export function BranchOrderCalculator({ branch, locale, liveFish, whatsapp, save
         body: JSON.stringify({
           branchSlug: saveToBranchSlug,
           fishSlug: selectedFish.id,
+          price: selectedFish.price,
           weightKg: parseFloat(selectedWeight),
           cut: selectedCut.nameMr,
           masala: selectedSpice.id === "none" ? "none" : selectedSpice.nameMr,
@@ -128,7 +133,14 @@ export function BranchOrderCalculator({ branch, locale, liveFish, whatsapp, save
       if (res.ok) orderId = (await res.json()).id;
       else if (res.status === 409) {
         tab?.close();
-        setFormError(isMarathi ? "ही मासोळी आता उपलब्ध नाही. पेज रिफ्रेश करा." : isHindi ? "यह मछली अभी उपलब्ध नहीं है। पेज रिफ्रेश करें।" : "This fish is no longer available. Please refresh.");
+        const e: { error?: string; left?: number; price?: number } = await res.json().catch(() => ({}));
+        if (e.error === "price" && e.price) {
+          const rate = `₹${e.price.toLocaleString("en-IN")}/kg`;
+          setSelectedFish({ ...selectedFish, price: e.price, rate });
+          setFormError(isMarathi ? `भाव बदलला आहे: आता ${rate}. मान्य असल्यास पुन्हा ऑर्डर पाठवा.` : isHindi ? `भाव बदल गया है: अब ${rate}। मंज़ूर हो तो ऑर्डर फिर से भेजें।` : `The price has changed: it is now ${rate}. If that is fine, send the order again.`);
+          router.refresh();
+        } else if (e.error === "stock") setFormError(isMarathi ? `आता फक्त ${e.left} kg शिल्लक आहे. कमी वजन निवडा.` : isHindi ? `अभी सिर्फ ${e.left} kg बचा है। कम वज़न चुनें।` : `Only ${e.left} kg is left right now. Please choose a smaller weight.`);
+        else setFormError(isMarathi ? "ही मासोळी आता उपलब्ध नाही. पेज रिफ्रेश करा." : isHindi ? "यह मछली अभी उपलब्ध नहीं है। पेज रिफ्रेश करें।" : "This fish is no longer available. Please refresh.");
         setSending(false);
         return;
       }

@@ -1,25 +1,29 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { Trash2 } from "lucide-react";
 import { deletePaymentAction, recordPaymentAction, setFeeAction, type FormState } from "../actions";
 
-export type Payment = { id: number; month: string; amount: number; paidOn: string; method: string | null; note: string | null };
+export type Payment = { id: number; month: string; amount: number; monthFee: number | null; paidOn: string; method: string | null; note: string | null };
 
 const inp = "h-11 w-full rounded-lg border border-[#071C2C]/15 bg-white px-3 outline-none focus:border-[#0EA5A0]";
 
-export function BillingPanel({ branchId, fee, payments, unpaidMonths, currentMonth, today }: {
-  branchId: number; fee: number; payments: Payment[]; unpaidMonths: string[]; currentMonth: string; today: string;
+export function BillingPanel({ branchId, fee, payments, dues, currentMonth, today }: {
+  branchId: number; fee: number; payments: Payment[]; dues: { month: string; due: number }[]; currentMonth: string; today: string;
 }) {
   const [feeState, feeAction, feePending] = useActionState<FormState, FormData>(setFeeAction.bind(null, branchId), {});
   const [payState, payAction, payPending] = useActionState<FormState, FormData>(recordPaymentAction.bind(null, branchId), {});
+  const [month, setMonth] = useState(dues[0]?.month ?? currentMonth);
+  // What is left for the chosen month: the whole fee, or the rest after a part payment.
+  const due = dues.find((d) => d.month === month)?.due ?? (payments.some((p) => p.month === month) ? 0 : fee);
+  const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
   return (
     <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#071C2C]/10 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-bold">मासिक पेमेंट (फक्त Abnexa ला दिसते)</h2>
-        {unpaidMonths.length > 0 ? (
-          <span className="rounded-full bg-red-100 px-3 py-1 text-xs font-bold text-red-700">बाकी: {unpaidMonths.join(", ")}</span>
+        {dues.length > 0 ? (
+          <span className="rounded-full bg-red-100 px-3 py-1 text-xs font-bold text-red-700">बाकी: {dues.map((d) => `${d.month} (${inr(d.due)})`).join(", ")}</span>
         ) : (
           <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700">सर्व पेमेंट जमा</span>
         )}
@@ -37,9 +41,9 @@ export function BillingPanel({ branchId, fee, payments, unpaidMonths, currentMon
 
       <form action={payAction} className="mt-5 grid gap-3 border-t border-[#071C2C]/8 pt-5 sm:grid-cols-2 lg:grid-cols-5">
         <label className="block"><span className="mb-1 block text-xs font-semibold text-[#071C2C]/60">कोणत्या महिन्याचे</span>
-          <input name="month" type="month" required defaultValue={unpaidMonths[0] ?? currentMonth} className={inp} /></label>
+          <input name="month" type="month" required value={month} onChange={(e) => setMonth(e.target.value)} className={inp} /></label>
         <label className="block"><span className="mb-1 block text-xs font-semibold text-[#071C2C]/60">रक्कम (₹)</span>
-          <input name="amount" type="number" step="0.01" min="0" required defaultValue={fee || ""} className={inp} /></label>
+          <input name="amount" type="number" step="0.01" min="0.01" required key={`${month}-${due}`} defaultValue={due || ""} className={inp} /></label>
         <label className="block"><span className="mb-1 block text-xs font-semibold text-[#071C2C]/60">मिळाल्याची तारीख</span>
           <input name="paidOn" type="date" required defaultValue={today} className={inp} /></label>
         <label className="block"><span className="mb-1 block text-xs font-semibold text-[#071C2C]/60">पद्धत (UPI/रोख)</span>
@@ -61,7 +65,7 @@ export function BillingPanel({ branchId, fee, payments, unpaidMonths, currentMon
               {payments.map((p) => (
                 <tr key={p.id} className="border-t border-[#071C2C]/8">
                   <td className="py-2 font-bold">{p.month}</td>
-                  <td>₹{p.amount.toLocaleString("en-IN")}</td>
+                  <td>{inr(p.amount)}{p.monthFee !== null && p.amount < p.monthFee && <span className="font-bold text-red-600"> / {inr(p.monthFee)}</span>}</td>
                   <td>{p.paidOn}</td>
                   <td>{p.method ?? "—"}</td>
                   <td className="max-w-[200px] truncate">{p.note ?? "—"}</td>

@@ -66,10 +66,22 @@ export async function loadPosFish(branchId: number): Promise<PosFish[]> {
 }
 
 /** Bills of one branch for a day (newest first), with their items. */
+/** The page lists at most this many bills; its totals (loadBillTotals) always count every bill. */
+export const BILLS_SHOWN = 500;
+
+export async function loadBillTotals(branchId: number | null, day: string) {
+  const [r] = await db().query<RowDataPacket[]>(
+    `SELECT COUNT(*) AS c, COALESCE(SUM(is_void),0) AS voids, COALESCE(SUM(IF(is_void, 0, total)),0) AS total, COALESCE(SUM(IF(is_void, 0, cash_amount)),0) AS cash,
+            COALESCE(SUM(IF(is_void, 0, upi_amount + other_amount)),0) AS upi, COALESCE(SUM(IF(is_void=0 AND paid_at IS NULL, total, 0)),0) AS due, COALESCE(SUM(is_void=0 AND paid_at IS NULL),0) AS due_n
+     FROM bills WHERE bill_day=?${branchId ? " AND branch_id=?" : ""}`, branchId ? [day, branchId] : [day]);
+  const n = (k: string) => Number(r[0][k]);
+  return { all: n("c"), voids: n("voids"), total: n("total"), cash: n("cash"), upi: n("upi"), due: n("due"), dueCount: n("due_n") };
+}
+
 export async function loadBills(branchId: number | null, day: string): Promise<BillData[]> {
   const [bills] = await db().query<RowDataPacket[]>(
     `SELECT bl.*, b.name AS branch_name, b.slug AS branch_slug, b.address AS branch_address, b.whatsapp AS branch_phone, u.name AS cashier
-     FROM bills bl JOIN branches b ON b.id=bl.branch_id LEFT JOIN users u ON u.id=bl.created_by WHERE bl.bill_day=?${branchId ? " AND bl.branch_id=?" : ""} ORDER BY bl.id DESC LIMIT 500`,
+     FROM bills bl JOIN branches b ON b.id=bl.branch_id LEFT JOIN users u ON u.id=bl.created_by WHERE bl.bill_day=?${branchId ? " AND bl.branch_id=?" : ""} ORDER BY bl.id DESC LIMIT ${BILLS_SHOWN}`,
     branchId ? [day, branchId] : [day],
   );
   if (!bills.length) return [];

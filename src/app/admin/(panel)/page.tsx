@@ -4,7 +4,7 @@ import type { RowDataPacket } from "mysql2";
 import { db } from "@/lib/db";
 import { adminHref, requireSession, todayIST } from "@/lib/adminAuth";
 import { loadStock } from "@/lib/stock";
-import { monthIST, monthsSince } from "@/lib/billing";
+import { duesOf, monthIST } from "@/lib/billing";
 import { StockEditor } from "./StockEditor";
 import { HeadDashboard, BranchStrip } from "./Dashboard";
 import { LowStockAlert } from "./LowStockAlert";
@@ -27,7 +27,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
         <TodayTasks branchId={s.branchId} />
         <LowStockAlert branchId={s.branchId} />
         <BranchStrip branchId={s.branchId} />
-        <div id="stock" className="scroll-mt-20"><StockEditor branchId={s.branchId} {...sheet} /></div>
+        <div id="stock" className="scroll-mt-20"><StockEditor key={sheet.day} branchId={s.branchId} {...sheet} /></div>
       </div>
     );
   }
@@ -35,18 +35,17 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   // Abnexa: registered branches + monthly payment overview.
   if (s.role === "abnexa") {
     const [bs] = await db().query<RowDataPacket[]>("SELECT id, name, is_active, monthly_fee, created_at FROM branches ORDER BY id");
-    const [ps] = await db().query<RowDataPacket[]>("SELECT branch_id, month, amount FROM branch_payments");
+    const [ps] = await db().query<RowDataPacket[]>("SELECT branch_id, month, amount, month_fee FROM branch_payments");
     const cur = monthIST();
-    const paidSet = new Set(ps.map((p) => `${p.branch_id}|${p.month}`));
     const rows = bs.map((b) => {
       const fee = Number(b.monthly_fee);
-      const unpaid = fee > 0 ? monthsSince(new Date(b.created_at)).filter((m) => !paidSet.has(`${b.id}|${m}`)) : [];
-      return { id: b.id as number, name: b.name as string, is_active: !!b.is_active, fee, unpaid, paidNow: paidSet.has(`${b.id}|${cur}`) };
+      const dues = duesOf(fee, new Date(b.created_at), ps.filter((p) => p.branch_id === b.id).map((p) => ({ month: String(p.month), amount: Number(p.amount), monthFee: p.month_fee === null ? null : Number(p.month_fee) })));
+      return { id: b.id as number, name: b.name as string, is_active: !!b.is_active, fee, dues, dueNow: dues.find((d) => d.month === cur)?.due ?? 0 };
     });
     const active = rows.filter((r) => r.is_active);
     const expected = active.reduce((a, r) => a + r.fee, 0);
     const received = ps.filter((p) => p.month === cur).reduce((a, p) => a + Number(p.amount), 0);
-    const totalDue = rows.reduce((a, r) => a + r.fee * r.unpaid.length, 0);
+    const totalDue = rows.reduce((a, r) => a + r.dues.reduce((x, d) => x + d.due, 0), 0);
     const stat = (label: string, value: string, tone = "") => (
       <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#071C2C]/10">
         <p className="text-xs font-bold text-[#071C2C]/55">{label}</p>
@@ -84,8 +83,8 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
                   <td className="px-4 py-3 font-bold">{r.name}</td>
                   <td><span className={`rounded-full px-2.5 py-1 text-xs font-bold ${r.is_active ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-700"}`}>{r.is_active ? "सुरू" : "बंद"}</span></td>
                   <td className="tabular-nums">{r.fee > 0 ? inr(r.fee) : "—"}</td>
-                  <td>{r.fee === 0 ? "—" : r.paidNow ? <span className="font-bold text-emerald-600">भरले</span> : <span className="font-bold text-red-600">बाकी</span>}</td>
-                  <td className="tabular-nums">{r.unpaid.length || "—"}</td>
+                  <td>{r.fee === 0 ? "—" : r.dueNow === 0 ? <span className="font-bold text-emerald-600">भरले</span> : <span className="font-bold text-red-600">बाकी{r.dueNow < r.fee ? ` ${inr(r.dueNow)}` : ""}</span>}</td>
+                  <td className="tabular-nums">{r.dues.length || "—"}</td>
                   <td className="px-4 text-right"><Link href={await adminHref(`/branches/${r.id}`)} className="font-bold text-[#0EA5A0] hover:underline">उघडा →</Link></td>
                 </tr>
               )))}

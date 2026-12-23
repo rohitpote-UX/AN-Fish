@@ -236,7 +236,8 @@ export function Card(p: RowProps) {
 }
 
 /** The only named inputs: what the server action reads (fishId, price_, opening_, added_, closing_, soldOut_). */
-export function HiddenFields({ r, v }: { r: StockRow; v: Vals }) {
+/** `seen` = what the server had sent when the user changed the field (or now, if they did not): lets the save spot stale numbers. */
+export function HiddenFields({ r, v, seen }: { r: StockRow; v: Vals; seen: Vals }) {
   const id = r.fishId;
   return (
     <>
@@ -246,6 +247,11 @@ export function HiddenFields({ r, v }: { r: StockRow; v: Vals }) {
       <input type="hidden" name={`added_${id}`} value={v.added} />
       <input type="hidden" name={`closing_${id}`} value={v.closing} />
       {v.soldOut && <input type="hidden" name={`soldOut_${id}`} value="on" />}
+      <input type="hidden" name={`seen_price_${id}`} value={seen.price} />
+      <input type="hidden" name={`seen_opening_${id}`} value={seen.opening} />
+      <input type="hidden" name={`seen_added_${id}`} value={seen.added} />
+      <input type="hidden" name={`seen_closing_${id}`} value={seen.closing} />
+      {seen.soldOut && <input type="hidden" name={`seen_soldOut_${id}`} value="on" />}
     </>
   );
 }

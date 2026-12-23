@@ -2,7 +2,7 @@
 
 import { ToastOn } from "@/components/admin/toast";
 
-import { useActionState, useRef, useState, useTransition } from "react";
+import { startTransition, useActionState, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Ban, CheckCircle2, Loader2, MapPin, MessageCircle, Pencil, Phone, Plus, Wallet, X } from "lucide-react";
 import { K_NEXT, K_PAY, K_STATUS, customerMessage, inr, waUrl, type KhajurStatus } from "@/lib/khajurShared";
@@ -27,6 +27,11 @@ export function KhajurOrderCard({ o }: { o: KOrder }) {
     // open WhatsApp first (inside the click, so the browser allows it), then save
     window.open(waUrl(o.phone, customerMessage({ id: o.id, name: o.name, total: o.total, status: to, items: itemsText })), "_blank", "noopener");
     start(async () => { const r = await setKhajurStatusAction(o.id, to, reason); if (!r.ok) setErr(r.error ?? ""); router.refresh(); });
+  };
+  const refund = (mode: "cash" | "upi") => {
+    if (!window.confirm(`ऑर्डर #${o.id}: ${inr(o.paid)} ग्राहकाला परत दिले?`)) return;
+    setErr("");
+    start(async () => { const r = await markKhajurPaidAction(o.id, mode, 0); if (!r.ok) setErr(r.error ?? ""); router.refresh(); });
   };
   const cancel = () => { const why = window.prompt(`ऑर्डर #${o.id} रद्द करण्याचे कारण:`); if (why === null) return; go("cancelled", why); };
   const due = Math.max(0, o.total - o.paid);
@@ -66,7 +71,7 @@ export function KhajurOrderCard({ o }: { o: KOrder }) {
         {o.delivery > 0 && <li className="flex justify-between text-[#7A8794]"><span>डिलिव्हरी</span><span className="tabular-nums">{inr(o.delivery)}</span></li>}
       </ul>
       <div className="mt-2 flex items-center justify-between border-t border-[#172B3A]/8 pt-2">
-        <span className="text-sm font-semibold text-[#7A8794]">{o.paid >= o.total - 0.01 ? <span className="font-bold text-emerald-700">✓ पैसे मिळाले ({K_PAY[o.payMode]})</span> : o.paid > 0 ? `मिळाले ${inr(o.paid)} · बाकी ${inr(due)}` : o.status === "cancelled" ? `रद्द${o.cancelReason ? `: ${o.cancelReason}` : ""}` : "पैसे बाकी"}</span>
+        <span className="text-sm font-semibold text-[#7A8794]">{o.status === "cancelled" && o.paid > 0 ? <span className="font-bold text-red-600">रद्द · {inr(o.paid)} परत करायचे</span> : o.paid >= o.total - 0.01 ? <span className="font-bold text-emerald-700">✓ पैसे मिळाले ({K_PAY[o.payMode]})</span> : o.paid > 0 ? `मिळाले ${inr(o.paid)} · बाकी ${inr(due)}` : o.status === "cancelled" ? `रद्द${o.cancelReason ? `: ${o.cancelReason}` : ""}` : "पैसे बाकी"}</span>
         <span className="text-2xl font-extrabold tabular-nums">{inr(o.total)}</span>
       </div>
 
@@ -75,6 +80,13 @@ export function KhajurOrderCard({ o }: { o: KOrder }) {
           {next && <button disabled={busy} onClick={() => go(next.to)} className="flex !min-h-0 h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#3B2414] px-4 text-sm font-extrabold text-white hover:bg-[#B7791F] disabled:opacity-60">{busy ? <Loader2 className="size-4 animate-spin" /> : <CheckCircle2 className="size-4" />} {next.label}</button>}
           {due > 0 && <button onClick={() => setPayOpen(true)} className="flex !min-h-0 h-11 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-extrabold text-white hover:brightness-110"><Wallet className="size-4" /> पैसे मिळाले</button>}
           {o.status !== "delivered" && <button disabled={busy} onClick={cancel} aria-label="रद्द" title="ऑर्डर रद्द करा" className="grid size-11 !min-h-0 place-items-center rounded-xl text-red-600 ring-1 ring-red-200 hover:bg-red-50"><Ban className="size-4" /></button>}
+        </div>
+      )}
+      {o.status === "cancelled" && o.paid > 0 && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {([["cash", "रोख परत दिले"], ["upi", "UPI ने परत दिले"]] as const).map(([m, label]) => (
+            <button key={m} disabled={busy} onClick={() => refund(m)} className="flex !min-h-0 h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-red-600 px-4 text-sm font-extrabold text-white hover:brightness-110 disabled:opacity-60"><Wallet className="size-4" /> {label}</button>
+          ))}
         </div>
       )}
       {err && <p role="alert" className="mt-2 text-sm font-bold text-red-600">{err}</p>}
@@ -116,7 +128,9 @@ export function KhajurProductDialog({ p, onClose }: { p: KProductRow | null; onC
   const l = "mb-1.5 block text-xs font-semibold text-[#7A8794]";
   return (
     <div className="fixed inset-0 z-[70] grid place-items-center bg-black/50 p-3" onClick={onClose}>
-      <form action={action} className="max-h-[94vh] w-full max-w-xl overflow-y-auto rounded-[26px] bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      {/* onSubmit, not action=: React would clear the typed values when the save is refused */}
+      <form onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); startTransition(() => action(f)); }} className="max-h-[94vh] w-full max-w-xl overflow-y-auto rounded-[26px] bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <input type="hidden" name="seenStock" value={st.stockNow ?? p?.stock ?? ""} />
         <div className="mb-4 flex items-center justify-between border-b border-[#172B3A]/8 pb-4"><h2 className="text-xl font-extrabold">{p ? `बदला · ${p.nameMr}` : "🌴 नवीन खजूर जोडा"}</h2><button type="button" onClick={onClose} aria-label="Close" className="grid size-11 place-items-center rounded-full bg-[#F3F1EC]"><X className="size-5" /></button></div>
         <div className="mb-4 flex items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}

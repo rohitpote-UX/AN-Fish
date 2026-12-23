@@ -20,7 +20,7 @@ export async function loginAction(_prev: LoginState, form: FormData): Promise<Lo
   if (!loginId || !password || password.length > 200) return { error: FAIL };
 
   const [rows] = await db().query<RowDataPacket[]>(
-    "SELECT id, name, password_hash, role, branch_id, is_active FROM users WHERE login_id = ? LIMIT 1",
+    "SELECT u.id, u.password_hash, u.is_active AND COALESCE(b.is_active,1) AS is_active FROM users u LEFT JOIN branches b ON b.id=u.branch_id WHERE u.login_id = ? LIMIT 1",
     [loginId],
   );
   const u = rows[0];
@@ -28,7 +28,7 @@ export async function loginAction(_prev: LoginState, form: FormData): Promise<Lo
   if (!u || !ok) return { error: FAIL };
   if (!u.is_active) return { error: "हे खाते बंद केले आहे. कृपया Abnexa शी संपर्क करा." };
 
-  await createSession({ uid: u.id, role: u.role, branchId: u.branch_id, name: u.name }, form.get("remember") === "on");
+  await createSession(Number(u.id), String(u.password_hash), form.get("remember") === "on");
   redirect(await adminHref("/"));
 }
 

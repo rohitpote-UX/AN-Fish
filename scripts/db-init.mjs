@@ -4,6 +4,7 @@ import mysql from "mysql2/promise";
 import bcrypt from "bcryptjs";
 import { readFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
+import { UPDATES } from "./db-update.mjs";
 
 const name = process.env.DB_NAME || "anfish";
 const conn = await mysql.createConnection({
@@ -522,6 +523,8 @@ CREATE TABLE IF NOT EXISTS acc_voucher_lines (
   FOREIGN KEY (voucher_id) REFERENCES acc_vouchers(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 `);
+
+for (const sql of UPDATES) await conn.query(sql);
 
 // Fish list: read from the website's own catalogue so names stay identical.
 const species = readFileSync("src/data/species.ts", "utf8");

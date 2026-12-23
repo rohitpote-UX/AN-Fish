@@ -5,12 +5,15 @@ import type { RowDataPacket } from "mysql2";
 import { db } from "@/lib/db";
 import { adminHref, requireSuper, todayIST } from "@/lib/adminAuth";
 
+/** kg already sold on counter bills that day (alias sd = stock_days) */
+const BILLED = "(SELECT COALESCE(SUM(bi.qty_kg),0) FROM bill_items bi JOIN bills bl ON bl.id=bi.bill_id WHERE bl.branch_id=sd.branch_id AND bi.fish_id=sd.fish_id AND bl.bill_day=sd.day AND bl.is_void=0)";
+
 export default async function BranchesPage() {
   const s = await requireSuper();
   const [branches] = await db().query<RowDataPacket[]>(
     `SELECT b.id, b.name, b.address, b.is_active,
-        COUNT(CASE WHEN sd.sold_out=0 AND COALESCE(sd.closing_kg, sd.opening_kg+sd.added_kg+sd.transfer_kg-COALESCE(w.q,0))>0 THEN 1 END) AS available_fish,
-        COALESCE(SUM(COALESCE(sd.closing_kg, sd.opening_kg+sd.added_kg+sd.transfer_kg-COALESCE(w.q,0))),0) AS total_kg,
+        COUNT(CASE WHEN sd.sold_out=0 AND COALESCE(sd.closing_kg, sd.opening_kg+sd.added_kg+sd.transfer_kg-COALESCE(w.q,0)-${BILLED})>0 THEN 1 END) AS available_fish,
+        COALESCE(SUM(GREATEST(0, COALESCE(sd.closing_kg, sd.opening_kg+sd.added_kg+sd.transfer_kg-COALESCE(w.q,0)-${BILLED}))),0) AS total_kg,
         MAX(sd.updated_at) AS updated,
         (SELECT COUNT(*) FROM orders o WHERE o.branch_id=b.id AND DATE(CONVERT_TZ(o.created_at, @@session.time_zone, '+05:30'))=?) AS orders_today,
         (SELECT COUNT(*) FROM orders o WHERE o.branch_id=b.id AND o.status='new') AS orders_new

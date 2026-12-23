@@ -21,19 +21,31 @@ function chime() {
   } catch { /* audio blocked */ }
 }
 
-/** Polls for new orders every 25 s; rings, pops a toast and refreshes the page when the count goes up. */
+function notify() {
+  try {
+    if ("Notification" in window && Notification.permission === "granted") new Notification("AN Fish World", { body: "नवीन ऑर्डर आली" });
+  } catch { /* mobile Chrome has no page notifications: the ring and toast are enough */ }
+}
+
+/** Polls for new orders every 25 s (also while another tab or app is in front); rings, pops a toast and refreshes the page when the count goes up. */
 export function OrderWatcher({ initial }: { initial: number }) {
   const router = useRouter();
   const last = useRef(initial);
+  // Ask once, on the first tap (browsers only allow the question after one), for a pop-up when another window is in front.
+  useEffect(() => {
+    if (!("Notification" in window) || Notification.permission !== "default") return;
+    const ask = () => { void Notification.requestPermission(); };
+    window.addEventListener("click", ask, { once: true });
+    return () => window.removeEventListener("click", ask);
+  }, []);
   useEffect(() => {
     const tick = async () => {
-      if (document.hidden) return;
       try {
         const n = await newOrderCount();
         if (n > last.current) {
           chime();
           toast(`🔔 ${n - last.current} नवीन ऑर्डर आली!`, "info");
-          if ("Notification" in window && Notification.permission === "granted" && document.visibilityState !== "visible") new Notification("AN Fish World", { body: "नवीन ऑर्डर आली" });
+          if (document.hidden) notify();
           router.refresh();
         }
         last.current = n;

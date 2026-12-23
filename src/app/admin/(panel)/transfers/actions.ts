@@ -5,6 +5,7 @@ import type { PoolConnection, ResultSetHeader, RowDataPacket } from "mysql2/prom
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { canAccessBranch, requireSession, todayIST } from "@/lib/adminAuth";
+import { lockBranch } from "@/lib/branchLock";
 
 export type TransferResult = { ok: true; id: number } | { ok: false; error: string };
 
@@ -70,6 +71,7 @@ export async function createTransferAction(input: z.input<typeof Payload>): Prom
   const conn = await db().getConnection();
   try {
     await conn.beginTransaction();
+    await lockBranch(conn, from);
     const [tb] = await conn.query<RowDataPacket[]>("SELECT id, name FROM branches WHERE id=? AND is_active=1", [d.toBranchId]);
     if (!tb[0]) { await conn.rollback(); return { ok: false, error: "मिळणारी शाखा सापडली नाही" }; }
     const want = new Map<number, number>();

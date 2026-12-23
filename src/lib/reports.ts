@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { fmtInr, fmtKg, type Range } from "@/lib/dateRange";
 import { REASONS } from "@/app/admin/(panel)/wastage/reasons";
 import { EXPENSE_CATEGORIES, PAY_MODES } from "@/app/admin/(panel)/expenses/categories";
+import { loadClosings } from "@/lib/cash";
 import { loadCustomers } from "@/lib/customers";
 import { EXPECTED_LEFT, SALES, SALES_JOINS, SOLD } from "@/lib/salesSql";
 
@@ -242,16 +243,13 @@ export async function runReport(id: string, r: Range, branchId: number | null): 
   }
 
   if (id === "cashclosing") {
-    const rows = await q(
-      `SELECT c.day, b.name AS branch, c.opening_cash, c.cash_sales, c.upi_sales, c.other_sales, c.cash_expenses, c.cash_purchases, c.expected_cash, c.counted_cash, c.difference, u.name AS by_name
-       FROM cash_closings c JOIN branches b ON b.id=c.branch_id LEFT JOIN users u ON u.id=c.closed_by
-       WHERE c.day BETWEEN ? AND ?${branchId ? " AND c.branch_id=?" : ""} ORDER BY c.day DESC, b.id LIMIT ${MAX_ROWS}`, args());
-    const out = rows.map((x) => ({ day: dayStr(x.day), branch: shortBranch(String(x.branch)), opening: num(x.opening_cash), cash: num(x.cash_sales), upi: num(x.upi_sales) + num(x.other_sales), expenses: num(x.cash_expenses), purchases: num(x.cash_purchases), expected: num(x.expected_cash), counted: num(x.counted_cash), diff: num(x.difference), by: x.by_name ?? "" }));
+    const rows = await loadClosings(r.from, r.to, branchId, MAX_ROWS);
+    const out = rows.map((x) => ({ day: x.day, branch: shortBranch(x.branch), opening: x.opening, gap: x.gap, cash: x.cash + x.noBill, upi: x.upi + x.other, expenses: x.expenses, purchases: x.purchases, vouchers: x.vouchers, expected: x.expected, counted: x.counted, diff: x.diff, by: x.by ?? "" }));
     return {
       id, title: "रोख क्लोजिंग",
-      columns: [{ key: "day", label: "तारीख", kind: "date" }, { key: "branch", label: "शाखा", kind: "text" }, { key: "opening", label: "सुरुवात", kind: "inr" }, { key: "cash", label: "रोख विक्री", kind: "inr" }, { key: "upi", label: "UPI / इतर", kind: "inr" }, { key: "expenses", label: "रोख खर्च", kind: "inr" }, { key: "purchases", label: "रोख खरेदी", kind: "inr" }, { key: "expected", label: "असायला हवी", kind: "inr" }, { key: "counted", label: "मोजलेली", kind: "inr" }, { key: "diff", label: "तफावत", kind: "inr" }, { key: "by", label: "कोणी", kind: "text" }],
-      rows: out, totals: { day: "एकूण", cash: out.reduce((a, x) => a + x.cash, 0), upi: out.reduce((a, x) => a + x.upi, 0), expenses: out.reduce((a, x) => a + x.expenses, 0), diff: out.reduce((a, x) => a + x.diff, 0) },
-      summary: [{ label: "दिवस बंद", value: String(out.length) }, { label: "एकूण तफावत", value: fmtInr(out.reduce((a, x) => a + x.diff, 0)) }, { label: "तफावतीचे दिवस", value: String(out.filter((x) => Math.abs(x.diff) >= 0.005).length) }],
+      columns: [{ key: "day", label: "तारीख", kind: "date" }, { key: "branch", label: "शाखा", kind: "text" }, { key: "opening", label: "सुरुवात", kind: "inr" }, { key: "gap", label: "सकाळचा फरक (मागील मोजणीशी)", kind: "inr" }, { key: "cash", label: "रोख विक्री", kind: "inr" }, { key: "upi", label: "UPI / इतर", kind: "inr" }, { key: "expenses", label: "रोख खर्च", kind: "inr" }, { key: "purchases", label: "रोख खरेदी", kind: "inr" }, { key: "vouchers", label: "बँक भरणा / इतर ±", kind: "inr" }, { key: "expected", label: "असायला हवी", kind: "inr" }, { key: "counted", label: "मोजलेली", kind: "inr" }, { key: "diff", label: "तफावत", kind: "inr" }, { key: "by", label: "कोणी", kind: "text" }],
+      rows: out, totals: { day: "एकूण", gap: out.reduce((a, x) => a + x.gap, 0), cash: out.reduce((a, x) => a + x.cash, 0), upi: out.reduce((a, x) => a + x.upi, 0), expenses: out.reduce((a, x) => a + x.expenses, 0), diff: out.reduce((a, x) => a + x.diff, 0) },
+      summary: [{ label: "दिवस बंद", value: String(out.length) }, { label: "एकूण तफावत", value: fmtInr(out.reduce((a, x) => a + x.diff, 0)) }, { label: "सकाळचा एकूण फरक", value: fmtInr(out.reduce((a, x) => a + x.gap, 0)) }, { label: "तफावतीचे दिवस", value: String(out.filter((x) => Math.abs(x.diff) >= 0.005).length) }],
     };
   }
 

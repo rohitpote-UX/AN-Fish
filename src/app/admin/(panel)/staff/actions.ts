@@ -5,6 +5,7 @@ import type { RowDataPacket } from "mysql2";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { canAccessBranch, requireSession, todayIST } from "@/lib/adminAuth";
+import { cancelStaffPayment, lockedAdvance } from "@/lib/staffAdvance";
 
 export type StState = { ok?: string; error?: string };
 
@@ -74,13 +75,6 @@ const PaySchema = z.object({
 
 const KIND_MR = { salary: "पगार", advance: "उचल", bonus: "बोनस" } as const;
 
-/** Money still owed back to us by a staff member: advances given − advances already deducted from salaries. */
-async function advanceOutstanding(staffId: number): Promise<number> {
-  const [r] = await db().query<RowDataPacket[]>(
-    "SELECT COALESCE(SUM(CASE WHEN kind='advance' THEN amount END),0) AS adv, COALESCE(SUM(advance_recovered),0) AS rec FROM staff_payments WHERE staff_id=? AND is_deleted=0", [staffId]);
-  return Number(r[0].adv) - Number(r[0].rec);
-}
-
 export async function payStaffAction(staffId: number, _p: StState, form: FormData): Promise<StState> {
   const s = await ownStaff(staffId);
   if (!s) return { error: "परवानगी नाही" };
@@ -94,14 +88,14 @@ export async function payStaffAction(staffId: number, _p: StState, form: FormDat
   if (d.kind !== "salary" && d.amount <= 0) return { error: "रक्कम ० पेक्षा जास्त असावी" };
 
   const [st] = await db().query<RowDataPacket[]>("SELECT branch_id, name FROM staff WHERE id=?", [staffId]);
-  if (d.recovered > 0) {
-    const out = await advanceOutstanding(staffId);
-    if (d.recovered > out + 0.001) return { error: `उचल बाकी फक्त ₹${out.toLocaleString("en-IN")} आहे; त्यापेक्षा जास्त कपात करता येणार नाही` };
-  }
 
   const conn = await db().getConnection();
   try {
     await conn.beginTransaction();
+    if (d.recovered > 0) {
+      const out = await lockedAdvance(conn, staffId);
+      if (d.recovered > out + 0.001) { await conn.rollback(); return { error: `उचल बाकी फक्त ₹${out.toLocaleString("en-IN")} आहे; त्यापेक्षा जास्त कपात करता येणार नाही` }; }
+    }
     let expenseId: number | null = null;
     if (d.amount > 0) {
       // Cash actually handed over is a staff expense: it shows in expenses and in the day's cash closing.
@@ -125,13 +119,24 @@ export async function payStaffAction(staffId: number, _p: StState, form: FormDat
 }
 
 /** Soft delete: the payment and its linked expense are hidden, nothing is erased. */
-export async function deleteStaffPaymentAction(paymentId: number) {
+export async function deleteStaffPaymentAction(paymentId: number): Promise<StState> {
   const s = await requireSession();
-  const [r] = await db().query<RowDataPacket[]>("SELECT branch_id, expense_id FROM staff_payments WHERE id=? AND is_deleted=0", [paymentId]);
-  if (!r[0] || !canAccessBranch(s, r[0].branch_id)) return;
-  await db().query("UPDATE staff_payments SET is_deleted=1 WHERE id=?", [paymentId]);
-  if (r[0].expense_id) await db().query("UPDATE expenses SET is_deleted=1 WHERE id=?", [r[0].expense_id]);
+  const [r] = await db().query<RowDataPacket[]>("SELECT branch_id FROM staff_payments WHERE id=? AND is_deleted=0", [paymentId]);
+  if (!r[0] || !canAccessBranch(s, r[0].branch_id)) return {};
+  const conn = await db().getConnection();
+  try {
+    await conn.beginTransaction();
+    const error = await cancelStaffPayment(conn, paymentId);
+    if (error) { await conn.rollback(); return { error }; }
+    await conn.commit();
+  } catch (err) {
+    await conn.rollback();
+    throw err;
+  } finally {
+    conn.release();
+  }
   revalidatePath("/admin", "layout");
+  return {};
 }
 
 /** Mark every active staff member of a branch present for a day — only those not marked yet (existing marks are kept). */

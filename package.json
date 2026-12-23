@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build --webpack",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:update": "node --env-file=.env.local scripts/db-update.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

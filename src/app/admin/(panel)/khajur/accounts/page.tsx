@@ -19,8 +19,8 @@ export default async function KhajurAccountsPage({ searchParams }: { searchParam
        COALESCE(SUM(CASE WHEN o.status='delivered' THEN o.total - o.paid_amount END),0) AS due_delivered,
        COALESCE(SUM(CASE WHEN o.status IN ('new','confirmed','out_for_delivery') THEN o.total END),0) AS pipeline,
        COALESCE(SUM(CASE WHEN o.status='delivered' THEN o.delivery_charge END),0) AS delivery_fees,
-       COALESCE(SUM(CASE WHEN o.status<>'cancelled' AND o.payment_mode='upi' THEN o.paid_amount END),0) AS upi
-     FROM khajur_orders o WHERE ${IST} BETWEEN ? AND ?`, [range.from, range.to]);
+       COALESCE(SUM(CASE WHEN o.status<>'cancelled' THEN COALESCE(k.upi,0) + IF(o.payment_mode='upi', o.paid_amount - COALESCE(k.a,0), 0) END),0) AS upi
+     FROM khajur_orders o LEFT JOIN (SELECT order_id, SUM(amount) a, SUM(IF(mode='upi', amount, 0)) upi FROM khajur_payments GROUP BY order_id) k ON k.order_id=o.id WHERE ${IST} BETWEEN ? AND ?`, [range.from, range.to]);
   const x = t[0];
   const [byProduct] = await db().query<RowDataPacket[]>(
     `SELECT i.name, i.unit_label, SUM(i.qty) AS qty, SUM(i.amount) AS amount FROM khajur_order_items i JOIN khajur_orders o ON o.id=i.order_id

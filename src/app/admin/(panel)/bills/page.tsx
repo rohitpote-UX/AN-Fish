@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Banknote, Clock, IndianRupee, Receipt, Smartphone } from "lucide-react";
 import { adminHref, requireAnySession, todayIST } from "@/lib/adminAuth";
-import { loadBills } from "@/lib/pos";
+import { BILLS_SHOWN, loadBills, loadBillTotals } from "@/lib/pos";
 import { DEFAULT_SETTINGS, getBranchSettings, type BranchSettings } from "@/lib/branchSettings";
 import { fmtInr } from "@/lib/dateRange";
 import { BillsList } from "./BillsList";
@@ -19,16 +19,12 @@ export default async function BillsPage({ searchParams }: { searchParams: Promis
   const day = isCounter ? today : /^\d{4}-\d{2}-\d{2}$/.test(sp.day ?? "") ? sp.day! : today;
   const branchFilter = isHead && /^\d+$/.test(sp.branch ?? "") ? Number(sp.branch) : null;
   const branchId = isHead ? branchFilter : s.branchId ?? 0;
-  const bills = await loadBills(branchId, day);
+  const [bills, tot] = await Promise.all([loadBills(branchId, day), loadBillTotals(branchId, day)]);
   const settings: Record<number, BranchSettings> = { 0: DEFAULT_SETTINGS };
   for (const id of new Set(bills.map((b) => b.branchId))) settings[id] = await getBranchSettings(id);
 
-  const live = bills.filter((b) => !b.isVoid);
-  const sum = (m?: string) => live.filter((b) => !m || b.mode === m).reduce((a, b) => a + b.total, 0);
-  const cashT = live.reduce((a, b) => a + b.cash, 0), upiT = live.reduce((a, b) => a + b.upi + b.other, 0);
   const base = await adminHref("/bills");
   const [branches] = isHead ? await db().query<RowDataPacket[]>("SELECT id, name FROM branches ORDER BY id") : [[] as RowDataPacket[]];
-  const unpaidT = sum("unpaid");
   const stat = (Icon: typeof Receipt, label: string, value: string, tone: string, sub?: string, hot = false) => (
     <div className={`flex items-center gap-3 rounded-2xl p-4 shadow-sm ring-1 ${hot ? "bg-amber-50 ring-amber-300" : "bg-white ring-[#172B3A]/8"}`}>
       <span className="grid size-11 shrink-0 place-items-center rounded-xl" style={{ background: `${tone}1A`, color: tone }}><Icon className="size-5" /></span>
@@ -60,12 +56,13 @@ export default async function BillsPage({ searchParams }: { searchParams: Promis
         </div>
       )}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5 [&>*:last-child]:col-span-2 md:[&>*:last-child]:col-span-1">
-        {stat(Receipt, "बिले", String(live.length), "#071D2B", bills.length > live.length ? `${bills.length - live.length} रद्द` : undefined)}
-        {stat(IndianRupee, "एकूण विक्री", fmtInr(sum()), "#0EA5A0")}
-        {stat(Banknote, "रोख", fmtInr(cashT), "#16A36A")}
-        {stat(Smartphone, "UPI / इतर", fmtInr(upiT), "#3B82C4")}
-        {stat(Clock, "पैसे बाकी", fmtInr(unpaidT), "#D97706", unpaidT > 0 ? `${live.filter((x) => !x.paid).length} बिले` : "सर्व पैसे मिळाले", unpaidT > 0)}
+        {stat(Receipt, "बिले", String(tot.all - tot.voids), "#071D2B", tot.voids > 0 ? `${tot.voids} रद्द` : undefined)}
+        {stat(IndianRupee, "एकूण विक्री", fmtInr(tot.total), "#0EA5A0")}
+        {stat(Banknote, "रोख", fmtInr(tot.cash), "#16A36A")}
+        {stat(Smartphone, "UPI / इतर", fmtInr(tot.upi), "#3B82C4")}
+        {stat(Clock, "पैसे बाकी", fmtInr(tot.due), "#D97706", tot.due > 0 ? `${tot.dueCount} बिले` : "सर्व पैसे मिळाले", tot.due > 0)}
       </div>
+      {tot.all > bills.length && <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm font-bold text-amber-800">खाली फक्त शेवटची {BILLS_SHOWN} बिले दिसतात (एकूण {tot.all}). वरचे आकडे सर्व बिलांचे आहेत.{isHead && !branchFilter ? " जुनी बिले पाहण्यासाठी शाखा निवडा." : ""}</p>}
       </div>
       <BillsList bills={bills} settings={settings} canVoid={!isCounter} showBranch={isHead && !branchFilter} canCollect={!isHead} />
     </div>

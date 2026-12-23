@@ -1,6 +1,6 @@
 "use client";
 
-import { ToastOn } from "@/components/admin/toast";
+import { ToastOn, toast } from "@/components/admin/toast";
 
 import { useActionState, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -231,7 +231,7 @@ export function PayStaff({ staffId, name, phone, branch, month, today, earned, s
 
 export function DeletePayment({ id }: { id: number }) {
   return (
-    <form action={deleteStaffPaymentAction.bind(null, id)} onSubmit={(e) => { if (!window.confirm("ही नोंद रद्द करायची? जोडलेला खर्चही रद्द होईल.")) e.preventDefault(); }}>
+    <form action={async () => { const r = await deleteStaffPaymentAction(id); if (r.error) toast(r.error, "error"); }} onSubmit={(e) => { if (!window.confirm("ही नोंद रद्द करायची? जोडलेला खर्चही रद्द होईल.")) e.preventDefault(); }}>
       <button aria-label="Delete" className="grid size-9 !min-h-0 place-items-center rounded-lg text-[#DC5252]/70 hover:bg-[#DC5252]/10 hover:text-[#DC5252]"><Trash2 className="size-4" /></button>
     </form>
   );

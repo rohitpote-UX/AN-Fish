@@ -14,7 +14,7 @@ const isDemo = (id: string) => /@anfish\.test$/i.test(String(id));
 export default async function UsersPage() {
   await requireSuper();
   const [users] = await db().query<RowDataPacket[]>(
-    `SELECT u.id, u.login_id, u.name, u.role, u.is_active, b.name AS branch FROM users u LEFT JOIN branches b ON b.id=u.branch_id
+    `SELECT u.id, u.login_id, u.name, u.role, u.is_active, b.is_active AS branch_active, b.name AS branch FROM users u LEFT JOIN branches b ON b.id=u.branch_id
      WHERE u.role IN ('branch_admin','counter') ORDER BY b.id, u.role, u.id`);
   const [branches] = await db().query<RowDataPacket[]>("SELECT id, name FROM branches WHERE is_active=1 ORDER BY id");
   const short = (n: string) => String(n ?? "").replace(/^ए एन फिश वर्ल्ड\s*—\s*/, "");
@@ -44,7 +44,7 @@ export default async function UsersPage() {
                   {isDemo(u.login_id) && <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-bold text-violet-700">डेमो</span>}
                 </div>
               </div>
-              <p className="mt-2 text-sm font-semibold text-[#7A8794]">{short(u.branch)} · {u.is_active ? "सुरू" : <span className="font-bold text-red-600">बंद</span>}</p>
+              <p className="mt-2 text-sm font-semibold text-[#7A8794]">{short(u.branch)} · {u.is_active ? (u.branch_active === 0 ? "शाखा बंद" : "सुरू") : <span className="font-bold text-red-600">बंद</span>}</p>
               <div className="mt-3 border-t border-[#172B3A]/8 pt-3"><UserActions id={u.id} active={!!u.is_active} /></div>
             </li>
           ))}
@@ -61,7 +61,7 @@ export default async function UsersPage() {
                     <td className="break-all pr-2 text-[#172B3A]/80">{u.login_id} {isDemo(u.login_id) && <span className="ml-1 rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-bold text-violet-700">डेमो</span>}</td>
                     <td>{short(u.branch)}</td>
                     <td><span className={`rounded-full px-2.5 py-1 text-xs font-bold ${ROLE[u.role].cls}`}>{ROLE[u.role].t}</span></td>
-                    <td>{u.is_active ? "सुरू" : <span className="font-bold text-red-600">बंद</span>}</td>
+                    <td>{u.is_active ? (u.branch_active === 0 ? "शाखा बंद" : "सुरू") : <span className="font-bold text-red-600">बंद</span>}</td>
                     <td className="px-3"><UserActions id={u.id} active={!!u.is_active} /></td>
                   </tr>
                 ))}

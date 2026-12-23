@@ -3,8 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
-import { routing } from "@/i18n/routing";
 import { BRANCHES_LIST } from "@/data/branches";
+import { routing } from "@/i18n/routing";
 import { PLACEHOLDERS } from "@/data/placeholders";
 import {
   MapPin,
@@ -34,18 +34,8 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, graph, storeSchema } from "@/lib/schema";
 import { BranchOrderCalculator } from "@/components/sections/branches/BranchOrderCalculator";
 
-// Refresh live stock/prices every minute (static pages, re-generated in the background).
-export const revalidate = 60;
-
-export function generateStaticParams() {
-  const params: { locale: string; slug: string }[] = [];
-  for (const locale of routing.locales) {
-    for (const branch of BRANCHES_LIST) {
-      params.push({ locale, slug: branch.slug });
-    }
-  }
-  return params;
-}
+// Built for every visit: a customer must never see a price that has already changed.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -664,7 +654,7 @@ export default async function BranchDetailPage({
                 saveToBranchSlug={slug}
                 liveFish={live.fish
                   .filter((f) => f.available)
-                  .map((f) => ({ id: f.slug, nameMr: f.nameMr, nameEn: f.nameEn, rate: `₹${f.pricePerKg.toLocaleString("en-IN")}/kg` }))}
+                  .map((f) => ({ id: f.slug, nameMr: f.nameMr, nameEn: f.nameEn, rate: `₹${f.pricePerKg.toLocaleString("en-IN")}/kg`, price: f.pricePerKg }))}
               />
             )
           ) : (

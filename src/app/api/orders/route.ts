@@ -7,6 +7,8 @@ import { todayIST } from "@/lib/adminAuth";
 const schema = z.object({
   branchSlug: z.string().min(2).max(80),
   fishSlug: z.string().min(2).max(80),
+  /** ₹/kg the customer saw; when it has changed since, they are asked to confirm the new one. */
+  price: z.number().positive().optional(),
   weightKg: z.number().min(0.25).max(500),
   cut: z.string().max(80).optional(),
   masala: z.string().max(80).optional(),
@@ -36,7 +38,7 @@ export async function POST(req: NextRequest) {
             (SELECT COALESCE(SUM(w.qty_kg),0) FROM wastage w WHERE w.branch_id=s.branch_id AND w.fish_id=s.fish_id AND w.day=s.day AND w.is_deleted=0) AS wastage,
             (SELECT COALESCE(SUM(bi.qty_kg),0) FROM bill_items bi JOIN bills bl ON bl.id=bi.bill_id WHERE bl.branch_id=s.branch_id AND bi.fish_id=s.fish_id AND bl.bill_day=s.day AND bl.is_void=0) AS billed
      FROM branches b
-     JOIN fish_items f ON f.slug=?
+     JOIN fish_items f ON f.slug=? AND f.is_active=1
      JOIN stock_days s ON s.branch_id=b.id AND s.fish_id=f.id AND s.day=?
      WHERE b.slug=? AND b.is_active=1 LIMIT 1`,
     [d.fishSlug, todayIST(), d.branchSlug],
@@ -45,9 +47,13 @@ export async function POST(req: NextRequest) {
   if (!r || Number(r.price_per_kg) <= 0) return NextResponse.json({ error: "Not available" }, { status: 409 });
   const left = r.closing_kg === null ? Number(r.opening_kg) + Number(r.added_kg) - Number(r.wastage) - Number(r.billed) : Number(r.closing_kg);
   if (r.sold_out || left <= 0) return NextResponse.json({ error: "Sold out" }, { status: 409 });
+  if (d.weightKg > left + 1e-9) return NextResponse.json({ error: "stock", left: Math.floor(left * 100 + 1e-6) / 100 }, { status: 409 });
+
+  const price = Number(r.price_per_kg);
+  if (d.price !== undefined && Math.abs(d.price - price) > 0.004) return NextResponse.json({ error: "price", price }, { status: 409 });
 
   // Price always comes from the database, never from the browser.
-  const total = Number(r.price_per_kg) * d.weightKg;
+  const total = Math.round(price * d.weightKg * 100) / 100;
   const conn = await db().getConnection();
   try {
     await conn.beginTransaction();

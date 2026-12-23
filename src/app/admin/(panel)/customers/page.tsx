@@ -74,7 +74,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
           </div>
         )}
       </section>
-      <p className="text-xs text-[#7A8794]">«एकूण खरेदी» = पूर्ण झालेल्या ऑर्डर्स + काउंटर बिले (रद्द वगळून).</p>
+      <p className="text-xs text-[#7A8794]">«एकूण खरेदी» = पूर्ण झालेल्या ऑर्डर्स + काउंटर बिले (रद्द वगळून). त्याच ग्राहकाचे काउंटर बिल बनले असेल तर ती ऑर्डर पुन्हा मोजली जात नाही.</p>
     </div>
   );
 }

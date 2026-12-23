@@ -3,6 +3,7 @@
 import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import type { RowDataPacket } from "mysql2";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { adminHref, normalizeLoginId, requireAbnexa, requireSuper } from "@/lib/adminAuth";
@@ -74,33 +75,38 @@ export async function resetPasswordAction(branchId: number, _p: FormState, form:
   return { ok: "नवीन पासवर्ड सेव्ह झाला" };
 }
 
+/** While a branch is closed nobody of that branch can log in (checked at login and in getSession). Each user's own on/off switch is not touched. */
 export async function toggleBranchAction(branchId: number) {
   await requireAbnexa();
   await db().query("UPDATE branches SET is_active = 1 - is_active WHERE id=?", [branchId]);
-  await db().query("UPDATE users u JOIN branches b ON b.id=u.branch_id SET u.is_active=b.is_active WHERE b.id=?", [branchId]);
   revalidatePath("/admin", "layout");
 }
 
 const Pay = z.object({
   month: z.string().regex(/^\d{4}-\d{2}$/),
-  amount: z.coerce.number().min(0).max(10000000),
+  amount: z.coerce.number().gt(0).max(10000000),
   paidOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   method: z.string().trim().max(40).optional(),
   note: z.string().trim().max(200).optional(),
 });
 
+/** A second payment for the same month is added to the first one. */
 export async function recordPaymentAction(branchId: number, _p: FormState, form: FormData): Promise<FormState> {
   const s = await requireAbnexa();
   const p = Pay.safeParse(Object.fromEntries(form));
   if (!p.success) return { error: "महिना, रक्कम आणि तारीख तपासा" };
   const d = p.data;
   await db().query(
-    `INSERT INTO branch_payments (branch_id, month, amount, paid_on, method, note, created_by) VALUES (?,?,?,?,?,?,?)
-     ON DUPLICATE KEY UPDATE amount=VALUES(amount), paid_on=VALUES(paid_on), method=VALUES(method), note=VALUES(note), created_by=VALUES(created_by)`,
-    [branchId, d.month, d.amount, d.paidOn, d.method || null, d.note || null, s.uid],
+    `INSERT INTO branch_payments (branch_id, month, amount, month_fee, paid_on, method, note, created_by) SELECT id, ?, ?, monthly_fee, ?, ?, ?, ? FROM branches WHERE id=?
+     ON DUPLICATE KEY UPDATE amount=amount+VALUES(amount), paid_on=VALUES(paid_on), method=COALESCE(VALUES(method), method),
+       note=LEFT(CONCAT_WS(' · ', note, VALUES(note)), 200), created_by=VALUES(created_by)`,
+    [d.month, d.amount, d.paidOn, d.method || null, d.note || null, s.uid, branchId],
   );
+  const [r] = await db().query<RowDataPacket[]>("SELECT amount, month_fee FROM branch_payments WHERE branch_id=? AND month=?", [branchId, d.month]);
+  const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+  const total = Number(r[0]?.amount ?? 0), left = r[0]?.month_fee == null ? 0 : Number(r[0].month_fee) - total;
   revalidatePath("/admin", "layout");
-  return { ok: `${d.month} चे पेमेंट नोंदवले` };
+  return { ok: `${d.month}: ${inr(d.amount)} नोंदवले · एकूण ${inr(total)}${left > 0 ? ` · बाकी ${inr(left)}` : " · पूर्ण जमा"}` };
 }
 
 export async function deletePaymentAction(paymentId: number) {

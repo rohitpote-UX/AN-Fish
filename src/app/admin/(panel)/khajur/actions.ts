@@ -8,7 +8,7 @@ import { requireSuper } from "@/lib/adminAuth";
 import { checkFishImage } from "@/lib/fishImage";
 import type { KhajurStatus } from "@/lib/khajurShared";
 
-export type KState = { ok?: string; error?: string };
+export type KState = { ok?: string; error?: string; stockNow?: string };
 const done = () => { revalidatePath("/admin", "layout"); revalidatePath("/", "layout"); };
 
 /* ------------------------------------------------------------------ products (head office only) */
@@ -37,7 +37,20 @@ export async function saveKhajurProductAction(id: number | null, _p: KState, for
   let pid = id;
   const vals = [d.nameMr, d.nameEn, d.origin || null, d.description || null, d.unit, d.price, d.mrp === "" ? null : d.mrp, d.stock === "" ? null : d.stock];
   if (pid) {
-    await db().query("UPDATE khajur_products SET name_mr=?, name_en=?, origin=?, description=?, unit_label=?, price=?, mrp=?, stock_qty=? WHERE id=?", [...vals, pid]);
+    // Orders change the stock while this form is open: write it only if the user changed it, and only over the number they saw.
+    const seenRaw = form.get("seenStock");
+    if (seenRaw === null) return { error: "पेज जुने झाले आहे. पेज रिफ्रेश करून पुन्हा सेव्ह करा." };
+    const stock = d.stock === "" ? null : d.stock, seen = seenRaw === "" ? null : Number(seenRaw);
+    const changed = stock !== seen;
+    const [u] = await db().query<ResultSetHeader>(
+      `UPDATE khajur_products SET name_mr=?, name_en=?, origin=?, description=?, unit_label=?, price=?, mrp=?${changed ? ", stock_qty=?" : ""} WHERE id=?${changed ? " AND stock_qty <=> ?" : ""}`,
+      changed ? [...vals, pid, seen] : [...vals.slice(0, -1), pid]);
+    if (!u.affectedRows) {
+      const [x] = await db().query<RowDataPacket[]>("SELECT stock_qty FROM khajur_products WHERE id=?", [pid]);
+      if (!x[0]) return { error: "खजूर सापडला नाही" };
+      const left = x[0].stock_qty === null ? "" : String(x[0].stock_qty);
+      return { stockNow: left, error: `तुम्ही भरत असताना स्टॉक बदलला (नवीन ऑर्डर). आता स्टॉक ${left === "" ? "मोजत नाही" : `${left} नग`} आहे. स्टॉकचा आकडा तपासून पुन्हा सेव्ह करा.` };
+    }
   } else {
     const base = d.nameEn.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "khajur";
     let slug = base;
@@ -111,13 +124,37 @@ export async function setKhajurStatusAction(id: number, to: KhajurStatus, reason
   return { ok: true };
 }
 
+/**
+ * `amount` = the total received for this order so far. The difference from before is saved as its own payment with
+ * today's date (negative = money given back). A cancelled order can only go down.
+ */
 export async function markKhajurPaidAction(id: number, mode: "cod" | "upi" | "cash", amount: number): Promise<{ ok: boolean; error?: string }> {
-  await requireSuper();
+  const s = await requireSuper();
   if (!["cod", "upi", "cash"].includes(mode) || !Number.isFinite(amount) || amount < 0) return { ok: false, error: "रक्कम तपासा" };
-  const [r] = await db().query<RowDataPacket[]>("SELECT total, status FROM khajur_orders WHERE id=?", [id]);
-  if (!r[0] || r[0].status === "cancelled") return { ok: false, error: "ऑर्डर सापडली नाही / रद्द आहे" };
-  if (amount > Number(r[0].total) + 0.01) return { ok: false, error: "ऑर्डरच्या रकमेपेक्षा जास्त" };
-  await db().query("UPDATE khajur_orders SET payment_mode=?, paid_amount=?, paid_at=IF(?>0, NOW(), NULL) WHERE id=?", [mode, amount, amount, id]);
+  const conn = await db().getConnection();
+  try {
+    await conn.beginTransaction();
+    const [r] = await conn.query<RowDataPacket[]>("SELECT total, status, paid_amount, payment_mode FROM khajur_orders WHERE id=? FOR UPDATE", [id]);
+    const o = r[0];
+    const no = async (error: string) => { await conn.rollback(); return { ok: false, error }; };
+    if (!o) return await no("ऑर्डर सापडली नाही");
+    const before = Number(o.paid_amount), change = Math.round((amount - before) * 100) / 100;
+    if (o.status === "cancelled" && change >= 0) return await no("ऑर्डर रद्द आहे — फक्त पैसे परत नोंदवता येतात");
+    if (amount > Number(o.total) + 0.01) return await no("ऑर्डरच्या रकमेपेक्षा जास्त");
+    // money received before payments were saved one by one: keep it on its own day
+    const [k] = await conn.query<RowDataPacket[]>("SELECT COALESCE(SUM(amount),0) AS a FROM khajur_payments WHERE order_id=?", [id]);
+    const old = Math.round((before - Number(k[0].a)) * 100) / 100;
+    if (old !== 0) await conn.query("INSERT INTO khajur_payments (order_id, amount, mode, paid_at) SELECT id, ?, payment_mode, COALESCE(paid_at, delivered_at, created_at) FROM khajur_orders WHERE id=?", [old, id]);
+    if (change !== 0) await conn.query("INSERT INTO khajur_payments (order_id, amount, mode, paid_at, created_by) VALUES (?,?,?,NOW(),?)", [id, change, mode, s.uid]);
+    else await conn.query("UPDATE khajur_payments SET mode=? WHERE order_id=?", [mode, id]); // same amount, only the way of paying is corrected
+    await conn.query("UPDATE khajur_orders SET payment_mode=?, paid_amount=?, paid_at=IF(?>0, NOW(), NULL) WHERE id=?", [mode, amount, amount, id]);
+    await conn.commit();
+  } catch {
+    await conn.rollback();
+    return { ok: false, error: "सेव्ह झाले नाही" };
+  } finally {
+    conn.release();
+  }
   done();
   return { ok: true };
 }

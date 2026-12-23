@@ -5,6 +5,7 @@ import type { RowDataPacket } from "mysql2";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { canAccessBranch, requireSession, todayIST } from "@/lib/adminAuth";
+import { lockBranch } from "@/lib/branchLock";
 import { REASONS } from "./reasons";
 
 export type WState = { ok?: string; error?: string };
@@ -31,6 +32,7 @@ export async function createWastageAction(_p: WState, form: FormData): Promise<W
   const conn = await db().getConnection();
   try {
     await conn.beginTransaction();
+    await lockBranch(conn, d.branchId);
     const [st] = await conn.query<RowDataPacket[]>(
       "SELECT opening_kg, added_kg+transfer_kg AS added_kg, closing_kg FROM stock_days WHERE branch_id=? AND fish_id=? AND day=? FOR UPDATE",
       [d.branchId, d.fishId, d.day],
@@ -43,8 +45,14 @@ export async function createWastageAction(_p: WState, form: FormData): Promise<W
     const before = Number(w[0].q);
     const after = before + d.qty;
     const available = Number(st[0].opening_kg) + Number(st[0].added_kg);
+    const [bl] = await conn.query<RowDataPacket[]>(
+      "SELECT COALESCE(SUM(bi.qty_kg),0) AS q FROM bill_items bi JOIN bills bl ON bl.id=bi.bill_id WHERE bl.branch_id=? AND bi.fish_id=? AND bl.bill_day=? AND bl.is_void=0",
+      [d.branchId, d.fishId, d.day],
+    );
+    const billed = Number(bl[0].q);
     // No negative stock: wastage can't exceed what the branch had, nor go below an already entered closing stock.
     if (after > available + 1e-9) { await conn.rollback(); return { error: `वाया गेलेला माल (${after.toFixed(2)} kg) उपलब्ध साठ्यापेक्षा (${available.toFixed(2)} kg) जास्त असू शकत नाही` }; }
+    if (after + billed > available + 1e-9) { await conn.rollback(); return { error: `फक्त ${Math.max(0, available - before - billed).toFixed(2)} kg शिल्लक आहे (${billed.toFixed(2)} kg बिलावर विकले गेले आहे)` }; }
     if (st[0].closing_kg !== null && available - after < Number(st[0].closing_kg) - 1e-9) {
       await conn.rollback();
       return { error: "क्लोजिंग स्टॉक आधीच भरला आहे. आधी स्टॉक स्क्रीनवर क्लोजिंग कमी करा." };

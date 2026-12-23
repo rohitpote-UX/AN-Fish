@@ -5,7 +5,7 @@ import { ArrowLeft, MapPin, MessageCircle } from "lucide-react";
 import type { RowDataPacket } from "mysql2";
 import { db } from "@/lib/db";
 import { adminHref, requireSuper, todayIST } from "@/lib/adminAuth";
-import { monthIST, monthsSince } from "@/lib/billing";
+import { duesOf, monthIST } from "@/lib/billing";
 import { BillingPanel, type Payment } from "./BillingPanel";
 import { CounterPanel } from "./CounterPanel";
 import { EditBranchPanel } from "./EditBranchPanel";
@@ -29,14 +29,12 @@ export default async function BranchDetail({ params }: { params: Promise<{ id: s
   let billing: React.ReactNode = null;
   if (session.role === "abnexa") {
     const [pr] = await db().query<RowDataPacket[]>(
-      "SELECT id, month, amount, DATE_FORMAT(paid_on,'%Y-%m-%d') AS paid_on, method, note FROM branch_payments WHERE branch_id=? ORDER BY month DESC",
+      "SELECT id, month, amount, month_fee, DATE_FORMAT(paid_on,'%Y-%m-%d') AS paid_on, method, note FROM branch_payments WHERE branch_id=? ORDER BY month DESC",
       [id],
     );
-    const payments: Payment[] = pr.map((x) => ({ id: x.id, month: x.month, amount: Number(x.amount), paidOn: x.paid_on, method: x.method, note: x.note }));
+    const payments: Payment[] = pr.map((x) => ({ id: x.id, month: x.month, amount: Number(x.amount), monthFee: x.month_fee === null ? null : Number(x.month_fee), paidOn: x.paid_on, method: x.method, note: x.note }));
     const fee = Number(b.monthly_fee);
-    const paid = new Set(payments.map((p) => p.month));
-    const unpaid = fee > 0 ? monthsSince(new Date(b.created_at)).filter((m) => !paid.has(m)) : [];
-    billing = <BillingPanel branchId={id} fee={fee} payments={payments} unpaidMonths={unpaid} currentMonth={monthIST()} today={todayIST()} />;
+    billing = <BillingPanel branchId={id} fee={fee} payments={payments} dues={duesOf(fee, new Date(b.created_at), payments)} currentMonth={monthIST()} today={todayIST()} />;
   }
 
   return (
@@ -61,7 +59,7 @@ export default async function BranchDetail({ params }: { params: Promise<{ id: s
       </div>
       {billing}
       <CounterPanel branchId={id} counters={cr.map((c) => ({ id: c.id, login: c.login_id, active: !!c.is_active }))} />
-      <StockEditor branchId={id} {...sheet} />
+      <StockEditor key={sheet.day} branchId={id} {...sheet} />
     </div>
   );
 }

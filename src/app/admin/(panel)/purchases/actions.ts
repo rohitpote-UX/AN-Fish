@@ -5,6 +5,7 @@ import type { ResultSetHeader, RowDataPacket } from "mysql2";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { canAccessBranch, requireSession, todayIST } from "@/lib/adminAuth";
+import { lockBranch } from "@/lib/branchLock";
 
 export type PurchaseResult = { ok: true; id: number } | { ok: false; error: string };
 
@@ -43,7 +44,7 @@ export async function createPurchaseAction(input: z.input<typeof Payload>): Prom
     await conn.beginTransaction();
     const [ins] = await conn.query<ResultSetHeader>(
       `INSERT INTO purchases (branch_id, supplier_id, day, source, items_total, transport, other_charges, total, payment_mode, paid, note, created_by) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
-      [branchId, d.supplierId ?? null, day, d.source || null, itemsTotal, d.transport, d.other, total, d.mode, d.paid, d.note || null, s.uid]);
+      [branchId, d.supplierId ?? null, day, d.source || null, itemsTotal, d.transport, d.other, total, d.mode, d.mode === "credit" ? 0 : d.paid, d.note || null, s.uid]);
     const perFish = new Map<number, number>();
     for (const l of d.lines) {
       await conn.query("INSERT INTO purchase_items (purchase_id, fish_id, qty_kg, rate_per_kg, amount) VALUES (?,?,?,?,?)", [ins.insertId, l.fishId, l.qty, l.rate, Math.round(l.qty * l.rate * 100) / 100]);
@@ -77,6 +78,8 @@ export async function cancelPurchaseAction(id: number): Promise<{ ok: boolean; e
   const conn = await db().getConnection();
   try {
     await conn.beginTransaction();
+    const [own] = await db().query<RowDataPacket[]>("SELECT branch_id FROM purchases WHERE id=?", [id]);
+    if (own[0]) await lockBranch(conn, own[0].branch_id);
     const [pr] = await conn.query<RowDataPacket[]>("SELECT * FROM purchases WHERE id=? FOR UPDATE", [id]);
     const pu = pr[0];
     if (!pu || !canAccessBranch(s, pu.branch_id)) { await conn.rollback(); return { ok: false, error: "खरेदी सापडली नाही" }; }

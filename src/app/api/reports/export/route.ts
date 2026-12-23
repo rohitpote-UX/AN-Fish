@@ -9,6 +9,9 @@ import { BOOKS, runBook, type BookId } from "@/lib/books";
 
 export const runtime = "nodejs";
 
+/** Excel refuses * ? : \ / [ ] in a sheet name and allows at most 31 characters. */
+const sheetName = (title: string) => title.replace(/[*?:\\/[\]]/g, "-").slice(0, 31).trim();
+
 export async function GET(req: NextRequest) {
   const s = await getSession();
   if (!s) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -35,7 +38,7 @@ export async function GET(req: NextRequest) {
 
   const wb = new ExcelJS.Workbook();
   wb.creator = "AN Fish World";
-  const ws = wb.addWorksheet(report.title.slice(0, 31), { views: [{ state: "frozen", ySplit: 6 }] });
+  const ws = wb.addWorksheet(sheetName(report.title), { views: [{ state: "frozen", ySplit: 6 }] });
   const n = report.columns.length;
   const navy = "FF071D2B";
 
@@ -76,7 +79,7 @@ export async function GET(req: NextRequest) {
 
   // extra tables (e.g. profit per fish) on their own sheets
   for (const x of report.extra ?? []) {
-    const xs = wb.addWorksheet(x.title.slice(0, 31));
+    const xs = wb.addWorksheet(sheetName(x.title));
     const h = xs.addRow(x.columns.map((c) => c.label));
     h.eachCell((c) => { c.font = { bold: true, color: { argb: "FFFFFFFF" } }; c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: navy } }; });
     const put = (d: Record<string, string | number | null>, bold = false) => { const row = xs.addRow(x.columns.map((c) => d[c.key] ?? null)); x.columns.forEach((c, i) => { const cell = row.getCell(i + 1); if (c.kind === "kg" || c.kind === "inr" || c.kind === "int") cell.numFmt = fmt[c.kind]; if (bold) cell.font = { bold: true }; }); };

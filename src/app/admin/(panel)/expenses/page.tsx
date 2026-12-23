@@ -20,7 +20,8 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
   if (!isHead) { where.push("e.branch_id=?"); args.push(s.branchId ?? 0); } else if (branchFilter) { where.push("e.branch_id=?"); args.push(branchFilter); }
 
   const [rows] = await db().query<RowDataPacket[]>(
-    `SELECT e.id, e.day, e.category, e.amount, e.payment_mode, e.note, b.name AS branch, u.name AS by_name
+    `SELECT e.id, e.day, e.category, e.amount, e.payment_mode, e.note, b.name AS branch, u.name AS by_name,
+       EXISTS(SELECT 1 FROM staff_payments sp WHERE sp.expense_id=e.id AND sp.is_deleted=0) AS staff_pay
      FROM expenses e LEFT JOIN branches b ON b.id=e.branch_id LEFT JOIN users u ON u.id=e.created_by
      WHERE ${where.join(" AND ")} ORDER BY e.day DESC, e.id DESC LIMIT 500`, args);
   const [branches] = isHead ? await db().query<RowDataPacket[]>("SELECT id, name FROM branches ORDER BY id") : [[] as RowDataPacket[]];
@@ -94,7 +95,7 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
                     <td className="px-3">{PAY_MODES[r.payment_mode as keyof typeof PAY_MODES]}</td>
                     <td className="max-w-[220px] truncate">{r.note ?? "—"}</td>
                     <td className="text-[#7A8794]">{r.by_name ?? "—"}</td>
-                    <td className="px-3"><DeleteExpense id={r.id} /></td>
+                    <td className="px-3"><DeleteExpense id={r.id} staffPay={!!r.staff_pay} /></td>
                   </tr>
                 ))}
               </tbody>

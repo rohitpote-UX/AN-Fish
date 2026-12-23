@@ -5,6 +5,7 @@ import type { ResultSetHeader, RowDataPacket } from "mysql2";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { canAccessBranch, requireAnySession, todayIST } from "@/lib/adminAuth";
+import { lockBranch } from "@/lib/branchLock";
 import { loadBills, type BillData } from "@/lib/pos";
 
 const Line = z.object({
@@ -35,7 +36,7 @@ export async function createBillAction(input: z.input<typeof Payload>): Promise<
   const conn = await db().getConnection();
   try {
     await conn.beginTransaction();
-    await conn.query("SELECT id FROM branches WHERE id=? FOR UPDATE", [branchId]); // serialises bill numbers & stock checks per branch
+    await lockBranch(conn, branchId); // serialises bill numbers & stock checks per branch
 
     const ids = [...new Set(d.lines.map((l) => l.fishId))];
     const [rows] = await conn.query<RowDataPacket[]>(

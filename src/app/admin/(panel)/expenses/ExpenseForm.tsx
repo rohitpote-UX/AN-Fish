@@ -1,6 +1,6 @@
 "use client";
 
-import { ToastOn } from "@/components/admin/toast";
+import { ToastOn, toast } from "@/components/admin/toast";
 
 import { useActionState, useRef } from "react";
 import { Loader2, Trash2 } from "lucide-react";
@@ -35,9 +35,9 @@ export function ExpenseForm({ branches, isHead, today }: { branches: { id: numbe
   );
 }
 
-export function DeleteExpense({ id }: { id: number }) {
+export function DeleteExpense({ id, staffPay = false }: { id: number; staffPay?: boolean }) {
   return (
-    <form action={deleteExpenseAction.bind(null, id)} onSubmit={(e) => { if (!window.confirm("हा खर्च रद्द करायचा?")) e.preventDefault(); }}>
+    <form action={async () => { const r = await deleteExpenseAction(id); if (r.error) toast(r.error, "error"); }} onSubmit={(e) => { if (!window.confirm(staffPay ? "हा पगार / उचल आहे. रद्द केल्यास «कर्मचारी» मधील नोंदही रद्द होईल. रद्द करायचा?" : "हा खर्च रद्द करायचा?")) e.preventDefault(); }}>
       <button aria-label="Delete" className="grid size-9 !min-h-0 place-items-center rounded-lg text-[#DC5252] hover:bg-[#DC5252]/10"><Trash2 className="size-4" /></button>
     </form>
   );

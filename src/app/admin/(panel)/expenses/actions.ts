@@ -5,6 +5,7 @@ import type { RowDataPacket } from "mysql2";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { canAccessBranch, requireSession, todayIST } from "@/lib/adminAuth";
+import { cancelStaffPayment } from "@/lib/staffAdvance";
 
 export type XState = { ok?: string; error?: string };
 
@@ -33,13 +34,28 @@ export async function createExpenseAction(_p: XState, form: FormData): Promise<X
 }
 
 /** Soft delete: the row stays in the database for audit. */
-export async function deleteExpenseAction(id: number) {
+export async function deleteExpenseAction(id: number): Promise<XState> {
   const s = await requireSession();
   const [r] = await db().query<RowDataPacket[]>("SELECT branch_id FROM expenses WHERE id=? AND is_deleted=0", [id]);
   const e = r[0];
-  if (!e) return;
+  if (!e) return {};
   const isHead = s.role === "abnexa" || s.role === "super_admin";
-  if (e.branch_id === null ? !isHead : !canAccessBranch(s, e.branch_id)) return; // a manager can't touch other branches' or company-wide entries
-  await db().query("UPDATE expenses SET is_deleted=1 WHERE id=?", [id]);
+  if (e.branch_id === null ? !isHead : !canAccessBranch(s, e.branch_id)) return {}; // a manager can't touch other branches' or company-wide entries
+  const [linked] = await db().query<RowDataPacket[]>("SELECT id FROM staff_payments WHERE expense_id=? AND is_deleted=0", [id]);
+  const conn = await db().getConnection();
+  try {
+    await conn.beginTransaction();
+    // A salary / उचल expense belongs to a staff payment: cancel both, or Staff would still show it as paid.
+    const error = linked[0] ? await cancelStaffPayment(conn, Number(linked[0].id)) : null;
+    if (error) { await conn.rollback(); return { error }; }
+    await conn.query("UPDATE expenses SET is_deleted=1 WHERE id=?", [id]);
+    await conn.commit();
+  } catch (err) {
+    await conn.rollback();
+    throw err;
+  } finally {
+    conn.release();
+  }
   revalidatePath("/admin", "layout");
+  return {};
 }

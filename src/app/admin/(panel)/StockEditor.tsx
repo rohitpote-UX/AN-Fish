@@ -1,10 +1,14 @@
 "use client";
 
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { CheckCircle2, Columns3, CopyCheck, Fish, Loader2, Plus, Search, X } from "lucide-react";
 import { addFishToStockAction, saveStockAction, type NewFishState, type SaveState } from "./stock-actions";
 import { PhotoPicker } from "./fish/FishPhoto";
 import { Card, HiddenFields, STATUS, TableRow, calc, fromRow, kg, num, same, useStoredFlag, writeFlag, type Filter, type StockRow, type Vals } from "./stock-editor/parts";
+import { STOCK_FIELDS, type StockField } from "./stock-editor/merge";
+import { toast } from "@/components/admin/toast";
+import { STALE_PAGE } from "@/lib/stalePage";
 
 export type { StockRow } from "./stock-editor/parts";
 
@@ -55,19 +59,52 @@ function NewFishDialog({ branchId, categories, onClose, onAdded }: { branchId: n
 }
 
 /* ------------------------------------------------------------------ the sheet */
+/** Only the fields the user touched (`v`), each with the server value it replaced (`seen`). Untouched fields stay live. */
+type Edit = { v: Partial<Vals>; seen: Partial<Vals> };
+type Edits = Record<number, Edit>;
+
+function addEdit(e: Edit | undefined, r: StockRow, p: Partial<Vals>): Edit {
+  const now = fromRow(r);
+  const seen = Object.fromEntries((Object.keys(p) as StockField[]).map((k) => [k, now[k]])) as Partial<Vals>;
+  return { v: { ...e?.v, ...p }, seen: { ...seen, ...e?.seen } }; // the first value seen wins
+}
+/** Forget the touched fields for which `drop` is true. */
+function dropEdits(edits: Edits, drop: (id: number, k: StockField, v: string | boolean) => boolean): Edits {
+  const next: Edits = {};
+  for (const [key, e] of Object.entries(edits)) {
+    const id = Number(key);
+    const keep = STOCK_FIELDS.filter((k) => e.v[k] !== undefined && !drop(id, k, e.v[k]!));
+    const only = (x: Partial<Vals>) => Object.fromEntries(keep.map((k) => [k, x[k]])) as Partial<Vals>;
+    if (keep.length) next[id] = { v: only(e.v), seen: only(e.seen) };
+  }
+  return next;
+}
+
 export function StockEditor({ branchId, rows, day, usesBills = false, prevDay = null, categories = [], lowKg = 3 }: {
   branchId: number; rows: StockRow[]; day: string; usesBills?: boolean; prevDay?: string | null; categories?: { slug: string; name: string }[]; lowKg?: number;
 }) {
+  const router = useRouter();
   // Set after a successful save today on this device: from then on an empty opening is treated as a deliberate 0.
   const savedKey = `an-stock-saved:${branchId}:${day}`;
   const [savedToday] = useStoredFlag(savedKey);
   const [showAll, setShowAll] = useStoredFlag("an-stock-all-columns");
+  const [edits, setEdits] = useState<Edits>({});
+  // After a save the edits stay on screen until the refreshed rows arrive, then they are forgotten —
+  // otherwise they would hide (and the next save would undo) purchases added later. Anything typed meanwhile is kept.
+  const [saved, setSaved] = useState<{ rows: StockRow[]; form: FormData } | null>(null);
   const [state, action, pending] = useActionState<SaveState, FormData>(async (p, f) => {
     const res = await saveStockAction(branchId, p, f);
-    if (res.ok) writeFlag(savedKey, true);
+    if (res.error === STALE_PAGE) toast(res.error, "error"); // this sheet is replaced by today's, so tell them outside it
+    if (res.ok) { setSaved({ rows, form: f }); writeFlag(savedKey, true); }
+    // someone else changed these fields too: show their number instead of ours
+    const clash = res.conflicts;
+    if (clash) setEdits((e) => dropEdits(e, (id, k) => clash.some((c) => c.fishId === id && c.field === k)));
     return res;
   }, {});
-  const [edits, setEdits] = useState<Record<number, Vals>>({});
+  if (saved && saved.rows !== rows) {
+    setSaved(null);
+    setEdits(dropEdits(edits, (id, k, v) => (k === "soldOut" ? (saved.form.get(`soldOut_${id}`) === "on") === v : saved.form.get(`${k}_${id}`) === v)));
+  }
   const [open, setOpen] = useState<Record<number, boolean>>({});
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
@@ -80,9 +117,9 @@ export function StockEditor({ branchId, rows, day, usesBills = false, prevDay = 
   // their opening is pre-filled (client-side only) with that balance. It is saved only when the manager presses «सेव्ह करा».
   const autoIds = useMemo(() => new Set(savedToday ? [] : rows.filter((r) => (r.prevLeft ?? 0) > 0 && r.opening === 0 && r.closing === null && !r.soldOut).map((r) => r.fishId)), [rows, savedToday]);
   const base = (r: StockRow): Vals => (autoIds.has(r.fishId) ? { ...fromRow(r), opening: String(r.prevLeft) } : fromRow(r));
-  const val = (r: StockRow) => edits[r.fishId] ?? base(r);
-  const set = (id: number, b: Vals) => (p: Partial<Vals>) => setEdits((e) => ({ ...e, [id]: { ...(e[id] ?? b), ...p } }));
-  const dirty = rows.some((r) => edits[r.fishId] && !same(edits[r.fishId], base(r)));
+  const val = (r: StockRow): Vals => ({ ...base(r), ...edits[r.fishId]?.v });
+  const set = (r: StockRow) => (p: Partial<Vals>) => setEdits((e) => ({ ...e, [r.fishId]: addEdit(e[r.fishId], r, p) }));
+  const dirty = rows.some((r) => edits[r.fishId] && !same(val(r), base(r)));
   const pendingAuto = rows.filter((r) => autoIds.has(r.fishId) && num(val(r).opening) === r.prevLeft).length;
   const prevLabel = prevDay ? (prevDay === new Date(new Date(`${day}T00:00:00Z`).getTime() - 864e5).toISOString().slice(0, 10) ? "काल" : prevDay.split("-").reverse().slice(0, 2).join("/")) : null;
   const prevWord = prevLabel === "काल" ? "कालची" : `${prevLabel} ची`;
@@ -93,6 +130,15 @@ export function StockEditor({ branchId, rows, day, usesBills = false, prevDay = 
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
+
+  // Left open past midnight: load the new day's sheet by itself (unless something is typed — then the save explains it).
+  useEffect(() => {
+    if (dirty) return;
+    const check = () => { if (new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }) !== day) router.refresh(); };
+    const id = window.setInterval(check, 60_000);
+    document.addEventListener("visibilitychange", check);
+    return () => { window.clearInterval(id); document.removeEventListener("visibilitychange", check); };
+  }, [day, dirty, router]);
 
   const info = rows.map((r) => { const v = val(r); return { r, v, c: calc(r, v, usesBills, lowKg) }; });
   const count = (f: Filter) => (f === "all" ? info.length : info.filter((x) => x.c.status === f).length);
@@ -109,8 +155,7 @@ export function StockEditor({ branchId, rows, day, usesBills = false, prevDay = 
     let n = 0;
     const next = { ...edits };
     for (const r of rows) {
-      const v = next[r.fishId] ?? base(r);
-      if (r.prevLeft && r.prevLeft > 0 && num(v.opening) === 0) { next[r.fishId] = { ...v, opening: String(r.prevLeft) }; n++; }
+      if (r.prevLeft && r.prevLeft > 0 && num(val(r).opening) === 0) { next[r.fishId] = addEdit(next[r.fishId], r, { opening: String(r.prevLeft) }); n++; }
     }
     setEdits(next); setCopied(n);
   };
@@ -118,7 +163,7 @@ export function StockEditor({ branchId, rows, day, usesBills = false, prevDay = 
   // (which switches pre-filling off) before the refreshed rows arrive from the server.
   const pinAuto = () => setEdits((e) => {
     const next = { ...e };
-    for (const r of rows) if (autoIds.has(r.fishId) && !next[r.fishId]) next[r.fishId] = base(r);
+    for (const r of rows) if (autoIds.has(r.fishId) && next[r.fishId]?.v.opening === undefined) next[r.fishId] = addEdit(next[r.fishId], r, { opening: String(r.prevLeft) });
     return next;
   });
   const canCopy = rows.some((r) => r.prevLeft && r.prevLeft > 0 && num(val(r).opening) === 0);
@@ -130,7 +175,7 @@ export function StockEditor({ branchId, rows, day, usesBills = false, prevDay = 
   );
 
   const rowProps = (x: (typeof info)[number]) => ({
-    r: x.r, v: x.v, c: x.c, set: set(x.r.fishId, x.v), usesBills, lowKg, prevLabel,
+    r: x.r, v: x.v, c: x.c, set: set(x.r), usesBills, lowKg, prevLabel,
     auto: autoIds.has(x.r.fishId), flash: flash === x.r.fishId, showAll,
     open: !!open[x.r.fishId], toggle: () => setOpen((o) => ({ ...o, [x.r.fishId]: !o[x.r.fishId] })),
   });
@@ -187,8 +232,9 @@ export function StockEditor({ branchId, rows, day, usesBills = false, prevDay = 
       )}
 
       <form ref={formRef} action={action} onSubmit={pinAuto}>
+        <input type="hidden" name="day" value={day} />
         {/* every fish is posted from these hidden fields, whatever the search / filter / layout shows */}
-        {info.map(({ r, v }) => <HiddenFields key={r.fishId} r={r} v={v} />)}
+        {info.map(({ r, v }) => <HiddenFields key={r.fishId} r={r} v={v} seen={{ ...fromRow(r), ...edits[r.fishId]?.seen }} />)}
 
         {/* phone: cards */}
         <div className="grid grid-cols-1 gap-3 bg-[#F5F7FA] p-3 md:hidden [&>*]:min-w-0">

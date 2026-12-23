@@ -62,7 +62,8 @@ export async function getDashboard(range: Range, branchId: number | null) {
     const [rows] = await db().query<RowDataPacket[]>(
       `SELECT b.id, b.name,
          (SELECT COUNT(*) FROM stock_days s WHERE s.branch_id=b.id AND s.day=? AND (s.opening_kg>0 OR s.added_kg>0 OR s.transfer_kg<>0)) AS entered,
-         (SELECT COUNT(*) FROM stock_days s WHERE s.branch_id=b.id AND s.day=? AND s.sold_out=0 AND COALESCE(s.closing_kg, s.opening_kg+s.added_kg+s.transfer_kg)>0) AS available,
+         (SELECT COUNT(*) FROM stock_days s WHERE s.branch_id=b.id AND s.day=? AND s.sold_out=0
+            AND COALESCE(s.closing_kg, s.opening_kg+s.added_kg+s.transfer_kg - (SELECT COALESCE(SUM(w.qty_kg),0) FROM wastage w WHERE w.branch_id=s.branch_id AND w.fish_id=s.fish_id AND w.day=s.day AND w.is_deleted=0) - (SELECT COALESCE(SUM(bi.qty_kg),0) FROM bill_items bi JOIN bills bl ON bl.id=bi.bill_id WHERE bl.branch_id=s.branch_id AND bi.fish_id=s.fish_id AND bl.bill_day=s.day AND bl.is_void=0))>0) AS available,
          (SELECT COUNT(*) FROM orders o WHERE o.branch_id=b.id AND ${OD}=?) AS orders_today,
          (SELECT COUNT(*) FROM orders o WHERE o.branch_id=b.id AND o.status='new') AS new_orders
        FROM branches b WHERE b.is_active=1 ORDER BY b.id`, [today, today, today]);
