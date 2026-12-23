@@ -76,7 +76,7 @@ export function FreshnessDiveSection() {
       <div className="max-w-3xl mb-16">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#063A63]/30 border border-[#0A9AD9]/40 text-xs font-mono-accent text-[#6EC6F0] mb-4">
           <Snowflake className="w-3.5 h-3.5" />
-          <span>DEPTH: 50M • COLD-CHAIN VAULT</span>
+          <span>{isMarathi ? "शीतसाखळी" : "COLD CHAIN"}</span>
         </div>
 
         <h2

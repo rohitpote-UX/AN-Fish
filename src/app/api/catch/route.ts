@@ -1,53 +1,37 @@
 import { NextResponse } from "next/server";
+import { SPECIES_LIST } from "@/data/species";
+import { getSitePricing } from "@/lib/sitePricing";
+import { priceText, availabilityText } from "@/lib/sitePricingShared";
+
+export const revalidate = 60;
 
 export interface CatchBoardRow {
+  slug: string;
   fish: string;
-  today: string;
-  updated: string;
-  status: "Available" | "Fast Selling" | "Sold Out";
+  price: string;
+  status: string | null;
 }
 
 export interface CatchApiResponse {
-  counter: string;
-  location: string;
-  lastSynced: string;
-  source: string;
+  show: boolean;
+  updatedAt: string | null;
   rows: CatchBoardRow[];
 }
 
+/** Today's live prices from the admin stock sheet (respects the head-office show/hide switch). */
 export async function GET() {
-  // Configured to pull from Google Sheet / Staff CMS once connected.
-  // Live catch feed with verified daily Karad market rates.
+  const pricing = await getSitePricing();
   const data: CatchApiResponse = {
-    counter: "Karad — Malakapur counter",
-    location: "Pune-Bangalore Highway, Nehru Nagar, Malkapur, Karad",
-    lastSynced: "Today · 7:30 AM",
-    source: "AN Fish Daily Live Feed",
-    rows: [
-      {
-        fish: "King Surmai (किंग सुरमई)",
-        today: "Fresh Catch Available · ₹980 / kg",
-        updated: "Today, 7:15 AM",
-        status: "Available",
-      },
-      {
-        fish: "Silver Pomfret (पापलेट)",
-        today: "Dawn Pier Catch · ₹1,150 / kg",
-        updated: "Today, 7:20 AM",
-        status: "Available",
-      },
-      {
-        fish: "Tiger Prawns (मोठी कोळंबी)",
-        today: "Ice Slurry Packed · ₹750 / kg",
-        updated: "Today, 7:30 AM",
-        status: "Available",
-      },
-    ],
+    show: pricing.show,
+    updatedAt: pricing.updatedAt,
+    rows: SPECIES_LIST.map((s) => ({
+      slug: s.slug,
+      fish: `${s.nameEn} (${s.nameMr})`,
+      price: priceText(pricing, s.slug, "en").text,
+      status: availabilityText(pricing, s.slug, "en")?.text ?? null,
+    })),
   };
-
   return NextResponse.json(data, {
-    headers: {
-      "Cache-Control": "public, s-maxage=60, stale-while-revalidate=120",
-    },
+    headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=120" },
   });
 }

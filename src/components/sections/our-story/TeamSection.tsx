@@ -81,9 +81,9 @@ export function TeamSection() {
     >
       {/* Header */}
       <div className="max-w-3xl text-left space-y-4">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#EBF8FF] border border-[#0A9AD9]/20 text-xs font-mono-accent text-[#0A9AD9] uppercase tracking-wider font-bold">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#EBF8FF] border border-[#0A9AD9]/20 text-[0.8125rem] font-mono-accent text-[#0A9AD9] uppercase tracking-wider font-bold">
           <Users className="w-3.5 h-3.5" />
-          <span>{isMarathi ? "आमची माणसे • LEADERSHIP & TEAM" : "LEADERSHIP & CRAFT • आमची माणसे"}</span>
+          <span>{isMarathi ? "आमची माणसे" : "LEADERSHIP & CRAFT"}</span>
         </div>
 
         <h2
@@ -124,7 +124,7 @@ export function TeamSection() {
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
 
               <div className="absolute top-4 left-4">
-                <span className="px-3 py-1 rounded-full bg-white/90 backdrop-blur-md text-[#0F1F10] text-[11px] font-mono-accent font-bold uppercase tracking-wider shadow-xs">
+                <span className="px-3 py-1 rounded-full bg-white/90 backdrop-blur-md text-[#0F1F10] text-[0.8125rem] font-mono-accent font-bold uppercase tracking-wider shadow-xs">
                   {isMarathi ? m.badgeMr : m.badgeEn}
                 </span>
               </div>
@@ -137,7 +137,7 @@ export function TeamSection() {
                 >
                   {isMarathi ? m.nameMr : m.nameEn}
                 </h3>
-                <p className="text-xs text-[#6EC6F0] font-mono-accent font-medium mt-0.5">
+                <p className="text-[0.8125rem] text-[#6EC6F0] font-mono-accent font-medium mt-0.5">
                   {isMarathi ? m.roleMr : m.roleEn}
                 </p>
               </div>
@@ -146,7 +146,7 @@ export function TeamSection() {
             {/* Bio on Card Bottom */}
             <div className="p-5 flex-grow flex flex-col justify-between bg-[#F5F4F2] group-hover:bg-white transition-colors border-t border-[#0F1F10]/08">
               <p
-                className={`text-xs text-[#0F1F10]/75 leading-relaxed ${
+                className={`text-[0.8125rem] text-[#0F1F10]/75 leading-relaxed ${
                   isMarathi ? "font-marathi-body" : "font-sans"
                 }`}
               >

@@ -10,7 +10,7 @@ export const SPECIES_LIST: Species[] = [
     image: "/media/hero/pomfret-free.webp",
     tasteNote: "लोण्यासारखी मऊ पोत, अत्यंत सौम्य व नाजूक गोडवा — मुलांसाठी व जेष्ठ नागरिकांसाठी उत्तम.",
     bestFor: ["fry", "curry", "grill"],
-    pricePerKg: "₹1,150 / kg",
+    pricePerKg: "", // live price comes from admin stock (getSitePricing)
     available: true,
     cleaningOptions: ["whole", "cleaned", "curry-cut", "fillet"],
     // Compatibility fields
@@ -18,7 +18,6 @@ export const SPECIES_LIST: Species[] = [
     marathiName: "सिल्व्हर पापलेट (लाडकी आवक)",
     scientificName: "Pampus argenteus",
     depthMeters: 12,
-    marketPrice: "₹1,150 / kg",
     minWeight: "500g",
     badgeKey: "badges.mostLoved",
     cuts: ["fry", "curry", "wholeCleaned"],
@@ -35,7 +34,7 @@ export const SPECIES_LIST: Species[] = [
     image: "/media/hero/surmai-free.webp",
     tasteNote: "घट्ट पांढरे मांस, एकच मध्यवर्ती काटा, कुरकुरीत रवा फ्राय आणि कोकणी सारसाठी कराडची पहिली पसंती.",
     bestFor: ["fry", "curry", "grill"],
-    pricePerKg: "₹980 / kg",
+    pricePerKg: "", // live price comes from admin stock (getSitePricing)
     available: true,
     cleaningOptions: ["whole", "cleaned", "curry-cut", "fillet"],
     // Compatibility fields
@@ -43,7 +42,6 @@ export const SPECIES_LIST: Species[] = [
     marathiName: "किंग सुरमई / तोर",
     scientificName: "Scomberomorus commerson",
     depthMeters: 35,
-    marketPrice: "₹980 / kg",
     minWeight: "500g",
     badgeKey: "badges.coastalGold",
     cuts: ["fry", "curry", "fillet"],
@@ -60,7 +58,7 @@ export const SPECIES_LIST: Species[] = [
     image: "/media/hero/rawas-free.webp",
     tasteNote: "ओमेगा-३ ने समृद्ध, रसदार गुलाबी मांस आणि नैसर्गिक तेलाचा समृद्ध स्वाद. तंदूर व स्टीमसाठी उत्कृष्ट.",
     bestFor: ["grill", "fry", "curry"],
-    pricePerKg: "₹880 / kg",
+    pricePerKg: "", // live price comes from admin stock (getSitePricing)
     available: true,
     cleaningOptions: ["cleaned", "curry-cut", "fillet"],
     // Compatibility fields
@@ -68,7 +66,6 @@ export const SPECIES_LIST: Species[] = [
     marathiName: "इंडियन सामन (रावस)",
     scientificName: "Eleutheronema tetradactylum",
     depthMeters: 55,
-    marketPrice: "₹880 / kg",
     minWeight: "500g",
     badgeKey: "badges.chefPick",
     cuts: ["fillet", "curry", "fry", "boneless"],
@@ -85,7 +82,7 @@ export const SPECIES_LIST: Species[] = [
     image: "/media/hero/prawns-free.webp",
     tasteNote: "नैसर्गिक गोडवा, कुरकुरीत बाईट आणि समुद्राची ताजी चव. कोळंबी भात व सुक्केसाठी सर्वोत्तम.",
     bestFor: ["fry", "curry", "grill"],
-    pricePerKg: "₹750 / kg",
+    pricePerKg: "", // live price comes from admin stock (getSitePricing)
     available: true,
     cleaningOptions: ["whole", "cleaned"],
     // Compatibility fields
@@ -93,7 +90,6 @@ export const SPECIES_LIST: Species[] = [
     marathiName: "रॉयल टायगर कोळंबी",
     scientificName: "Penaeus monodon",
     depthMeters: 75,
-    marketPrice: "₹750 / kg",
     minWeight: "500g",
     badgeKey: "badges.sweetJuicy",
     cuts: ["wholeCleaned", "curry"],
@@ -110,7 +106,7 @@ export const SPECIES_LIST: Species[] = [
     image: "/media/hero/bangda-free.webp",
     tasteNote: "तीव्र अस्सल कोकणी स्वाद, भरपूर ओमेगा-३, तिखट लाल मसाल्यात घोळवून तवा फ्राय करण्यासाठी प्रसिद्ध.",
     bestFor: ["fry", "curry"],
-    pricePerKg: "₹280 / kg",
+    pricePerKg: "", // live price comes from admin stock (getSitePricing)
     available: true,
     cleaningOptions: ["whole", "cleaned", "curry-cut"],
     // Compatibility fields
@@ -118,7 +114,6 @@ export const SPECIES_LIST: Species[] = [
     marathiName: "ताजा बांगडा",
     scientificName: "Rastrelliger kanagurta",
     depthMeters: 22,
-    marketPrice: "₹280 / kg",
     minWeight: "1 kg",
     badgeKey: "badges.dailyEssential",
     cuts: ["wholeCleaned", "fry", "curry"],
@@ -135,7 +130,7 @@ export const SPECIES_LIST: Species[] = [
     image: "/media/hero/rohu-free.webp",
     tasteNote: "गोड्या पाण्यातील पारंपरिक चव, मऊ पांढरे मांस, महाराष्ट्रीयन घरगुती रस्सा आणि काळा मसाला करीसाठी परिपूर्ण.",
     bestFor: ["curry", "fry"],
-    pricePerKg: "₹260 / kg",
+    pricePerKg: "", // live price comes from admin stock (getSitePricing)
     available: true,
     cleaningOptions: ["cleaned", "curry-cut"],
     // Compatibility fields
@@ -143,7 +138,6 @@ export const SPECIES_LIST: Species[] = [
     marathiName: "गोड्या पाण्यातील रोहू (कृष्णा काठ)",
     scientificName: "Labeo rohita",
     depthMeters: 5,
-    marketPrice: "₹260 / kg",
     minWeight: "1 kg",
     badgeKey: "badges.freshwaterKing",
     cuts: ["curry", "fry"],
@@ -160,7 +154,7 @@ export const SPECIES_LIST: Species[] = [
     image: "/media/hero/catla-free.webp",
     tasteNote: "मोठे तुकडे, रसाळ पोत आणि गोडसर स्वाद. घरगुती कौटुंबिक जेवणासाठी कराडकरांची विशेष पसंती.",
     bestFor: ["curry", "fry"],
-    pricePerKg: "₹240 / kg",
+    pricePerKg: "", // live price comes from admin stock (getSitePricing)
     available: true,
     cleaningOptions: ["cleaned", "curry-cut"],
     // Compatibility fields
@@ -168,7 +162,6 @@ export const SPECIES_LIST: Species[] = [
     marathiName: "कोयना-कृष्णा कटला",
     scientificName: "Gibelion catla",
     depthMeters: 8,
-    marketPrice: "₹240 / kg",
     minWeight: "1 kg",
     cuts: ["curry", "fry"],
     tasteNotesKey: "catla.notes",
@@ -184,7 +177,7 @@ export const SPECIES_LIST: Species[] = [
     image: "/media/hero/jitada-free.webp",
     tasteNote: "दुर्मिळ व उच्च दर्जाची मासोळी, लोण्यासारखी अलवार पोत, रेस्टॉरंट-शैलीच्या स्टीम व फ्रायसाठी अप्रतिम.",
     bestFor: ["fry", "grill", "curry"],
-    pricePerKg: "₹850 / kg",
+    pricePerKg: "", // live price comes from admin stock (getSitePricing)
     available: true,
     cleaningOptions: ["whole", "cleaned", "curry-cut", "fillet"],
     // Compatibility fields
@@ -192,7 +185,6 @@ export const SPECIES_LIST: Species[] = [
     marathiName: "जिताडा / आशियाई सीबास",
     scientificName: "Lates calcarifer",
     depthMeters: 40,
-    marketPrice: "₹850 / kg",
     minWeight: "500g",
     badgeKey: "badges.rareDelicacy",
     cuts: ["curry", "fry", "fillet"],
@@ -209,7 +201,7 @@ export const SPECIES_LIST: Species[] = [
     image: "/media/hero/crab-free.webp",
     tasteNote: "भरपूर मांस असलेले वजनदार जिवंत खेकडे, घट्ट गोडवा आणि झणझणीत मराठमोळा खेकडा रस्सा / सुक्का करीसाठी प्रसिद्ध.",
     bestFor: ["curry", "fry"],
-    pricePerKg: "₹650 / kg",
+    pricePerKg: "", // live price comes from admin stock (getSitePricing)
     available: true,
     cleaningOptions: ["whole", "cleaned"],
     // Compatibility fields
@@ -217,7 +209,6 @@ export const SPECIES_LIST: Species[] = [
     marathiName: "जिवंत चिंबोरी (खेकडे)",
     scientificName: "Scylla serrata",
     depthMeters: 90,
-    marketPrice: "₹650 / kg",
     minWeight: "1 kg",
     cuts: ["wholeCleaned"],
     tasteNotesKey: "crab.notes",

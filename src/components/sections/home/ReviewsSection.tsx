@@ -56,108 +56,70 @@ export function ReviewsSection() {
   const locale = useLocale();
   const isMarathi = locale === "mr";
   const isHindi = locale === "hi";
+  const t = (mr: string, en: string, hi: string) => (isMarathi ? mr : isHindi ? hi : en);
 
   return (
     <section
       id="reviews"
-      className="relative py-12 lg:py-16 bg-[#FFFFFF] text-[#071A24] overflow-hidden scroll-mt-20 border-b border-[#071A24]/08"
-      aria-label="Customer Reviews"
+      className="relative scroll-mt-20 bg-[#F3F9FD] py-10 text-[#071A24] sm:py-14 lg:py-16"
+      aria-labelledby="reviews-title"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-8 lg:mb-10 space-y-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#EBF8FF] border border-[#0B9DD8]/30 text-xs font-bold text-[#0B9DD8] uppercase tracking-wider">
-            <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-            <span>
-              {isMarathi
-                ? "कराडकरांचे प्रामाणिक मत"
-                : isHindi
-                ? "कराडवासियों की सच्ची राय"
-                : "Karad Foodie Testimonials"}
-            </span>
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-12">
+        <div className="mb-6 flex flex-col gap-2 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="font-marathi-display text-sm font-bold text-[#0A9AD9]">
+              {t("कराडकरांचे प्रामाणिक मत", "Honest words from Karad", "कराडवासियों की सच्ची राय")}
+            </p>
+            <h2 id="reviews-title" className="mt-1 font-marathi-display text-[1.75rem] font-extrabold leading-tight tracking-tight sm:text-4xl">
+              {t("आमचे ग्राहक काय म्हणतात?", "What our customers say", "हमारे ग्राहक क्या कहते हैं?")}
+            </h2>
           </div>
-
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight font-marathi-display text-[#071A24]">
-            {isMarathi ? "आमचे ग्राहक काय म्हणतात?" : isHindi ? "हमारे ग्राहक क्या कहते हैं?" : "What Our Customers Say"}
-          </h2>
-
-          <p className="text-sm sm:text-base text-[#071A24]/75 font-marathi-body leading-relaxed">
-            {isMarathi
-              ? "कराड आणि परिसरातील शेकडो खवय्ये आणि कुटुंबांचा ए एन फिशवर अतूट विश्वास आहे."
-              : isHindi
-              ? "कराड और आसपास के सैकड़ों स्वादमर्मियों और परिवारों का ए एन फिश पर अटूट विश्वास है।"
-              : "Trusted by hundreds of families and seafood enthusiasts across Karad, Satara."}
-          </p>
-
-          {/* Rating Summary Bar */}
-          <div className="pt-2 flex items-center justify-center gap-2 text-sm font-bold text-[#071A24]">
-            <div className="flex items-center text-amber-500 gap-1">
+          {/* TODO(owner): confirm this rating figure (not from @/data/placeholders) */}
+          <p className="flex items-center gap-2 text-[14px] font-bold">
+            <span className="flex gap-0.5 text-amber-500" aria-hidden="true">
               {[...Array(5)].map((_, i) => (
-                <Star key={i} className="w-4 h-4 fill-amber-500 text-amber-500" />
+                <Star key={i} className="size-4 fill-amber-500" />
               ))}
-            </div>
-            <span>
-              {isMarathi
-                ? "४.९ / ५.० रेटिंग • कराड ग्राहक समाधान"
-                : isHindi
-                ? "४.९ / ५.० रेटिंग • कराड ग्राहक संतुष्टि"
-                : "4.9 / 5.0 Rating • Karad Customer Satisfaction"}
             </span>
-          </div>
+            {t("४.९ / ५ रेटिंग", "4.9 / 5 rating", "४.९ / ५ रेटिंग")}
+          </p>
         </div>
 
-        {/* 3 Review Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+        {/* Swipe on phones, 3 columns on desktop */}
+        <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden">
           {REVIEWS.map((review, idx) => (
-            <div
+            <li
               key={idx}
-              className="bg-[#F8FAFC] border border-[#071A24]/08 hover:border-[#0A9AD9] p-6 sm:p-7 rounded-2xl flex flex-col justify-between transition-all duration-300 hover:shadow-xl group hover:-translate-y-1"
+              className="flex w-[85%] shrink-0 snap-center flex-col justify-between rounded-2xl border border-[#071A24]/8 bg-white p-5 md:w-auto"
             >
               <div>
-                {/* Quote Icon & Stars */}
-                <div className="flex items-center justify-between gap-2 mb-4">
-                  <div className="flex items-center text-amber-500 gap-0.5">
+                <div className="mb-3 flex items-center justify-between gap-2">
+                  <span className="flex gap-0.5 text-amber-500" aria-label={t(`${review.rating} पैकी ५`, `${review.rating} of 5`, `५ में से ${review.rating}`)}>
                     {[...Array(review.rating)].map((_, i) => (
-                      <Star key={i} className="w-4 h-4 fill-amber-500 text-amber-500" />
+                      <Star key={i} className="size-4 fill-amber-500" aria-hidden="true" />
                     ))}
-                  </div>
-                  <MessageSquareQuote className="w-6 h-6 text-[#0A9AD9]/30 group-hover:text-[#0A9AD9] transition-colors" />
+                  </span>
+                  <MessageSquareQuote className="size-6 text-[#0A9AD9]/30" aria-hidden="true" />
                 </div>
-
-                {/* Review Text */}
-                <p className="text-sm text-[#071A24]/80 font-marathi-body leading-relaxed italic">
+                <p className="font-marathi-body text-[15px] leading-relaxed text-[#071A24]/80">
                   “{isMarathi || isHindi ? review.reviewMr : review.reviewEn}”
                 </p>
               </div>
-
-              {/* Reviewer Details */}
-              <div className="mt-6 pt-4 border-t border-[#071A24]/08">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="text-sm font-bold font-marathi-display text-[#071A24]">
-                      {isMarathi || isHindi ? review.nameMr : review.nameEn}
-                    </h3>
-                    <p className="text-xs text-[#071A24]/60">
-                      {isMarathi || isHindi ? review.locationMr : review.locationEn}
-                    </p>
-                  </div>
-                  <span className="inline-flex items-center gap-1 text-[0.68rem] text-emerald-600 font-semibold bg-emerald-50 px-2 py-0.5 rounded-full">
-                    <CheckCircle2 className="w-3 h-3" />
-                    <span>{isMarathi ? "सत्यापित ग्राहक" : isHindi ? "सत्यापित ग्राहक" : "Verified Buyer"}</span>
-                  </span>
+              <div className="mt-4 flex items-end justify-between gap-3 border-t border-[#071A24]/8 pt-3">
+                <div className="min-w-0">
+                  <h3 className="font-marathi-display text-[15px] font-bold">
+                    {isMarathi || isHindi ? review.nameMr : review.nameEn}
+                  </h3>
+                  <p className="text-[13px] text-[#071A24]/60">{isMarathi || isHindi ? review.locationMr : review.locationEn}</p>
                 </div>
-
-                <div className="mt-2 text-[0.72rem] font-bold text-[#0A9AD9]">
-                  {isMarathi
-                    ? review.favoriteMr
-                    : isHindi
-                    ? review.favoriteMr.replace("आवडती मासोळी:", "पसंदीदा मछली:")
-                    : review.favoriteEn}
-                </div>
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2 py-1 text-[13px] font-semibold text-emerald-700">
+                  <CheckCircle2 className="size-3.5" aria-hidden="true" />
+                  {t("सत्यापित ग्राहक", "Verified buyer", "सत्यापित ग्राहक")}
+                </span>
               </div>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );

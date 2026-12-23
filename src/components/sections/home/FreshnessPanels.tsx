@@ -91,7 +91,7 @@ export function FreshnessPanels() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center animate-fadeIn">
               <div className="lg:col-span-6 space-y-6 text-left">
                 <span className="text-xs font-mono-accent text-[#0B9DD8] uppercase font-bold tracking-widest block">
-                  // PROTOCOL 01: HARBOUR TO COUNTER
+                  {"// PROTOCOL 01: HARBOUR TO COUNTER"}
                 </span>
                 <h3 className="text-3xl sm:text-4xl font-bold text-[#071A24] tracking-tight leading-tight">
                   {isMarathi ? "समुद्र ते कराड: ६ तासांत सुरक्षित प्रवास" : "The Fresh Chain: From Catch to Counter"}
@@ -150,7 +150,7 @@ export function FreshnessPanels() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center animate-fadeIn">
               <div className="lg:col-span-6 space-y-6 text-left">
                 <span className="text-xs font-mono-accent text-[#0B9DD8] uppercase font-bold tracking-widest block">
-                  // PROTOCOL 02: HYGIENE & CUTTING
+                  {"// PROTOCOL 02: HYGIENE & CUTTING"}
                 </span>
                 <h3 className="text-3xl sm:text-4xl font-bold text-[#071A24] tracking-tight leading-tight">
                   {isMarathi ? "स्वच्छता व कटिंग: तुमच्या पसंतीप्रमाणे" : "Clean & Cut: Hygiene and Master Slicing"}
@@ -211,7 +211,7 @@ export function FreshnessPanels() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center animate-fadeIn">
               <div className="lg:col-span-5 space-y-6 text-left">
                 <span className="text-xs font-mono-accent text-[#0B9DD8] uppercase font-bold tracking-widest block">
-                  // PROTOCOL 03: LIVE BOARD TELEMETRY
+                  {"// PROTOCOL 03: LIVE BOARD TELEMETRY"}
                 </span>
                 <h3 className="text-3xl sm:text-4xl font-bold text-[#071A24] tracking-tight leading-tight">
                   {isMarathi ? "कोणतीही शंका नाही. फक्त अस्सल ताजी मासोळी." : "No Guesswork. Just Fresh Fish."}

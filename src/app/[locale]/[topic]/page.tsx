@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
-import { ArrowRight, ChevronRight, Clock, MapPin, MessageCircle, Phone, Sparkles } from "lucide-react";
+import { ArrowRight, ChevronRight, Clock, MapPin, Phone, Sparkles } from "lucide-react";
 import { Link, routing } from "@/i18n/routing";
 import { AEO_PAGES, type T } from "@/data/aeo";
 import { BRANCHES_LIST } from "@/data/branches";
@@ -11,9 +11,13 @@ import { generatePageMetadata } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, faqSchema, graph, webPageSchema } from "@/lib/schema";
 import type { Branch } from "@/types";
+import { getSitePricing } from "@/lib/sitePricing";
+import { availabilityText, priceText } from "@/lib/sitePricingShared";
 
 /** Question-answer landing pages (AEO): /mr/best-fish-shop-in-karad, /en/fish-varieties, … */
 export const dynamicParams = false;
+// Fish list shows today's live price / availability.
+export const revalidate = 60;
 
 export function generateStaticParams() {
   return routing.locales.flatMap((locale) => AEO_PAGES.map((p) => ({ locale, topic: p.slug })));
@@ -47,7 +51,8 @@ export default async function AnswerPage({ params }: { params: Promise<{ locale:
   const grouped = DISTRICTS.map((d) => ({ d, list: stores.filter((b) => (b.districtEn ?? "").startsWith(d.en)) })).filter((g) => g.list.length);
   const species = page.showSpecies ? SPECIES_LIST.filter((s) => s.available) : [];
   const related = AEO_PAGES.filter((p) => p.slug !== page.slug);
-  const wa = `https://wa.me/${PLACEHOLDERS.WHATSAPP_NUMBER.replace(/\D/g, "")}?text=${encodeURIComponent(en ? "Hello AN Fish World, I want to order fresh fish." : "नमस्कार ए एन फिश वर्ल्ड, मला ताजे मासे ऑर्डर करायचे आहेत.")}`;
+  const phone = process.env.NEXT_PUBLIC_PHONE_NUMBER || PLACEHOLDERS.CONTACT_PHONE;
+  const pricing = species.length ? await getSitePricing() : null;
   const home = en ? "Home" : "मुख्यपृष्ठ";
   const faqs = page.faqs.map((f) => ({ q: t(f.q), a: t(f.a) }));
   const storeName = (b: Branch) => (en ? b.nameEn : b.nameMr).replace(/^(AN Fish World|ए एन फिश वर्ल्ड)\s*[—-]\s*/i, "");
@@ -71,11 +76,12 @@ export default async function AnswerPage({ params }: { params: Promise<{ locale:
 
         {/* The direct answer — first thing people and AI assistants read */}
         <section aria-label={en ? "Quick answer" : "थोडक्यात उत्तर"} className="mt-6 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-[#071C2C]/8 sm:p-8">
-          <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0A9AD9]"><Sparkles className="size-4" /> {en ? "Quick answer" : "थोडक्यात उत्तर"}</p>
+          <p className="mb-2 flex items-center gap-2 text-[0.8125rem] font-bold uppercase tracking-wider text-[#0A9AD9]"><Sparkles className="size-4" /> {en ? "Quick answer" : "थोडक्यात उत्तर"}</p>
           <p className="font-marathi-body text-lg leading-relaxed text-[#071C2C]/85 sm:text-xl">{t(page.answer)}</p>
           <div className="mt-5 flex flex-wrap gap-3">
-            <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center gap-2 rounded-full bg-[#25D366] px-6 font-bold text-white hover:brightness-105"><MessageCircle className="size-5" /> {en ? "Order on WhatsApp" : "WhatsApp वर ऑर्डर करा"}</a>
-            <Link href="/catch" className="inline-flex h-12 items-center gap-2 rounded-full border border-[#071C2C]/15 bg-white px-6 font-bold hover:border-[#0A9AD9] hover:text-[#0A9AD9]">{en ? "Today's catch & rates" : "आजची आवक व दर"} <ArrowRight className="size-4" /></Link>
+            <a href={`tel:${phone.replace(/[^0-9+]/g, "")}`} className="inline-flex h-12 items-center gap-2 rounded-full bg-[#0A9AD9] px-6 font-bold text-white hover:brightness-105"><Phone className="size-5" /> {en ? "Call" : "कॉल करा"}</a>
+            <Link href="/branches" className="inline-flex h-12 items-center gap-2 rounded-full border border-[#071C2C]/15 bg-white px-6 font-bold hover:border-[#0A9AD9] hover:text-[#0A9AD9]"><MapPin className="size-5" /> {en ? "Find a store" : "जवळचे दालन पहा"}</Link>
+            <Link href="/catch" className="inline-flex h-12 items-center gap-2 rounded-full border border-[#071C2C]/15 bg-white px-6 font-bold hover:border-[#0A9AD9] hover:text-[#0A9AD9]">{en ? "Today's catch" : "आजची आवक"} <ArrowRight className="size-4" /></Link>
           </div>
         </section>
 
@@ -118,7 +124,7 @@ export default async function AnswerPage({ params }: { params: Promise<{ locale:
                       <Link href={`/branches/${b.slug}`} className="!min-h-0 text-lg font-bold hover:text-[#0A9AD9]">{storeName(b)}</Link>
                       <p className="mt-2 flex gap-2 font-marathi-body text-sm text-[#071C2C]/70"><MapPin className="mt-0.5 size-4 shrink-0 text-[#0A9AD9]" />{en ? b.addressEn : b.addressMr}</p>
                       <p className="mt-1.5 flex gap-2 font-marathi-body text-sm text-[#071C2C]/70"><Clock className="mt-0.5 size-4 shrink-0 text-[#0A9AD9]" />{en ? b.hoursEn : b.hoursMr}</p>
-                      <a href={`tel:${b.phone.replace(/\s/g, "")}`} className="mt-1.5 flex !min-h-0 gap-2 text-sm font-semibold text-[#071C2C]/80 hover:text-[#0A9AD9]"><Phone className="mt-0.5 size-4 shrink-0 text-[#0A9AD9]" />{b.phone}</a>
+                      <a href={`tel:${b.phone.replace(/\s/g, "")}`} className="mt-1 flex min-h-11 items-center gap-2 text-sm font-semibold text-[#071C2C]/80 hover:text-[#0A9AD9]"><Phone className="mt-0.5 size-4 shrink-0 text-[#0A9AD9]" />{b.phone}</a>
                     </li>
                   ))}
                 </ul>
@@ -134,8 +140,17 @@ export default async function AnswerPage({ params }: { params: Promise<{ locale:
               {species.map((sp) => (
                 <li key={sp.slug}>
                   <Link href={`/catch/${sp.slug}`} className="block !min-h-0 rounded-2xl bg-white p-4 ring-1 ring-[#071C2C]/8 transition hover:ring-[#0A9AD9]">
-                    <p className="font-bold">{en ? sp.nameEn : sp.nameMr}</p>
-                    <p className="text-xs text-[#071C2C]/50">{en ? sp.nameMr : sp.nameEn}</p>
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="font-bold">{en ? sp.nameEn : sp.nameMr}</p>
+                      {(() => {
+                        const av = availabilityText(pricing, sp.slug, locale);
+                        return av ? (
+                          <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[0.8125rem] font-bold ${av.ok ? "bg-emerald-50 text-emerald-700" : "bg-[#071C2C]/8 text-[#071C2C]/60"}`}>{av.text}</span>
+                        ) : null;
+                      })()}
+                    </div>
+                    <p className="text-[0.8125rem] text-[#071C2C]/55">{en ? sp.nameMr : sp.nameEn}</p>
+                    <p className="mt-1 text-sm font-bold text-[#0A9AD9]">{priceText(pricing, sp.slug, locale).text}</p>
                     <p className="mt-2 line-clamp-2 font-marathi-body text-sm text-[#071C2C]/70">{sp.tasteNote}</p>
                   </Link>
                 </li>
@@ -162,7 +177,7 @@ export default async function AnswerPage({ params }: { params: Promise<{ locale:
           <h2 className="text-lg font-bold">{en ? "More about AN Fish World" : "ए एन फिश वर्ल्डबद्दल आणखी"}</h2>
           <ul className="mt-4 flex flex-wrap gap-2.5">
             {related.map((p) => (
-              <li key={p.slug}><Link href={`/${p.slug}`} className="inline-flex !min-h-0 rounded-full bg-white px-4 py-2 font-marathi-body text-sm ring-1 ring-[#071C2C]/10 hover:text-[#0A9AD9] hover:ring-[#0A9AD9]">{t(p.h1)}</Link></li>
+              <li key={p.slug}><Link href={`/${p.slug}`} className="inline-flex min-h-11 items-center rounded-full bg-white px-4 py-2 font-marathi-body text-sm ring-1 ring-[#071C2C]/10 hover:text-[#0A9AD9] hover:ring-[#0A9AD9]">{t(p.h1)}</Link></li>
             ))}
           </ul>
         </nav>

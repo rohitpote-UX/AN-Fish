@@ -13,7 +13,6 @@ import {
   Layers,
   LocateFixed,
   MapPin,
-  MessageCircle,
   Minus,
   Navigation,
   PanelLeftClose,
@@ -143,7 +142,7 @@ function IconBtn({
 /*  Component                                                                  */
 /* -------------------------------------------------------------------------- */
 
-export function MaharashtraGisMap({ whatsappBySlug = {} }: { whatsappBySlug?: Record<string, string> }) {
+export function MaharashtraGisMap() {
   const locale = useLocale();
   const reduce = useReducedMotion();
   const isMr = locale === "mr" || locale === "hi";
@@ -532,15 +531,6 @@ export function MaharashtraGisMap({ whatsappBySlug = {} }: { whatsappBySlug?: Re
       ? { c: COLORS.green, label: t("सागरी बंदर", "Sea Port", "सागरी बंदरगाह"), Icon: Anchor }
       : { c: COLORS.cyan, label: t("अधिकृत दालन", "Authorized Store", "अधिकृत शाखा"), Icon: Store };
 
-  const waLink = (b: Branch) =>
-    `https://wa.me/${(whatsappBySlug[b.slug] || b.phone).replace(/[^0-9]/g, "")}?text=${encodeURIComponent(
-      t(
-        `नमस्कार, मला ${b.nameMr} येथील आजच्या ताज्या आवकची माहिती हवी आहे.`,
-        `Hello, I would like to know today's fresh catch at ${b.nameEn}.`,
-        `नमस्ते, मुझे ${b.nameMr} की आज की ताजी आवक की जानकारी चाहिए।`
-      )
-    )}`;
-
   /* ------------------------------------------------------------------------ */
   /*  Render                                                                  */
   /* ------------------------------------------------------------------------ */
@@ -576,7 +566,7 @@ export function MaharashtraGisMap({ whatsappBySlug = {} }: { whatsappBySlug?: Re
             <p className="truncate font-marathi-display text-sm font-bold sm:text-base">
               {t("महाराष्ट्र दालन नेटवर्क नकाशा", "Maharashtra Store Network Map", "महाराष्ट्र शाखा नेटवर्क नकशा")}
             </p>
-            <p className="truncate text-[0.7rem] sm:text-xs" style={{ color: COLORS.muted }}>
+            <p className="truncate text-[13px]" style={{ color: COLORS.muted }}>
               {t("GIS स्थान नकाशा", "GIS Location Dashboard", "GIS लोकेशन नकशा")} · {counts.all}{" "}
               {t("स्थाने", "locations", "स्थान")}
             </p>
@@ -608,7 +598,7 @@ export function MaharashtraGisMap({ whatsappBySlug = {} }: { whatsappBySlug?: Re
           {query && (
             <button
               type="button"
-              aria-label="Clear"
+              aria-label={t("पुसा", "Clear", "साफ करें")}
               onClick={() => setQuery("")}
               className="absolute right-2 top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded-full text-[#94A3B8] hover:text-white cursor-pointer"
               style={{ minHeight: 0 }}
@@ -686,7 +676,7 @@ export function MaharashtraGisMap({ whatsappBySlug = {} }: { whatsappBySlug?: Re
                     <span className="block text-lg font-extrabold leading-none" style={{ color: c.c }}>
                       {c.n}
                     </span>
-                    <span className="mt-1 block text-[0.68rem] font-medium" style={{ color: active ? COLORS.text : COLORS.muted }}>
+                    <span className="mt-1 block text-[13px] font-medium" style={{ color: active ? COLORS.text : COLORS.muted }}>
                       {c.label}
                     </span>
                   </button>
@@ -714,7 +704,7 @@ export function MaharashtraGisMap({ whatsappBySlug = {} }: { whatsappBySlug?: Re
                     >
                       <span>{g.title}</span>
                       <span className="flex items-center gap-2">
-                        <span className="rounded-full bg-white/10 px-2 py-0.5 text-[0.65rem] text-white">{g.items.length}</span>
+                        <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs text-white">{g.items.length}</span>
                         <ChevronDown className={`size-4 transition-transform ${open ? "rotate-180" : ""}`} />
                       </span>
                     </button>
@@ -961,9 +951,9 @@ export function MaharashtraGisMap({ whatsappBySlug = {} }: { whatsappBySlug?: Re
                   transition={{ duration: 0.12 }}
                   className="rounded-xl border border-white/10 bg-[#0B1D30]/95 px-3 py-2 shadow-xl backdrop-blur"
                 >
-                  <p className="text-sm font-bold leading-tight">{hoveredDist.mr}</p>
+                  <p className="text-sm font-bold leading-tight">{isMr ? hoveredDist.mr : hoveredDist.en}</p>
                   <p className="text-xs" style={{ color: COLORS.muted }}>
-                    {hoveredDist.en} · {LOCS.filter((l) => l.districtId === hoveredDist.id).length}{" "}
+                    {LOCS.filter((l) => l.districtId === hoveredDist.id).length}{" "}
                     {t("स्थाने", "locations", "स्थान")}
                   </p>
                 </motion.div>
@@ -1162,7 +1152,7 @@ export function MaharashtraGisMap({ whatsappBySlug = {} }: { whatsappBySlug?: Re
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-[#0B1D30] via-[#0B1D30]/30 to-transparent" />
                         <span
-                          className="absolute bottom-3 left-4 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.7rem] font-bold"
+                          className="absolute bottom-3 left-4 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[13px] font-bold"
                           style={{ background: m.c, color: "#061525" }}
                         >
                           <m.Icon className="size-3.5" />
@@ -1181,19 +1171,19 @@ export function MaharashtraGisMap({ whatsappBySlug = {} }: { whatsappBySlug?: Re
                         )}
                         <dl className="space-y-2.5 rounded-xl border border-white/8 bg-[#10263B] p-3 text-sm">
                           <div>
-                            <dt className="text-[0.68rem] font-bold uppercase tracking-wider" style={{ color: COLORS.muted }}>
+                            <dt className="text-[13px] font-bold uppercase tracking-wider" style={{ color: COLORS.muted }}>
                               {t("पत्ता", "Address", "पता")}
                             </dt>
                             <dd className="mt-0.5 leading-snug">{isMr ? b.addressMr : b.addressEn}</dd>
                           </div>
                           <div>
-                            <dt className="text-[0.68rem] font-bold uppercase tracking-wider" style={{ color: COLORS.muted }}>
+                            <dt className="text-[13px] font-bold uppercase tracking-wider" style={{ color: COLORS.muted }}>
                               {t("वेळ", "Hours", "समय")}
                             </dt>
                             <dd className="mt-0.5 leading-snug">{isMr ? b.hoursMr : b.hoursEn}</dd>
                           </div>
                           <div>
-                            <dt className="text-[0.68rem] font-bold uppercase tracking-wider" style={{ color: COLORS.muted }}>
+                            <dt className="text-[13px] font-bold uppercase tracking-wider" style={{ color: COLORS.muted }}>
                               {t("फोन", "Phone", "फ़ोन")}
                             </dt>
                             <dd className="mt-0.5">
@@ -1208,34 +1198,25 @@ export function MaharashtraGisMap({ whatsappBySlug = {} }: { whatsappBySlug?: Re
                             href={b.googleMapsUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#22B8E6] px-3 py-2.5 text-sm font-bold text-[#061525] hover:brightness-110"
+                            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#22B8E6] px-3 py-2.5 text-sm font-bold text-[#061525] hover:brightness-110"
                           >
                             <Navigation className="size-4" />
                             {t("दिशा", "Directions", "दिशा")}
                           </a>
                           <a
-                            href={waLink(b)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#25D366] px-3 py-2.5 text-sm font-bold text-[#061525] hover:brightness-110"
-                          >
-                            <MessageCircle className="size-4" />
-                            WhatsApp
-                          </a>
-                          <Link
-                            href={`/${locale}/branches/${b.slug}`}
-                            className="col-span-2 inline-flex items-center justify-center gap-2 rounded-xl bg-[#F5B82E] px-3 py-2.5 text-sm font-extrabold text-[#061525] hover:brightness-110"
-                          >
-                            <Store className="size-4" />
-                            {t("दालन पहा", "View Store Page", "शाखा देखें")}
-                          </Link>
-                          <a
                             href={`tel:${b.phone.replace(/[^0-9+]/g, "")}`}
-                            className="col-span-2 inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 px-3 py-2.5 text-sm font-semibold hover:bg-white/5"
+                            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/15 px-3 py-2.5 text-sm font-bold hover:bg-white/5"
                           >
                             <Phone className="size-4" />
                             {t("कॉल करा", "Call", "कॉल करें")}
                           </a>
+                          <Link
+                            href={`/${locale}/branches/${b.slug}`}
+                            className="col-span-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#F5B82E] px-3 py-2.5 text-sm font-extrabold text-[#061525] hover:brightness-110"
+                          >
+                            <Store className="size-4" />
+                            {t("दालन पहा", "View Store Page", "शाखा देखें")}
+                          </Link>
                         </div>
                       </div>
                     </div>
@@ -1244,13 +1225,10 @@ export function MaharashtraGisMap({ whatsappBySlug = {} }: { whatsappBySlug?: Re
 
                 {activeDistrict && !selected && (
                   <div className="p-4">
-                    <p className="text-[0.68rem] font-bold uppercase tracking-wider" style={{ color: COLORS.gold }}>
+                    <p className="text-[13px] font-bold uppercase tracking-wider" style={{ color: COLORS.gold }}>
                       {t("जिल्हा", "District", "जिला")}
                     </p>
-                    <h4 className="font-marathi-display text-xl font-extrabold leading-tight">{activeDistrict.mr}</h4>
-                    <p className="text-sm" style={{ color: COLORS.muted }}>
-                      {activeDistrict.en}
-                    </p>
+                    <h4 className="font-marathi-display text-xl font-extrabold leading-tight">{isMr ? activeDistrict.mr : activeDistrict.en}</h4>
                     <p className="mt-4 text-sm font-semibold">
                       {districtLocs.length > 0
                         ? t(`${districtLocs.length} स्थाने`, `${districtLocs.length} location${districtLocs.length > 1 ? "s" : ""}`, `${districtLocs.length} स्थान`)

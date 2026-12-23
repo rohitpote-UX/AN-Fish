@@ -323,6 +323,8 @@ export default async function BranchDetailPage({
   ];
 
   const imgFor = (src: string) => (/(pomfret|surmai|prawns|rawas)-free\.webp$/.test(src) ? src.replace("-free.webp", "-large.webp") : src);
+  const storeCount = BRANCHES_LIST.filter((b) => b.type !== "port").length;
+  const storeCountTxt = isMr ? storeCount.toLocaleString("mr-IN") : String(storeCount);
   const otherBranches = BRANCHES_LIST.filter((b) => b.slug !== branch.slug).slice(0, 4);
 
   return (
@@ -707,11 +709,11 @@ export default async function BranchDetailPage({
                 {t("महाराष्ट्रातील इतर अधिकृत दालने", "Other outlets across Maharashtra", "महाराष्ट्र की अन्य अधिकृत शाखाएं")}
               </h2>
               <p className="mt-1 font-marathi-body text-sm text-[#071C2C]/60">
-                {t("सर्व २५ दालनांमध्ये थेट पहाटेची आवक उपलब्ध आहे.", "Direct morning catch across all 25 outlets.", "सभी २५ शाखाओं में सीधी सुबह की आवक उपलब्ध है।")}
+                {t(`सर्व ${storeCountTxt} दालनांमध्ये थेट पहाटेची आवक उपलब्ध आहे.`, `Direct morning catch across all ${storeCountTxt} stores.`, `सभी ${storeCountTxt} शाखाओं में सीधी सुबह की आवक उपलब्ध है।`)}
               </p>
             </div>
             <Link href={`/${locale}#franchise-map`} className="inline-flex items-center gap-2 text-sm font-bold text-[#0A9AD9] transition-colors hover:text-[#071C2C]">
-              {t("नकाशावर सर्व २५ दालने पहा", "View all 25 on the map", "नक्शे पर सभी २५ शाखाएं देखें")}
+              {t(`नकाशावर सर्व ${storeCountTxt} दालने पहा`, `View all ${storeCountTxt} on the map`, `नक्शे पर सभी ${storeCountTxt} शाखाएं देखें`)}
               <ArrowRight className="size-4" />
             </Link>
           </div>

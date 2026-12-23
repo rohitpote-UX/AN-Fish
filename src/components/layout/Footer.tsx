@@ -9,6 +9,9 @@ import { PLACEHOLDERS } from "@/data/placeholders";
 import { BRANCHES_LIST } from "@/data/branches";
 import { InstagramIcon, YoutubeIcon } from "@/components/ui/SocialIcons";
 
+const RETAIL_COUNT = BRANCHES_LIST.filter((b) => b.type !== "port").length;
+const devaNum = (n: number) => String(n).replace(/\d/g, (d) => "०१२३४५६७८९"[Number(d)]);
+
 interface L {
   href: string;
   mr: string;
@@ -185,7 +188,7 @@ export function Footer() {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <h3 className={heading}>{t("आमची दालने", "Visit a store near you", "अपनी नज़दीकी शाखा")}</h3>
             <Link href="/branches" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[#5EEAD4] transition-colors hover:text-white">
-              {t("सर्व २५ दालने पहा", "View all 25 stores", "सभी २५ शाखाएं देखें")}
+              {t(`सर्व ${devaNum(RETAIL_COUNT)} दालने पहा`, `View all ${RETAIL_COUNT} stores`, `सभी ${devaNum(RETAIL_COUNT)} शाखाएं देखें`)}
               <ArrowUpRight className="size-4" />
             </Link>
           </div>

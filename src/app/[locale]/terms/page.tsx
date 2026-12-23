@@ -18,8 +18,8 @@ export async function generateMetadata({
     path: "/terms",
     titleMr: "वापराच्या अटी (Terms of Use)",
     titleEn: "Terms of Use",
-    descriptionMr: "ए एन फिश वर्ल्ड सेवा नियम, ऑर्डरिंग अटी आणि गुणवत्ता हमी.",
-    descriptionEn: "AN Fish World terms of service, ordering policies, and freshness guarantee.",
+    descriptionMr: "ए एन फिश वर्ल्ड सेवा नियम, खरेदीच्या अटी आणि गुणवत्ता हमी.",
+    descriptionEn: "AN Fish World terms of service, purchase terms, and freshness guarantee.",
   });
 }
 
@@ -37,8 +37,8 @@ export default async function TermsPage({
   return (
     <div className="pt-32 pb-24 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
       <div className="mb-12">
-        <span className="text-xs font-mono-accent text-[#0A9AD9] tracking-widest uppercase mb-2 block font-bold">
-          // {isMarathi ? "कायदेशीर बाबी" : "Legals & Governance"}
+        <span className="text-[0.8125rem] font-mono-accent text-[#0A9AD9] tracking-widest uppercase mb-2 block font-bold">
+          {isMarathi ? "कायदेशीर बाबी" : "Legals & Governance"}
         </span>
         <h1
           className={`text-3xl sm:text-5xl font-bold text-[#0F1F10] tracking-tight ${
@@ -60,13 +60,13 @@ export default async function TermsPage({
         </p>
         <p>
           {isMarathi
-            ? "दररोजचे माशांचे दर सकाळच्या लिलावावर आधारित असतात. ऑर्डर निश्चित करताना व्हॉट्सॲपवर दिलेला दर अंतिम मानला जाईल."
-            : "Daily market rates fluctuate based on morning harbour auctions. The quotation confirmed via WhatsApp at the time of order placement is final."}
+            ? "दररोजचे माशांचे दर सकाळच्या लिलावावर आधारित असतात. वेबसाइटवरील भाव माहितीसाठी आहेत; खरेदीच्या वेळी दालनात सांगितलेला भाव अंतिम मानला जाईल."
+            : "Daily market rates fluctuate based on morning harbour auctions. Prices on the website are for information; the price quoted at the store at the time of purchase is final."}
         </p>
         <p>
           {isMarathi
-            ? "स्वच्छता व कटिंग आपल्या आवडीनुसार (रवा फ्राय, करी कट, होल क्लीन) विनामूल्य केली जाते. डिलिव्हरी स्वीकारताना दर्जाची खात्री करण्याचे आवाहन केले जाते."
-            : "Custom cuts and hygienic RO-cleaning are complimentary with every order. Customers are encouraged to verify quality upon receipt."}
+            ? "स्वच्छता व कटिंग आपल्या आवडीनुसार (तवा फ्राय, कालवण कट, पूर्ण साफ) विनामूल्य केली जाते. खरेदी करताना दर्जाची खात्री करण्याचे आवाहन केले जाते."
+            : "Custom cuts and hygienic RO-cleaning are complimentary with every purchase. Customers are encouraged to check quality at the time of purchase."}
         </p>
       </div>
     </div>

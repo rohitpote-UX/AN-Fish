@@ -237,7 +237,7 @@ export function LogoCluster() {
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#0A9AD9] opacity-75" />
             <span className="relative inline-flex rounded-full h-2 w-2 bg-[#0A9AD9]" />
           </span>
-          // CONNECT &amp; CHANNELS
+          {"// CONNECT & CHANNELS"}
         </div>
 
         <h2

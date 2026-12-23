@@ -37,8 +37,8 @@ export default async function PrivacyPage({
   return (
     <div className="pt-32 pb-24 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
       <div className="mb-12">
-        <span className="text-xs font-mono-accent text-[#0A9AD9] tracking-widest uppercase mb-2 block font-bold">
-          // {isMarathi ? "कायदेशीर बाबी" : "Legals & Governance"}
+        <span className="text-[0.8125rem] font-mono-accent text-[#0A9AD9] tracking-widest uppercase mb-2 block font-bold">
+          {isMarathi ? "कायदेशीर बाबी" : "Legals & Governance"}
         </span>
         <h1
           className={`text-3xl sm:text-5xl font-bold text-[#0F1F10] tracking-tight ${
@@ -55,13 +55,13 @@ export default async function PrivacyPage({
       <div className="prose prose-slate max-w-none text-[#0F1F10]/80 space-y-6 text-sm sm:text-base leading-relaxed">
         <p>
           {isMarathi
-            ? "ए एन फिश वर्ल्ड कराड आपल्या वैयक्तिक गोपनीयतेचा संपूर्ण आदर करते. आम्ही ग्राहकांकडून केवळ ऑर्डर पूर्तता, डिलिव्हरी आणि आवश्यक ग्राहक सेवेसाठीच नाव, संपर्क क्रमांक आणि पत्ता गोळा करतो."
-            : "AN Fish World Karad respects and values your personal privacy. We only collect essential customer details (name, contact number, and delivery address) for order fulfillment, logistics coordination, and direct support."}
+            ? "ए एन फिश वर्ल्ड कराड आपल्या वैयक्तिक गोपनीयतेचा संपूर्ण आदर करते. संपर्क फॉर्म किंवा फोनद्वारे आपण दिलेली माहिती (नाव, संपर्क क्रमांक, ईमेल) आम्ही केवळ आपल्या प्रश्नाला उत्तर देण्यासाठी व आवश्यक ग्राहक सेवेसाठी वापरतो."
+            : "AN Fish World Karad respects and values your personal privacy. Details you share through the contact form or by phone (name, contact number, email) are used only to answer your query and for direct support."}
         </p>
         <p>
           {isMarathi
-            ? "आम्ही कोणत्याही त्रयस्थ संस्थेला ग्राहकांची वैयक्तिक माहिती विकत किंवा सामायिक करत नाही. आमची व्हॉट्सॲप ऑर्डरिंग प्रणाली एन्क्रिप्टेड आणि सुरक्षित आहे."
-            : "We never monetize or share customer personal information with third parties. All WhatsApp interactions and order confirmations are encrypted and securely maintained."}
+            ? "आम्ही कोणत्याही त्रयस्थ संस्थेला ग्राहकांची वैयक्तिक माहिती विकत किंवा सामायिक करत नाही. 'जवळचे दालन पहा' साठी फोनचे लोकेशन फक्त आपल्या फोनवरच वापरले जाते, ते आमच्याकडे पाठवले किंवा साठवले जात नाही."
+            : "We never monetize or share customer personal information with third parties. For 'Find nearest store', your phone's location is used only on your phone — it is never sent to us or stored."}
         </p>
         <p>
           {isMarathi

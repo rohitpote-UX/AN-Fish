@@ -335,7 +335,7 @@ export function Manifesto() {
 
         {/* Shallows Bottom Seal */}
         <div className="pt-4 flex items-center justify-center gap-3 text-xs font-mono text-[#6EC6F0]/70 tracking-widest uppercase">
-          <span>// ०°C अखंड शीतसाखळी</span>
+          <span>{"// ०°C अखंड शीतसाखळी"}</span>
           <span>•</span>
           <span>रत्नागिरी आणि मालवण लिलाव</span>
           <span>•</span>

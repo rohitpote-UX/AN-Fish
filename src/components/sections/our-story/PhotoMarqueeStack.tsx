@@ -78,9 +78,9 @@ export function PhotoMarqueeStack() {
       className="py-24 sm:py-32 bg-[#F5F4F2] border-y border-[#0F1F10]/08 overflow-hidden select-none space-y-12"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 text-center space-y-4">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#0F1F10]/10 text-xs font-mono-accent text-[#0A9AD9] uppercase tracking-wider font-bold shadow-xs">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#0F1F10]/10 text-[0.8125rem] font-mono-accent text-[#0A9AD9] uppercase tracking-wider font-bold shadow-xs">
           <Camera className="w-3.5 h-3.5" />
-          <span>{isMarathi ? "दृश्य प्रवास • 7 REAL DISPATCHES" : "7 REAL DISPATCHES • दृश्य प्रवास"}</span>
+          <span>{isMarathi ? "दृश्य प्रवास" : "7 REAL DISPATCHES"}</span>
         </div>
 
         <h2
@@ -121,7 +121,7 @@ export function PhotoMarqueeStack() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
 
             <div className="absolute bottom-4 left-4 right-4 text-white space-y-1">
-              <span className="text-[10px] font-mono-accent text-[#6EC6F0] uppercase font-bold tracking-wider block">
+              <span className="text-[0.8125rem] font-mono-accent text-[#6EC6F0] uppercase font-bold tracking-wider block">
                 {isMarathi ? photo.tagMr : photo.tagEn}
               </span>
               <p className="text-sm sm:text-base font-bold leading-snug">

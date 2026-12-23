@@ -111,9 +111,9 @@ export function PrinciplesList() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
         {/* Sticky Left Column */}
         <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-6 text-left">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#EBF8FF] border border-[#0A9AD9]/20 text-xs font-mono-accent text-[#0A9AD9] uppercase tracking-wider font-bold">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#EBF8FF] border border-[#0A9AD9]/20 text-[0.8125rem] font-mono-accent text-[#0A9AD9] uppercase tracking-wider font-bold">
             <Shield className="w-3.5 h-3.5" />
-            <span>{isMarathi ? "आमची ५ तत्त्वे • OUR PRINCIPLES" : "OUR 5 PRINCIPLES • आमची ५ तत्त्वे"}</span>
+            <span>{isMarathi ? "आमची ५ तत्त्वे" : "OUR 5 PRINCIPLES"}</span>
           </div>
 
           <h2
@@ -176,7 +176,7 @@ export function PrinciplesList() {
                     {p.num}
                   </div>
 
-                  <div className="flex items-center gap-1.5 text-xs font-mono-accent font-semibold px-3 py-1 rounded-full bg-white/80 border border-[#0F1F10]/05 text-[#0A9AD9]">
+                  <div className="flex items-center gap-1.5 text-[0.8125rem] font-mono-accent font-semibold px-3 py-1 rounded-full bg-white/80 border border-[#0F1F10]/05 text-[#0A9AD9]">
                     <Icon className="w-3.5 h-3.5" />
                     <span>{isMarathi ? p.badgeMr : p.badgeEn}</span>
                   </div>

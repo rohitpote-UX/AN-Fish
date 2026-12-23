@@ -53,9 +53,9 @@ export function TrustStatement() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
         {/* Left Column: Statement in Founder's Voice [C] */}
         <div className="lg:col-span-7 space-y-6 text-left">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#EBF8FF] border border-[#0A9AD9]/20 text-xs font-mono-accent text-[#0A9AD9] uppercase tracking-wider font-bold">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#EBF8FF] border border-[#0A9AD9]/20 text-[0.8125rem] font-mono-accent text-[#0A9AD9] uppercase tracking-wider font-bold">
             <ShieldCheck className="w-3.5 h-3.5" />
-            <span>{isMarathi ? "आमचा मुख्य संकल्प • FOUNDER'S VOICE" : "THE HEART OF OUR PURPOSE • FOUNDER'S VOICE"}</span>
+            <span>{isMarathi ? "आमचा मुख्य संकल्प" : "THE HEART OF OUR PURPOSE • FOUNDER'S VOICE"}</span>
           </div>
 
           <h2
@@ -95,7 +95,7 @@ export function TrustStatement() {
               <h4 className="text-base font-bold text-[#0F1F10]">
                 {isMarathi ? "अमीर नदाफ" : "Ameer Nadaf"}
               </h4>
-              <p className="text-xs text-[#0A9AD9] font-mono-accent font-semibold">
+              <p className="text-[0.8125rem] text-[#0A9AD9] font-mono-accent font-semibold">
                 {isMarathi ? "ए एन फिशचे मालक • संस्थापक / CEO" : "Owner of AN Fish • Founder / CEO"}
               </p>
             </div>
@@ -119,19 +119,19 @@ export function TrustStatement() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
 
             <div className="absolute top-6 left-6">
-              <span className="px-3.5 py-1.5 rounded-full bg-white/95 backdrop-blur-md text-[#0F1F10] text-xs font-mono-accent font-bold uppercase tracking-wider shadow-md border border-white/40">
+              <span className="px-3.5 py-1.5 rounded-full bg-white/95 backdrop-blur-md text-[#0F1F10] text-[0.8125rem] font-mono-accent font-bold uppercase tracking-wider shadow-md border border-white/40">
                 {isMarathi ? "मालक • संस्थापक / CEO" : "OWNER • FOUNDER / CEO"}
               </span>
             </div>
 
             <div className="absolute bottom-6 left-6 right-6 text-white space-y-1">
-              <span className="text-xs font-mono-accent text-[#6EC6F0] uppercase font-bold tracking-wider">
-                AN FISH WORLD • KARAD
+              <span className="text-[0.8125rem] font-mono-accent text-[#6EC6F0] uppercase font-bold tracking-wider">
+                {isMarathi ? "ए एन फिश वर्ल्ड • कराड" : "AN FISH WORLD • KARAD"}
               </span>
               <p className="text-lg sm:text-xl font-bold font-latin-display">
                 {isMarathi ? "अमीर नदाफ" : "Ameer Nadaf"}
               </p>
-              <p className="text-xs text-white/70 font-mono-accent">
+              <p className="text-[0.8125rem] text-white/70 font-mono-accent">
                 {isMarathi ? "ए एन फिशचे मालक, संस्थापक व मुख्य कार्यकारी अधिकारी (CEO)" : "Owner of AN Fish • Founder / CEO"}
               </p>
             </div>

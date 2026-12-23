@@ -4,7 +4,8 @@ import { routing } from "@/i18n/routing";
 import { notFound } from "next/navigation";
 import { generatePageMetadata } from "@/lib/seo";
 import { PLACEHOLDERS } from "@/data/placeholders";
-import { ShieldCheck, Truck, ThermometerSnowflake, Scale, MessageCircle, FileText, ArrowRight } from "lucide-react";
+import { ShieldCheck, Truck, ThermometerSnowflake, Scale, Phone, FileText, MapPin } from "lucide-react";
+import { Link } from "@/i18n/routing";
 import { FinalCta } from "@/components/sections/home/FinalCta";
 
 export function generateStaticParams() {
@@ -38,14 +39,16 @@ export default async function WholesalePage({
 
   const t = await getTranslations("wholesalePage");
   const isMarathi = locale === "mr" || locale === "hi";
+  const L = (mr: string, en: string, hi: string) => (locale === "en" ? en : locale === "hi" ? hi : mr);
+  const phone = process.env.NEXT_PUBLIC_PHONE_NUMBER || PLACEHOLDERS.CONTACT_PHONE;
 
   const b2bPillars = [
     {
       icon: ThermometerSnowflake,
       titleMr: "०°C लिक्विड आईस स्लरी",
       titleEn: "0°C Liquid Ice Slurry",
-      descMr: "पारंपरिक बर्फापेक्षा ४ पट जलद थंडावा. मासोळीचा पाण्याचा अंश टिकून राहतो व वजन घटत नाही.",
-      descEn: "Chills 4x faster than dry flaked ice, preserving cellular moisture and preventing weight loss.",
+      descMr: "बर्फाच्या थंड पाण्यात मासोळी ठेवल्याने तिचा ओलसरपणा व ताजेपणा टिकून राहतो.",
+      descEn: "Keeping fish in ice-cold slurry holds its moisture and freshness.",
     },
     {
       icon: Truck,
@@ -58,21 +61,17 @@ export default async function WholesalePage({
       icon: Scale,
       titleMr: "कस्टम कटिंग व वजन गॅरंटी",
       titleEn: "Custom Culinary Butchering",
-      descMr: "हॉटेल्सच्या गरजेनुसार स्टेक, करी कट, फिलेट किंवा संपूर्ण साफ मासोळी. शून्य वेस्टेज.",
+      descMr: "हॉटेल्सच्या गरजेनुसार स्टेक, करी कट, फिलेट किंवा पूर्ण साफ मासोळी.",
       descEn: "Exact portioning tailored to your chef's specs — steaks, fillets, curry cuts, or gutted whole.",
     },
     {
       icon: ShieldCheck,
       titleMr: "१००% केमिकल व फॉर्मेलिनमुक्त",
-      titleEn: "Zero Chemical Certification",
-      descMr: "दैनिक डिजिटल लॅब तपासणी. अन्न व औषध प्रशासनाच्या नियमांचे काटेकोर पालन.",
-      descEn: "Every batch verified 100% formalin and ammonia free with FSSAI compliant hygiene documentation.",
+      titleEn: "Chemical & Formalin Free",
+      descMr: "अन्न व औषध प्रशासनाच्या (FSSAI) नियमांचे काटेकोर पालन.",
+      descEn: "Strict adherence to FSSAI food-safety norms.",
     },
   ];
-
-  const wholesaleWhatsappMsg = encodeURIComponent(
-    "Hello AN Fish World Karad, I would like to inquire regarding daily wholesale B2B seafood supply for my restaurant/catering business."
-  );
 
   return (
     <div
@@ -91,12 +90,12 @@ export default async function WholesalePage({
 
       {/* Route Header with single proper H1 */}
       <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center mb-16">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-[#6EC6F0]/30 text-xs font-mono-accent text-[#6EC6F0] uppercase tracking-wider font-bold mb-4 backdrop-blur-md">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-[#6EC6F0]/30 text-[0.8125rem] font-mono-accent text-[#6EC6F0] uppercase tracking-wider font-bold mb-4 backdrop-blur-md">
           <span className="relative flex h-2 w-2">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
             <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
           </span>
-          <span>{isMarathi ? "घाऊक व B2B पुरवठा • सातारा / सांगली / कोल्हापूर" : "COMMERCIAL SEAFOOD LOGISTICS • WESTERN MAHARASHTRA"}</span>
+          <span>{L("घाऊक पुरवठा • हॉटेल्स व केटरर्स", "WHOLESALE • HOTELS & CATERERS", "थोक आपूर्ति • होटल व कैटरर्स")}</span>
         </div>
         <h1
           className={`${
@@ -115,8 +114,8 @@ export default async function WholesalePage({
         <div className="rounded-3xl bg-gradient-to-b from-[#063A63]/40 to-[#02111F]/90 border border-[#6EC6F0]/25 p-8 sm:p-12 backdrop-blur-md">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
             <div className="space-y-6">
-              <span className="px-3 py-1 rounded-full bg-[#0A9AD9]/20 text-[#6EC6F0] text-xs font-mono-accent uppercase tracking-wider border border-[#0A9AD9]/30">
-                B2B Cold Chain Protocol
+              <span className="inline-block px-3 py-1 rounded-full bg-[#0A9AD9]/20 text-[#6EC6F0] text-[0.8125rem] font-semibold border border-[#0A9AD9]/30">
+                {L("घाऊक शीतसाखळी", "Wholesale cold chain", "थोक कोल्ड चेन")}
               </span>
               <h2 className="text-3xl sm:text-4xl font-black text-white">
                 {t("b2bHeading")}
@@ -125,55 +124,46 @@ export default async function WholesalePage({
                 {t("b2bDesc")}
               </p>
 
-              <div className="pt-4 flex flex-wrap gap-4">
+              <div className="pt-4 flex flex-wrap gap-3">
                 <a
-                  href={`https://wa.me/${PLACEHOLDERS.WHATSAPP_NUMBER.replace(/[^0-9]/g, "")}?text=${wholesaleWhatsappMsg}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-3 px-6 py-4 rounded-full bg-[#0A9AD9] hover:bg-[#6EC6F0] hover:text-[#05080C] text-white font-bold text-xs uppercase tracking-wider shadow-[0_0_24px_rgba(10,154,217,0.5)] transition-all duration-200 cursor-pointer"
+                  href={`tel:${phone.replace(/[^0-9+]/g, "")}`}
+                  className="inline-flex min-h-12 items-center gap-2.5 px-6 rounded-full bg-[#0A9AD9] hover:bg-[#6EC6F0] hover:text-[#05080C] text-white font-bold text-sm shadow-[0_0_24px_rgba(10,154,217,0.5)] transition-colors"
                 >
-                  <MessageCircle className="w-5 h-5" />
-                  <span>{t("inquireCta")}</span>
-                  <ArrowRight className="w-4 h-4 ml-1" />
+                  <Phone className="w-5 h-5" />
+                  <span>{L("घाऊक दरांसाठी कॉल करा", "Call for wholesale rates", "थोक दरों के लिए कॉल करें")}</span>
                 </a>
-
-                <a
-                  href={`tel:${PLACEHOLDERS.CONTACT_PHONE.replace(/[^0-9+]/g, "")}`}
-                  className="inline-flex items-center gap-2 px-6 py-4 rounded-full bg-white/5 hover:bg-white/10 border border-white/20 text-white font-bold text-xs uppercase tracking-wider transition-all duration-200 cursor-pointer"
+                <Link
+                  href="/branches"
+                  className="inline-flex min-h-12 items-center gap-2 px-6 rounded-full bg-white/5 hover:bg-white/10 border border-white/20 text-white font-bold text-sm transition-colors"
                 >
-                  <span>{PLACEHOLDERS.CONTACT_PHONE}</span>
-                </a>
+                  <MapPin className="w-4 h-4 text-[#6EC6F0]" />
+                  <span>{L("दालनात भेट द्या", "Visit a store", "दुकान पर आएं")}</span>
+                </Link>
               </div>
+              <p className="text-sm text-white/60 tabular-nums">{L("फोन", "Phone", "फ़ोन")}: {phone}</p>
             </div>
 
             {/* B2B Specs List */}
             <div className="rounded-2xl bg-[#05080C]/70 border border-[#6EC6F0]/15 p-6 sm:p-8 space-y-4">
-              <div className="flex items-center gap-3 pb-3 border-b border-white/10 text-white font-mono-accent text-sm">
+              <div className="flex items-center gap-3 pb-3 border-b border-white/10 text-white text-base font-semibold">
                 <FileText className="w-4 h-4 text-[#0A9AD9]" />
-                <span>Commercial Service Standards</span>
+                <span>{L("घाऊक खरेदी कशी करावी", "How wholesale works", "थोक खरीदारी कैसे करें")}</span>
               </div>
-              <ul className="space-y-3 text-xs sm:text-sm text-[#E9F7FF]/80">
-                <li className="flex items-center justify-between py-1.5 border-b border-white/5">
-                  <span className="text-white/60">Minimum Order Qty (MOQ):</span>
-                  <span className="font-mono-accent text-white font-bold">10 KG (Commercial)</span>
-                </li>
-                <li className="flex items-center justify-between py-1.5 border-b border-white/5">
-                  <span className="text-white/60">Daily Dispatch Time:</span>
-                  <span className="font-mono-accent text-white font-bold">6:00 AM - 8:30 AM</span>
-                </li>
-                <li className="flex items-center justify-between py-1.5 border-b border-white/5">
-                  <span className="text-white/60">Packaging Type:</span>
-                  <span className="font-mono-accent text-[#6EC6F0] font-bold">Food-grade Insulated Crates</span>
-                </li>
-                <li className="flex items-center justify-between py-1.5 border-b border-white/5">
-                  <span className="text-white/60">Temperature Retention:</span>
-                  <span className="font-mono-accent text-emerald-400 font-bold">&lt; 2°C Guaranteed</span>
-                </li>
-                <li className="flex items-center justify-between py-1.5">
-                  <span className="text-white/60">FSSAI Compliance:</span>
-                  <span className="font-mono-accent text-white font-bold">{PLACEHOLDERS.FSSAI_LICENSE}</span>
-                </li>
-              </ul>
+              <ol className="space-y-3 text-base text-[#E9F7FF]/85">
+                {[
+                  L("कॉल करून आपली गरज सांगा — कोणता मासा, किती आणि केव्हा.", "Call and tell us what you need — which fish, how much and when.", "कॉल करके अपनी ज़रूरत बताएं — कौन सी मछली, कितनी और कब।"),
+                  L("आजचा घाऊक भाव आणि उपलब्धता आम्ही फोनवरच सांगतो.", "We tell you today's wholesale rate and availability on the call.", "आज का थोक भाव और उपलब्धता हम फ़ोन पर ही बताते हैं।"),
+                  L("दालनात येऊन मासा पाहा — आपल्या आवडीनुसार कटिंग करून मिळेल.", "Visit the store to see the fish — cut to your kitchen's needs.", "दुकान पर आकर मछली देखें — आपकी ज़रूरत के हिसाब से कटिंग।"),
+                ].map((step, i) => (
+                  <li key={i} className="flex gap-3 border-b border-white/5 pb-3 last:border-0">
+                    <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#0A9AD9]/20 text-sm font-bold text-[#6EC6F0]">{i + 1}</span>
+                    <span>{step}</span>
+                  </li>
+                ))}
+              </ol>
+              <p className="pt-2 text-sm text-white/60">
+                FSSAI {L("परवाना क्र.", "licence no.", "लाइसेंस नं.")} {PLACEHOLDERS.FSSAI_LICENSE}
+              </p>
             </div>
           </div>
         </div>
@@ -193,7 +183,7 @@ export default async function WholesalePage({
                 <h3 className="text-base font-bold text-white">
                   {isMarathi ? p.titleMr : p.titleEn}
                 </h3>
-                <p className="text-xs text-[#E9F7FF]/70 leading-relaxed">
+                <p className="text-sm text-[#E9F7FF]/75 leading-relaxed">
                   {isMarathi ? p.descMr : p.descEn}
                 </p>
               </div>

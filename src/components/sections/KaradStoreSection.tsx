@@ -3,14 +3,14 @@
 import React from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { PLACEHOLDERS } from "@/data/placeholders";
-import { useBasketStore } from "@/store/basket";
+import { useNearestStore } from "@/components/layout/NearestStore";
 import {
   MapPin,
   Clock,
   Phone,
   Truck,
   ExternalLink,
-  MessageCircle,
+  Navigation,
 } from "lucide-react";
 
 export function KaradStoreSection() {
@@ -18,7 +18,7 @@ export function KaradStoreSection() {
   const tCommon = useTranslations("common");
   const locale = useLocale();
   const isMarathi = locale === "mr";
-  const openDrawer = useBasketStore((state) => state.openDrawer);
+  const { findNearest, sheet } = useNearestStore();
 
   return (
     <section
@@ -109,11 +109,11 @@ export function KaradStoreSection() {
           <div className="mt-8 flex flex-wrap items-center gap-3.5">
             <button
               type="button"
-              onClick={() => openDrawer()}
-              className="px-6 py-3.5 rounded-full bg-[#0A9AD9] hover:bg-[#063A63] text-white text-xs font-mono-accent font-bold uppercase tracking-wider shadow-sm transition-all duration-200 flex items-center gap-2 cursor-pointer active:scale-95"
+              onClick={findNearest}
+              className="min-h-12 px-6 py-3.5 rounded-full bg-[#0A9AD9] hover:bg-[#063A63] text-white text-sm font-bold shadow-sm transition-all duration-200 flex items-center gap-2 cursor-pointer active:scale-95"
             >
-              <MessageCircle className="w-4 h-4 fill-current" />
-              <span>{tCommon("whatsappOrder")}</span>
+              <Navigation className="w-4 h-4" />
+              <span>{locale === "en" ? "Find nearest store" : locale === "hi" ? "नज़दीकी दुकान देखें" : "जवळचे दालन पहा"}</span>
             </button>
 
             <a
@@ -157,6 +157,7 @@ export function KaradStoreSection() {
           </div>
         </div>
       </div>
+      {sheet}
     </section>
   );
 }

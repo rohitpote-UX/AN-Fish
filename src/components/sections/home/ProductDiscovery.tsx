@@ -262,7 +262,7 @@ export function ProductDiscovery() {
             <button
               key={cat.id}
               type="button"
-              onClick={() => setActiveCategory(cat.id as any)}
+              onClick={() => setActiveCategory(cat.id as "all" | "sea" | "river" | "shellfish")}
               className={`px-4 py-2 rounded-full text-xs font-mono-accent uppercase tracking-wider font-bold transition-all cursor-pointer ${
                 activeCategory === cat.id
                   ? "bg-[#071A24] text-white shadow-md"

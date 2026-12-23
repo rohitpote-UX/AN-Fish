@@ -38,8 +38,8 @@ export default async function JournalMediaPage({
   return (
     <div className="pt-32 pb-24 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
       <div className="text-center max-w-3xl mx-auto mb-16">
-        <span className="text-xs font-mono-accent text-[#0A9AD9] tracking-widest uppercase mb-2 block font-bold">
-          // {isMarathi ? "जर्नल व दृकश्राव्य दालन" : "JOURNAL & MEDIA DISPATCHES"}
+        <span className="text-[0.8125rem] font-mono-accent text-[#0A9AD9] tracking-widest uppercase mb-2 block font-bold">
+          {isMarathi ? "जर्नल व दृकश्राव्य दालन" : "JOURNAL & MEDIA DISPATCHES"}
         </span>
         <h1
           className={`text-3xl sm:text-5xl font-bold text-[#0F1F10] tracking-tight ${
@@ -89,14 +89,14 @@ export default async function JournalMediaPage({
             <div className="aspect-video w-full rounded-2xl bg-[#0F1F10] flex items-center justify-center text-white/40">
               <Video className="w-8 h-8 text-[#0A9AD9]" />
             </div>
-            <div className="flex items-center justify-between text-xs font-mono-accent text-[#0A9AD9] font-bold">
+            <div className="flex items-center justify-between text-[0.8125rem] font-mono-accent text-[#0A9AD9] font-bold">
               <span>{isMarathi ? item.tagMr : item.tagEn}</span>
-              <span className="text-[#0F1F10]/40">DISPATCH #{idx + 1}</span>
+              <span className="text-[#0F1F10]/50">#{idx + 1}</span>
             </div>
             <h3 className="text-lg font-bold text-[#0F1F10]">
               {isMarathi ? item.titleMr : item.titleEn}
             </h3>
-            <p className="text-xs text-[#0F1F10]/70 leading-relaxed">
+            <p className="text-sm text-[#0F1F10]/70 leading-relaxed">
               {isMarathi ? item.descMr : item.descEn}
             </p>
           </div>
