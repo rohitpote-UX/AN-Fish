@@ -258,6 +258,25 @@ export function Header() {
               const id = link.href.replace("#", "");
               // scroll-spy only applies on the home page (sections exist there)
               const active = pathname === "/" && activeId === id;
+              if (link.href === "/khajur") {
+                const here = pathname === "/khajur";
+                return (
+                  <a
+                    key={link.href}
+                    href={linkUrl(link)}
+                    onClick={(e) => handleNavClick(e, link)}
+                    aria-current={here ? "page" : undefined}
+                    className={`anf-khajur group relative mx-1 inline-flex !min-h-[34px] items-center gap-1.5 overflow-hidden rounded-full bg-gradient-to-r from-[#6B3410] via-[#A0601C] to-[#D6A54E] py-0.5 pl-[3px] pr-2.5 font-marathi-display text-[0.88rem] font-bold leading-none text-[#FFF6E5] shadow-[0_8px_20px_-8px_rgba(160,96,28,0.75)] ring-1 ring-[#F3D59B]/70 transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_26px_-8px_rgba(160,96,28,0.9)] ${here ? "ring-2 ring-[#FBBF24]" : ""}`}
+                  >
+                    <span className="relative flex size-[28px] shrink-0 items-center justify-center rounded-full bg-[#FFF4DF] shadow-inner transition-transform duration-300 group-hover:rotate-[-12deg]">
+                      <DateFruitIcon className="h-[18px] w-[18px]" />
+                    </span>
+                    <span className="relative">{locale === "mr" ? link.labelMr : locale === "hi" ? link.labelHi : link.labelEn}</span>
+                    <span aria-hidden="true" className="relative text-[0.62rem] text-[#FDE7B0]">✦</span>
+                    <span aria-hidden="true" className="anf-khajur-shine pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 skew-x-[-20deg] bg-gradient-to-r from-transparent via-white/40 to-transparent" />
+                  </a>
+                );
+              }
               return (
                 <a
                   key={link.href}
@@ -442,9 +461,20 @@ export function Header() {
                       key={link.href}
                       href={linkUrl(link)}
                       onClick={(e) => handleNavClick(e, link)}
-                      className={`flex min-h-11 items-center px-4 py-3 rounded-xl text-base font-semibold font-marathi-display transition-colors ${link.href === "/khajur" ? "bg-[#B7791F]/25 text-[#F6D9A8] hover:bg-[#B7791F]/40" : "text-white/90 hover:text-[#6EC6F0] hover:bg-white/5"}`}
+                      className={`flex min-h-11 items-center px-4 py-3 rounded-xl text-base font-semibold font-marathi-display transition-colors ${link.href === "/khajur" ? "bg-gradient-to-r from-[#6B3410] via-[#A0601C] to-[#D6A54E] text-[#FFF6E5] ring-1 ring-[#F3D59B]/60 anf-khajur relative gap-3 overflow-hidden !pl-2 shadow-[0_8px_20px_-10px_rgba(214,165,78,0.8)]" : "text-white/90 hover:text-[#6EC6F0] hover:bg-white/5"}`}
                     >
-                      {locale === "mr" ? link.labelMr : locale === "hi" ? link.labelHi : link.labelEn}
+                      {link.href === "/khajur" && (
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#FFF4DF] shadow-inner">
+                          <DateFruitIcon className="h-6 w-6" />
+                        </span>
+                      )}
+                      <span className="relative">{locale === "mr" ? link.labelMr : locale === "hi" ? link.labelHi : link.labelEn}</span>
+                      {link.href === "/khajur" && (
+                        <>
+                          <span aria-hidden="true" className="relative ml-auto text-[#FDE7B0]">✦</span>
+                          <span aria-hidden="true" className="anf-khajur-shine pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 skew-x-[-20deg] bg-gradient-to-r from-transparent via-white/35 to-transparent" />
+                        </>
+                      )}
                     </a>
                   ))}
                 </nav>
@@ -518,5 +548,31 @@ export function Header() {
       {/* Nearest-store sheet (portalled to body) */}
       {nearestSheet}
     </header>
+  );
+}
+
+/** Small date fruit (khajur) mark used on the Dates nav pill. */
+function DateFruitIcon({ className }: { className?: string }) {
+  const uid = React.useId().replace(/:/g, "");
+  const a = `anf-date-a-${uid}`;
+  const b = `anf-date-b-${uid}`;
+  return (
+    <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+      <defs>
+        <linearGradient id={a} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#B8692A" />
+          <stop offset="1" stopColor="#5A2A0C" />
+        </linearGradient>
+        <linearGradient id={b} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#D08A3C" />
+          <stop offset="1" stopColor="#7A3A12" />
+        </linearGradient>
+      </defs>
+      <ellipse cx="12.5" cy="18" rx="6" ry="9.5" transform="rotate(-24 12.5 18)" fill={`url(#${a})`} />
+      <ellipse cx="20" cy="17" rx="6" ry="9.5" transform="rotate(18 20 17)" fill={`url(#${b})`} />
+      <ellipse cx="18.2" cy="12.5" rx="1.6" ry="3.6" transform="rotate(18 18.2 12.5)" fill="#fff" opacity=".35" />
+      <path d="M16.5 7.2c.6-2.2 2.2-3.6 4.4-4.1-.4 2.1-1.9 3.7-4.4 4.1z" fill="#3F7D3A" />
+      <path d="M16.2 8.2c-.3-1.5-.2-2.6.4-3.6" stroke="#6B4A1F" strokeWidth="1.2" strokeLinecap="round" fill="none" />
+    </svg>
   );
 }

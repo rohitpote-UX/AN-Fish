@@ -285,3 +285,15 @@ body {
 .anf-stagger > *:nth-child(6) { animation-delay: .2s; } .anf-stagger > *:nth-child(7) { animation-delay: .24s; }
 .anf-stagger > *:nth-child(8) { animation-delay: .28s; }
 @media (prefers-reduced-motion: reduce) { .anf-in, .anf-stagger > * { animation: none; } }
+
+/* Khajur (dates) nav pill: soft gold shine sweep */
+@keyframes anf-khajur-shine {
+  0%, 62% { transform: translateX(0) skewX(-20deg); opacity: 0; }
+  66% { opacity: 1; }
+  100% { transform: translateX(380%) skewX(-20deg); opacity: 0; }
+}
+.anf-khajur-shine { animation: anf-khajur-shine 4.5s ease-in-out infinite; }
+.anf-khajur:hover .anf-khajur-shine { animation-duration: 1.4s; }
+@media (prefers-reduced-motion: reduce) {
+  .anf-khajur-shine { animation: none; display: none; }
+}
