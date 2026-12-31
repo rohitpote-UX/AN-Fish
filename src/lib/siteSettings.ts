@@ -30,3 +30,6 @@ export async function setSiteSetting(k: string, v: string) {
 
 /** Head office switch: show today's fish prices on the public website (default: shown). */
 export const showFishPrices = async () => (await getSiteSetting("show_fish_prices", "1")) === "1";
+
+/** Abnexa switch: show the fish «ऑर्डर्स» section in the admin (default: hidden until online fish ordering starts). */
+export const showFishOrders = async () => (await getSiteSetting("show_fish_orders", "0")) === "1";

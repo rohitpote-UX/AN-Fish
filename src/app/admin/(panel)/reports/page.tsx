@@ -6,6 +6,7 @@ import type { RowDataPacket } from "mysql2";
 import { db } from "@/lib/db";
 import { adminHref, requireSession } from "@/lib/adminAuth";
 import { PRESETS, fmtInr, fmtKg, parseRange } from "@/lib/dateRange";
+import { showFishOrders } from "@/lib/siteSettings";
 import { REPORT_LIST, runReport, type Cell, type Kind } from "@/lib/reports";
 import { PrintButton } from "./PrintButton";
 
@@ -16,7 +17,8 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   const s = await requireSession();
   const sp = await searchParams;
   const isHead = s.role !== "branch_admin";
-  const list = REPORT_LIST.filter((r) => isHead || !r.headOnly);
+  const ordersOn = await showFishOrders();
+  const list = REPORT_LIST.filter((r) => (isHead || !r.headOnly) && (ordersOn || r.id !== "orders"));
   const meta = list.find((r) => r.id === sp.type) ?? list[0];
   const range = parseRange(sp, "7d");
   const branchId = !isHead ? s.branchId : /^\d+$/.test(sp.branch ?? "") ? Number(sp.branch) : null;

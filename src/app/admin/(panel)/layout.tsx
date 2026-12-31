@@ -1,6 +1,7 @@
 import type { RowDataPacket } from "mysql2";
 import { db } from "@/lib/db";
 import { adminHref, requireAnySession, todayIST } from "@/lib/adminAuth";
+import { showFishOrders } from "@/lib/siteSettings";
 import { getLowStock } from "@/lib/lowStock";
 import { logoutAction } from "../login/actions";
 import { AdminShell, type NavGroup, type TabItem } from "./AdminShell";
@@ -11,7 +12,8 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   const s = await requireAnySession();
   const isCounter = s.role === "counter";
   const isBranch = s.role === "branch_admin";
-  const [c] = isCounter ? [[{ n: 0 }] as RowDataPacket[]] : await db().query<RowDataPacket[]>(
+  const ordersOn = await showFishOrders();
+  const [c] = isCounter || !ordersOn ? [[{ n: 0 }] as RowDataPacket[]] : await db().query<RowDataPacket[]>(
     isBranch ? "SELECT COUNT(*) n FROM orders WHERE status='new' AND branch_id=?" : "SELECT COUNT(*) n FROM orders WHERE status='new'",
     isBranch ? [s.branchId ?? 0] : [],
   );
@@ -38,6 +40,9 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     { href: ledger, label: "स्टॉक नोंदवही", icon: "ledger", match: "/ledger" },
   ] };
 
+  // Fish orders stay out of the menu until Abnexa switches the section on.
+  const orderItem = ordersOn ? [{ href: orders, label: "ऑर्डर्स", icon: "orders" as const, badge: newOrders, match: "/orders" }] : [];
+
   const groups: NavGroup[] = isCounter
     ? [{ title: "काउंटर", items: [
         { href: pos, label: "बिलिंग", icon: "pos", match: "/pos" },
@@ -49,7 +54,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         { title: "रोजचे काम", items: [
           { href: home, label: "आजचा स्टॉक", icon: "stock", badge: stockBadge, match: "/" },
           { href: pos, label: "बिलिंग (काउंटर)", icon: "pos", match: "/pos" },
-          { href: orders, label: "ऑर्डर्स", icon: "orders", badge: newOrders, match: "/orders" },
+          ...orderItem,
           { href: bills, label: "बिले", icon: "bills", match: "/bills" },
           { href: summary, label: "शिल्लक स्टॉक", icon: "summary", match: "/stock-summary" },
         ] },
@@ -71,12 +76,17 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         { title: "व्यवसाय", items: [
           { href: home, label: "डॅशबोर्ड", icon: "dashboard", match: "/" },
           { href: branchesHref, label: "शाखा", icon: "branches", match: "/branches" },
-          { href: orders, label: "ऑर्डर्स", icon: "orders", badge: newOrders, match: "/orders" },
+          ...orderItem,
           { href: summary, label: "शिल्लक स्टॉक", icon: "summary", badge: stockBadge, match: "/stock-summary" },
           { href: bills, label: "बिले", icon: "bills", match: "/bills" },
           { href: reports, label: "रिपोर्ट्स", icon: "reports", match: "/reports" },
           { href: booksHref, label: "हिशोब वह्या (CA)", icon: "books", match: "/books" },
           { href: settingsHref, label: "बिलिंग सेटिंग्ज", icon: "settings", match: "/settings" },
+        ] },
+        { title: "खजूर (मुख्य कार्यालय)", items: [
+          { href: khajurHref, label: "खजूर ऑर्डर्स", icon: "khajur", badge: newKhajur, match: "/khajur" },
+          { href: khajurProductsHref, label: "खजूर उत्पादने", icon: "products", match: "/khajur/products" },
+          { href: khajurAccountsHref, label: "खजूर हिशोब", icon: "reports", match: "/khajur/accounts" },
         ] },
         { title: "व्यवस्थापन", items: [
           { href: productsHref, label: "उत्पादने", icon: "products", match: "/products" },
@@ -86,11 +96,6 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           { href: expensesHref, label: "खर्च", icon: "expenses", match: "/expenses" },
           { href: staffHref, label: "कर्मचारी", icon: "staff", match: "/staff" },
           { href: customersHref, label: "ग्राहक", icon: "customers", match: "/customers" },
-        ] },
-        { title: "खजूर (मुख्य कार्यालय)", items: [
-          { href: khajurHref, label: "खजूर ऑर्डर्स", icon: "khajur", badge: newKhajur, match: "/khajur" },
-          { href: khajurProductsHref, label: "खजूर उत्पादने", icon: "products", match: "/khajur/products" },
-          { href: khajurAccountsHref, label: "खजूर हिशोब", icon: "reports", match: "/khajur/accounts" },
         ] },
         inv,
         ...(s.role === "abnexa" ? [{ title: "प्रणाली", items: [{ href: accounts, label: "खाती", icon: "accounts" as const, match: "/accounts" }] }] : []),
@@ -107,11 +112,11 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         { href: pos, label: "बिलिंग", icon: "pos", match: "/pos" },
         { href: home, label: "स्टॉक", icon: "stock", badge: stockBadge, match: "/" },
         { href: bills, label: "बिले", icon: "bills", match: "/bills" },
-        { href: orders, label: "ऑर्डर्स", icon: "orders", badge: newOrders, match: "/orders" },
+        ...orderItem,
       ]
     : [
         { href: home, label: "डॅशबोर्ड", icon: "dashboard", match: "/" },
-        { href: orders, label: "ऑर्डर्स", icon: "orders", badge: newOrders, match: "/orders" },
+        ...orderItem,
         { href: summary, label: "स्टॉक", icon: "summary", badge: stockBadge, match: "/stock-summary" },
         { href: bills, label: "बिले", icon: "bills", match: "/bills" },
       ];

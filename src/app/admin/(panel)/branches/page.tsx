@@ -3,6 +3,7 @@ import { shortBranch } from "@/lib/branchName";
 import { ChevronRight, Plus, Store } from "lucide-react";
 import type { RowDataPacket } from "mysql2";
 import { db } from "@/lib/db";
+import { showFishOrders } from "@/lib/siteSettings";
 import { adminHref, requireSuper, todayIST } from "@/lib/adminAuth";
 
 export default async function BranchesPage() {
@@ -19,6 +20,7 @@ export default async function BranchesPage() {
      GROUP BY b.id ORDER BY b.id`,
     [todayIST(), todayIST()],
   );
+  const ordersOn = await showFishOrders();
   const ordersBase = await adminHref("/orders");
   return (
     <div className="space-y-6">
@@ -49,6 +51,7 @@ export default async function BranchesPage() {
                 <ChevronRight className="size-5 shrink-0 text-[#071C2C]/35" />
               </Link>
             
+              {ordersOn && (
               <div className="mt-2 flex items-center justify-between rounded-xl bg-white px-4 py-2.5 text-sm ring-1 ring-[#071C2C]/10">
                 <span className="font-semibold text-[#071C2C]/70">
                   आजचे ऑर्डर्स: <b className="text-[#071C2C]">{b.orders_today}</b>
@@ -56,6 +59,7 @@ export default async function BranchesPage() {
                 </span>
                 <Link href={`${ordersBase}?branch=${b.id}`} className="!min-h-0 font-bold text-[#0EA5A0] hover:underline">ऑर्डर्स पहा →</Link>
               </div>
+              )}
             </li>
           )),
         )}

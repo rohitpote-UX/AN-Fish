@@ -6,6 +6,7 @@ import { AlertTriangle, ArrowDownRight, ArrowUpRight, ClipboardList, IndianRupee
 import type { RowDataPacket } from "mysql2";
 import { db } from "@/lib/db";
 import { adminHref, todayIST } from "@/lib/adminAuth";
+import { showFishOrders } from "@/lib/siteSettings";
 import { getDashboard } from "@/lib/dashboard";
 import { PRESETS, fmtInr, fmtKg, parseRange } from "@/lib/dateRange";
 import { ChartEmpty, Donut, HBars, Spark, TrendChart } from "@/components/admin/charts";
@@ -66,10 +67,11 @@ function Card({ title, sub, children, className = "" }: { title: string; sub?: s
 export async function HeadDashboard({ sp, fixedBranchId, basePath = "/" }: { sp: Record<string, string | undefined>; fixedBranchId?: number; basePath?: string }) {
   const range = parseRange(sp, "7d");
   const branchId = fixedBranchId ?? (/^\d+$/.test(sp.branch ?? "") ? Number(sp.branch) : null);
-  const [d, [branches], hrefs] = await Promise.all([
+  const [d, [branches], hrefs, ordersOn] = await Promise.all([
     getDashboard(range, branchId),
     db().query<RowDataPacket[]>("SELECT id, name FROM branches WHERE is_active=1 ORDER BY id"),
     Promise.all([basePath, "/reports", "/orders", "/wastage", "/branches"].map((p) => adminHref(p))),
+    showFishOrders(),
   ]);
   const [home, reports, orders, wastage, branchesHref] = hrefs;
   const ordersHref = orders;
@@ -121,12 +123,14 @@ export async function HeadDashboard({ sp, fixedBranchId, basePath = "/" }: { sp:
         </div>
       )}
 
-      <div className="anf-stagger grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className={`anf-stagger grid grid-cols-1 gap-4 sm:grid-cols-2 ${ordersOn ? "xl:grid-cols-4" : "xl:grid-cols-5"}`}>
         <Kpi href={rq} icon={IndianRupee} label="विक्री रक्कम" value={fmtInr(cur.sales)} tone="#0EA5A0" spark={d.trend.map((t) => t.value)}><Delta cur={cur.sales} prev={prev.sales} /></Kpi>
         <Kpi href={`${reports}?type=fishwise&from=${range.from}&to=${range.to}`} icon={Scale} label="विक्री (kg)" value={fmtKg(cur.soldKg)} tone="#3B82C4"><Delta cur={cur.soldKg} prev={prev.soldKg} /></Kpi>
+        {ordersOn && <>
         <Kpi href={orders} icon={ClipboardList} label="ऑर्डर्स" value={String(cur.orders)} tone="#7C5CD6"><Delta cur={cur.orders} prev={prev.orders} /></Kpi>
         <Kpi href={orders} icon={Hourglass} label="प्रलंबित ऑर्डर्स" value={String(cur.pending)} tone="#E9A23B"><span className="text-xs font-semibold text-[#7A8794]">नवीन + कन्फर्म + तयार</span></Kpi>
         <Kpi href={orders} icon={CheckCircle2} label="पूर्ण ऑर्डर्स" value={String(cur.completed)} tone="#16A36A"><span className="text-xs font-semibold text-[#7A8794]">रद्द: {cur.cancelled}</span></Kpi>
+        </>}
         <Kpi href={`${reports}?type=stockday&from=${range.from}&to=${range.to}`} icon={Truck} label="नवीन आवक" value={fmtKg(cur.addedKg)} tone="#0EA5A0"><Delta cur={cur.addedKg} prev={prev.addedKg} /></Kpi>
         <Kpi href={wastage} icon={Trash2} label="वाया गेलेला माल" value={fmtKg(cur.wastageKg)} tone="#DC5252">
           <span className="text-xs font-semibold text-[#7A8794]">आवकेच्या {wastePct.toFixed(1)}%</span>
@@ -135,10 +139,12 @@ export async function HeadDashboard({ sp, fixedBranchId, basePath = "/" }: { sp:
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card title="विक्रीचा कल (रोज)" sub="बिलांवरून (किंवा क्लोजिंगवरून) रोजची विक्री रक्कम" className="lg:col-span-2">{d.trend.some((t) => t.value > 0) ? <TrendChart data={d.trend} format={fmtInr} /> : <ChartEmpty text="विक्री सुरू झाली की इथे रोजचा आलेख दिसेल" />}</Card>
+        <Card title="विक्रीचा कल (रोज)" sub="बिलांवरून (किंवा क्लोजिंगवरून) रोजची विक्री रक्कम" className={ordersOn ? "lg:col-span-2" : "lg:col-span-3"}>{d.trend.some((t) => t.value > 0) ? <TrendChart data={d.trend} format={fmtInr} /> : <ChartEmpty text="विक्री सुरू झाली की इथे रोजचा आलेख दिसेल" />}</Card>
+        {ordersOn && (
         <Card title="ऑर्डर्सची स्थिती" sub="निवडलेल्या कालावधीतील">
           {Object.values(d.statuses).some((v) => Number(v) > 0) ? <Donut items={Object.entries(ST).map(([k, v]) => ({ label: v.t, value: d.statuses[k] ?? 0, color: v.color }))} /> : <ChartEmpty text="ऑर्डर आल्यावर इथे दिसेल" />}
         </Card>
+        )}
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
@@ -161,10 +167,10 @@ export async function HeadDashboard({ sp, fixedBranchId, basePath = "/" }: { sp:
 
       <div className="grid gap-4 lg:grid-cols-5">
         {!branchId && (
-          <Card title="आजची स्थिती (शाखानुसार)" sub="स्टॉक भरला का, किती प्रकार उपलब्ध, ऑर्डर्स" className="lg:col-span-3">
+          <Card title="आजची स्थिती (शाखानुसार)" sub={`स्टॉक भरला का, किती प्रकार उपलब्ध${ordersOn ? ", ऑर्डर्स" : ""}`} className={ordersOn ? "lg:col-span-3" : "lg:col-span-5"}>
             <div className="-mx-2 overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead><tr className="text-xs font-semibold text-[#7A8794]"><th className="px-2 py-2">शाखा</th><th>स्टॉक</th><th>उपलब्ध</th><th>कमी / संपले</th><th>आजचे ऑर्डर्स</th></tr></thead>
+                <thead><tr className="text-xs font-semibold text-[#7A8794]"><th className="px-2 py-2">शाखा</th><th>स्टॉक</th><th>उपलब्ध</th><th>कमी / संपले</th>{ordersOn && <th>आजचे ऑर्डर्स</th>}</tr></thead>
                 <tbody>
                   {d.branchesToday.map((b) => (
                     <tr key={b.id} className="border-t border-[#172B3A]/8">
@@ -172,7 +178,7 @@ export async function HeadDashboard({ sp, fixedBranchId, basePath = "/" }: { sp:
                       <td>{b.entered > 0 ? <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-700">भरला</span> : <span className="rounded-full bg-red-100 px-2.5 py-1 text-xs font-bold text-red-700">बाकी</span>}</td>
                       <td className="tabular-nums">{b.available} प्रकार</td>
                       <td>{b.lowCount > 0 ? <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800">{b.lowCount} मासे</span> : <span className="text-[#7A8794]">—</span>}</td>
-                      <td className="tabular-nums">{b.ordersToday}{b.newOrders > 0 && <span className="ml-2 rounded-full bg-amber-400 px-2 py-0.5 text-xs font-extrabold">{b.newOrders} नवीन</span>}</td>
+                      {ordersOn && <td className="tabular-nums">{b.ordersToday}{b.newOrders > 0 && <span className="ml-2 rounded-full bg-amber-400 px-2 py-0.5 text-xs font-extrabold">{b.newOrders} नवीन</span>}</td>}
                     </tr>
                   ))}
                 </tbody>
@@ -180,6 +186,7 @@ export async function HeadDashboard({ sp, fixedBranchId, basePath = "/" }: { sp:
             </div>
           </Card>
         )}
+        {ordersOn && (
         <Card title="अलीकडील ऑर्डर्स" className={branchId ? "lg:col-span-5" : "lg:col-span-2"}>
           {d.recent.length === 0 ? <ChartEmpty compact text="अजून ऑर्डर नाही" /> : (
             <ul className="divide-y divide-[#172B3A]/8">
@@ -195,6 +202,7 @@ export async function HeadDashboard({ sp, fixedBranchId, basePath = "/" }: { sp:
             </ul>
           )}
         </Card>
+        )}
       </div>
       <p className="text-xs text-[#7A8794]">टीप: काउंटर बिलिंग वापरणाऱ्या दिवसाची विक्री बिलांवरून (सूट वजा, रद्द बिले वगळून); बाकी दिवसांची सुरुवात + आवक − वाया गेले − क्लोजिंग वरून. सर्व आकडे प्रत्यक्ष नोंदींवरून.</p>
     </div>
@@ -205,17 +213,17 @@ export async function HeadDashboard({ sp, fixedBranchId, basePath = "/" }: { sp:
 export async function BranchStrip({ branchId }: { branchId: number }) {
   const t = todayIST();
   const d = await getDashboard({ from: t, to: t, preset: "today" }, branchId);
-  const [orders, reports, wastage] = await Promise.all([adminHref("/orders"), adminHref("/reports"), adminHref("/wastage")]);
+  const [orders, reports, wastage, ordersOn] = await Promise.all([adminHref("/orders"), adminHref("/reports"), adminHref("/wastage"), showFishOrders()]);
   const items = [
     { href: `${reports}?type=daywise&range=today`, label: "आजची विक्री", value: fmtInr(d.cur.sales), tone: "#0EA5A0", Icon: IndianRupee },
     { href: `${reports}?type=daywise&range=today`, label: "रोख", value: fmtInr(d.payments.cash), tone: "#16A36A", Icon: IndianRupee },
     { href: `${reports}?type=daywise&range=today`, label: "UPI / इतर", value: fmtInr(d.payments.upi + d.payments.other), tone: "#3B82C4", Icon: IndianRupee },
-    { href: orders, label: "नवीन ऑर्डर्स", value: String(d.cur.pending), tone: "#E9A23B", Icon: ClipboardList },
+    ...(ordersOn ? [{ href: orders, label: "नवीन ऑर्डर्स", value: String(d.cur.pending), tone: "#E9A23B", Icon: ClipboardList }] : []),
     { href: wastage, label: "वाया गेले", value: fmtKg(d.cur.wastageKg), tone: "#DC5252", Icon: Trash2 },
     { href: `${reports}?type=stockday&range=today`, label: "उपलब्ध स्टॉक", value: fmtKg(d.availableKgToday), tone: "#16A36A", Icon: PackageCheck },
   ];
   return (
-    <div className="anf-stagger grid grid-cols-2 gap-3 lg:grid-cols-6">
+    <div className={`anf-stagger grid grid-cols-2 gap-3 ${ordersOn ? "lg:grid-cols-6" : "lg:grid-cols-5"}`}>
       {items.map((i) => (
         <Link key={i.label} href={i.href} className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#172B3A]/8 transition hover:ring-[#0EA5A0]/50">
           <div className="flex items-center justify-between"><p className="text-xs font-semibold text-[#7A8794]">{i.label}</p><i.Icon className="size-4" style={{ color: i.tone }} /></div>

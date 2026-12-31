@@ -4,6 +4,7 @@ import type { RowDataPacket } from "mysql2";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/session";
 import { adminHref, todayIST } from "@/lib/adminAuth";
+import { showFishOrders } from "@/lib/siteSettings";
 import { shortBranch } from "@/lib/branchName";
 
 /** New web orders (+ new khajur orders for head office) — polled by the shell to ring the bell. */
@@ -11,7 +12,7 @@ export async function newOrderCount(): Promise<number> {
   const s = await getSession();
   if (!s || s.role === "counter") return 0;
   const isBranch = s.role === "branch_admin";
-  const [r] = await db().query<RowDataPacket[]>(
+  const [r] = !(await showFishOrders()) ? [[{ n: 0 }] as RowDataPacket[]] : await db().query<RowDataPacket[]>(
     isBranch ? "SELECT COUNT(*) n FROM orders WHERE status='new' AND branch_id=?" : "SELECT COUNT(*) n FROM orders WHERE status='new'",
     isBranch ? [s.branchId ?? 0] : [],
   );
@@ -59,7 +60,7 @@ export async function quickSearch(q: string): Promise<Hit[]> {
     for (const c of cust) hits.push({ kind: "customer", title: String(c.name || c.phone), sub: `${c.phone} · ${c.n} वेळा`, href: `${custBase}?q=${encodeURIComponent(String(c.phone))}` });
 
     const idq = term.replace(/^#/, "");
-    if (/^\d{1,9}$/.test(idq)) {
+    if (/^\d{1,9}$/.test(idq) && (await showFishOrders())) {
       const [ords] = await db().query<RowDataPacket[]>(`SELECT id, customer_name, total FROM orders WHERE id=? ${own ? "AND branch_id=?" : ""}`, [Number(idq), ...(own ? [bid] : [])]);
       const ordBase = await adminHref("/orders");
       for (const o of ords) hits.push({ kind: "order", title: `ऑर्डर #${o.id}`, sub: `${o.customer_name ?? ""} · ₹${Number(o.total).toLocaleString("en-IN")}`, href: `${ordBase}/${o.id}` });

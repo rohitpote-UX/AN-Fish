@@ -9,6 +9,8 @@ import { StockEditor } from "./StockEditor";
 import { HeadDashboard, BranchStrip } from "./Dashboard";
 import { LowStockAlert } from "./LowStockAlert";
 import { TodayTasks } from "./TodayTasks";
+import { showFishOrders } from "@/lib/siteSettings";
+import { OrdersSwitch } from "./orders/OrdersSwitch";
 import { shortBranch } from "@/lib/branchName";
 
 export default async function AdminHome({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
@@ -72,6 +74,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
           {stat("या महिन्यात मिळाले", inr(received), "text-emerald-600")}
           {stat("एकूण बाकी (सर्व महिने)", inr(totalDue), totalDue > 0 ? "text-red-600" : "")}
         </div>
+        <OrdersSwitch initial={await showFishOrders()} ordersHref={await adminHref("/orders")} />
         {rows.length === 0 && <p className="rounded-2xl bg-white p-8 text-center text-[#071C2C]/60">अजून शाखा नाही. «नवीन शाखा» दाबा.</p>}
         <div className="overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-[#071C2C]/10">
           <table className="w-full text-left text-sm">

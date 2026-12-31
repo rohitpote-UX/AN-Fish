@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import type { RowDataPacket } from "mysql2";
 import { db } from "@/lib/db";
-import { canAccessBranch, requireSession } from "@/lib/adminAuth";
+import { canAccessBranch, requireAbnexa, requireSession } from "@/lib/adminAuth";
+import { setSiteSetting } from "@/lib/siteSettings";
 
 const STATUSES = ["new", "confirmed", "ready", "completed", "cancelled"] as const;
 export type OrderStatus = (typeof STATUSES)[number];
@@ -18,4 +19,12 @@ export async function setOrderStatusAction(orderId: number, status: OrderStatus)
   await db().query("UPDATE orders SET status=?, handled_by=? WHERE id=?", [status, s.uid, orderId]);
   await db().query("INSERT INTO order_events (order_id, status, by_user) VALUES (?,?,?)", [orderId, status, s.uid]);
   revalidatePath("/admin", "layout");
+}
+
+/** Abnexa switch: show / hide the fish orders section for every admin login. Khajur orders are not affected. */
+export async function setOrdersSectionAction(show: boolean): Promise<{ ok: string }> {
+  await requireAbnexa();
+  await setSiteSetting("show_fish_orders", show === true ? "1" : "0");
+  revalidatePath("/admin", "layout");
+  return { ok: show ? "ऑर्डर्स विभाग सुरू केला" : "ऑर्डर्स विभाग लपवला" };
 }
