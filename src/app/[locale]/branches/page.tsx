@@ -3,10 +3,8 @@ import { getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { notFound } from "next/navigation";
 import { generatePageMetadata } from "@/lib/seo";
-import { BRANCHES_LIST } from "@/data/branches";
-import { BranchDetailCard } from "@/components/sections/branches/BranchDetailCard";
+import { BranchesExplorer } from "@/components/sections/branches/BranchesExplorer";
 import { BranchesVisitBar } from "@/components/sections/branches/BranchesVisitBar";
-import { FinalCta } from "@/components/sections/home/FinalCta";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -21,10 +19,10 @@ export async function generateMetadata({
   return generatePageMetadata({
     locale,
     path: "/branches",
-    titleMr: "कराड व मलकापूर दालने",
-    titleEn: "Our Karad Outposts & Flagship Stores",
-    descriptionMr: "स्वच्छ, वातानुकूलित आणि दुर्गंधीमुक्त वातावरणात ताजी मासोळी निवडीचा अनुभव घ्या. कराड व मलकापूर.",
-    descriptionEn: "Experience odor-free, climate-controlled fresh seafood retail across Karad and surrounding areas.",
+    titleMr: "आमची सर्व दालने",
+    titleEn: "All Our Stores",
+    descriptionMr: "स्वच्छ, वातानुकूलित आणि दुर्गंधीमुक्त वातावरणात ताजी मासोळी निवडीचा अनुभव घ्या.",
+    descriptionEn: "Experience odor-free, climate-controlled fresh seafood retail at every AN Fish World store.",
   });
 }
 
@@ -38,13 +36,11 @@ export default async function BranchesPage({
   setRequestLocale(locale);
 
   const t = await getTranslations("branchesPage");
-  const isMarathi = locale === "mr";
-  const isHindi = locale === "hi";
 
   return (
     <div
       data-section="branches-page"
-      className="relative min-h-screen bg-[#071A24] text-white pt-28 sm:pt-36 pb-24 overflow-hidden selection:bg-[#0A9AD9] selection:text-white"
+      className="relative min-h-screen bg-[#071A24] text-white pt-32 sm:pt-36 pb-14 sm:pb-14 overflow-hidden selection:bg-[#0A9AD9] selection:text-white"
     >
       {/* Ocean Caustics Backdrops */}
       <div
@@ -56,40 +52,21 @@ export default async function BranchesPage({
         aria-hidden="true"
       />
 
-      {/* Route Header with single proper H1 */}
-      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center mb-16">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-[#6EC6F0]/30 text-[0.8125rem] font-mono-accent text-[#6EC6F0] uppercase tracking-wider font-bold mb-4 backdrop-blur-md">
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-          </span>
-          <span>{isMarathi ? "कराड व पाटण दालन नेटवर्क" : isHindi ? "कराड व पाटण शाखा नेटवर्क" : "FLAGSHIP RETAIL NETWORK • KARAD & PATAN"}</span>
-        </div>
-        <h1
-          className={`${
-            isMarathi || isHindi ? "font-marathi-display" : "font-latin-display"
-          } text-4xl sm:text-6xl lg:text-7xl font-black text-white tracking-tight leading-[1.05]`}
-        >
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <h1 className="font-marathi-display text-[2rem] font-extrabold !leading-tight tracking-tight text-white sm:text-5xl">
           {t("title")}
         </h1>
-        <p className="mt-4 text-base sm:text-xl text-[#E9F7FF]/85 max-w-2xl mx-auto leading-relaxed">
+        <p className="mt-2 max-w-2xl font-marathi-body text-base leading-relaxed text-[#E9F7FF]/80 sm:text-lg">
           {t("subtitle")}
         </p>
-      </div>
 
-      {/* Branches Grid */}
-      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mb-20">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {BRANCHES_LIST.map((branch) => (
-            <BranchDetailCard key={branch.id} branch={branch} locale={locale} />
-          ))}
-        </div>
-
-        {/* Visit or call */}
+        {/* Nearest store first: it is what most visitors came for */}
         <BranchesVisitBar locale={locale} />
-      </div>
 
-      <FinalCta />
+        <div className="mt-8">
+          <BranchesExplorer locale={locale} />
+        </div>
+      </div>
     </div>
   );
 }

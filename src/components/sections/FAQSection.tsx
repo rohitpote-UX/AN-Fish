@@ -39,7 +39,7 @@ export function FAQSection() {
         <h2
           className={`${
             isMarathi ? "font-marathi-display" : "font-latin-display"
-          } text-3xl sm:text-5xl font-bold text-[#0F1F10] tracking-[-0.04em] leading-[1.05]`}
+          } text-3xl sm:text-5xl font-bold text-[#071A24] tracking-[-0.04em] leading-[1.05]`}
         >
           {t("title")}
         </h2>
@@ -58,7 +58,7 @@ export function FAQSection() {
               className={`rounded-2xl transition-all duration-200 border overflow-hidden ${
                 isOpen
                   ? "bg-white border-[#0A9AD9] shadow-[0_8px_30px_rgba(10,154,217,0.08)]"
-                  : "bg-[#F5F4F2] border-[#0F1F10]/08 hover:border-[#0F1F10]/20"
+                  : "bg-[#F5F4F2] border-[#071A24]/8 hover:border-[#071A24]/20"
               }`}
             >
               <button
@@ -73,7 +73,7 @@ export function FAQSection() {
                   className={`${
                     isMarathi ? "font-marathi-display" : "font-latin-display"
                   } text-base sm:text-lg font-bold transition-colors ${
-                    isOpen ? "text-[#0A9AD9]" : "text-[#0F1F10]"
+                    isOpen ? "text-[#0A9AD9]" : "text-[#071A24]"
                   }`}
                 >
                   {faq.q}
@@ -85,7 +85,7 @@ export function FAQSection() {
                 >
                   <ChevronDown
                     className={`w-5 h-5 transition-colors ${
-                      isOpen ? "text-[#0A9AD9]" : "text-[#0F1F10]/40"
+                      isOpen ? "text-[#0A9AD9]" : "text-[#071A24]/40"
                     }`}
                   />
                 </motion.div>
@@ -104,7 +104,7 @@ export function FAQSection() {
                     className="overflow-hidden"
                   >
                     <div
-                      className={`px-6 pb-6 pt-1 text-sm sm:text-base text-[#0F1F10]/75 leading-relaxed border-t border-[#0F1F10]/06 ${
+                      className={`px-6 pb-6 pt-1 text-sm sm:text-base text-[#071A24]/75 leading-relaxed border-t border-[#071A24]/6 ${
                         isMarathi ? "font-marathi-body" : "font-sans"
                       }`}
                     >

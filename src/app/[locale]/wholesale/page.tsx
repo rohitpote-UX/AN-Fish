@@ -6,7 +6,6 @@ import { generatePageMetadata } from "@/lib/seo";
 import { PLACEHOLDERS } from "@/data/placeholders";
 import { ShieldCheck, Truck, ThermometerSnowflake, Scale, Phone, FileText, MapPin } from "lucide-react";
 import { Link } from "@/i18n/routing";
-import { FinalCta } from "@/components/sections/home/FinalCta";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -76,7 +75,7 @@ export default async function WholesalePage({
   return (
     <div
       data-section="wholesale-page"
-      className="relative min-h-screen bg-[#071A24] text-white pt-28 sm:pt-36 pb-24 overflow-hidden selection:bg-[#0A9AD9] selection:text-white"
+      className="relative min-h-screen bg-[#071A24] text-white pt-32 sm:pt-36 pb-14 overflow-hidden selection:bg-[#0A9AD9] selection:text-white"
     >
       {/* Ocean Caustics Backdrops */}
       <div
@@ -192,7 +191,6 @@ export default async function WholesalePage({
         </div>
       </div>
 
-      <FinalCta />
     </div>
   );
 }

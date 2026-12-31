@@ -18,7 +18,7 @@ export function FooterCtaBand() {
   return (
     <aside
       aria-label={L("दालनात या किंवा कॉल करा", "Visit or call", "शाखा पर आएं या कॉल करें")}
-      className="relative w-full bg-[#071C2C] text-white py-14 sm:py-20 px-4 sm:px-6 lg:px-12 overflow-hidden border-t border-white/10 z-10"
+      className="relative w-full bg-[#071C2C] text-white py-12 sm:py-16 px-4 sm:px-6 lg:px-12 overflow-hidden border-t border-white/10 z-10"
     >
       {/* 1. Slow Blue Water-Caustics Loop in CSS/SVG */}
       <div className="absolute inset-0 pointer-events-none opacity-20 overflow-hidden" aria-hidden="true">
@@ -45,7 +45,7 @@ export function FooterCtaBand() {
         </filter>
       </svg>
 
-      <div className="relative max-w-5xl mx-auto text-center space-y-8 z-10">
+      <div className="relative max-w-5xl mx-auto text-center space-y-5 sm:space-y-6 z-10">
         {/* Eyebrow Pill */}
         <div className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-[13px] text-[#6EC6F0] font-bold ${deva ? "font-marathi-display" : "font-mono-accent uppercase tracking-wider"}`}>
           <Waves className="w-3.5 h-3.5 text-[#0A9AD9]" />
@@ -54,7 +54,7 @@ export function FooterCtaBand() {
 
         {/* H2 Title [C] */}
         <h2
-          className={`text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-[1.05] ${
+          className={`text-[1.75rem] sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-[1.2] ${
             deva ? "font-marathi-display" : "font-latin-display"
           }`}
         >
@@ -63,7 +63,7 @@ export function FooterCtaBand() {
 
         {/* Subhead [C] — visit-or-call only */}
         <p
-          className={`text-base sm:text-xl text-white/75 max-w-2xl mx-auto leading-relaxed ${
+          className={`text-base sm:text-lg text-white/75 max-w-2xl mx-auto leading-relaxed ${
             deva ? "font-marathi-body" : "font-sans"
           }`}
         >

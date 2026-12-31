@@ -108,7 +108,7 @@ export function PillarsList() {
           </div>
 
           <h2
-            className={`text-3xl sm:text-5xl lg:text-6xl font-bold text-[#0F1F10] tracking-[-0.04em] leading-[1.02] ${
+            className={`text-3xl sm:text-5xl lg:text-6xl font-bold text-[#071A24] tracking-[-0.04em] leading-[1.02] ${
               isMarathi ? "font-marathi-display" : "font-latin-display"
             }`}
           >
@@ -118,7 +118,7 @@ export function PillarsList() {
           </h2>
 
           <p
-            className={`text-base text-[#0F1F10]/70 leading-relaxed max-w-md ${
+            className={`text-base text-[#071A24]/70 leading-relaxed max-w-md ${
               isMarathi ? "font-marathi-body" : "font-sans"
             }`}
           >
@@ -135,15 +135,15 @@ export function PillarsList() {
             return (
               <div
                 key={pillar.num}
-                className="pillar-card p-8 rounded-3xl bg-[#F5F4F2] border border-[#0F1F10]/08 transition-all duration-300 opacity-60 flex flex-col justify-between space-y-6"
+                className="pillar-card p-8 rounded-3xl bg-[#F5F4F2] border border-[#071A24]/8 transition-all duration-300 opacity-60 flex flex-col justify-between space-y-6"
               >
                 <div className="flex items-center justify-between">
                   {/* Number Badge Pill */}
-                  <div className="pillar-num-badge w-14 h-14 rounded-full bg-white border border-[#0F1F10]/10 flex items-center justify-center font-mono-accent text-xl font-bold text-[#0F1F10] transition-colors duration-300">
+                  <div className="pillar-num-badge w-14 h-14 rounded-full bg-white border border-[#071A24]/10 flex items-center justify-center font-mono-accent text-xl font-bold text-[#071A24] transition-colors duration-300">
                     {pillar.num}
                   </div>
 
-                  <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-white text-xs font-mono-accent text-[#0A9AD9] font-semibold border border-[#0F1F10]/05">
+                  <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-white text-xs font-mono-accent text-[#0A9AD9] font-semibold border border-[#071A24]/5">
                     <Icon className="w-3.5 h-3.5" />
                     <span>{isMarathi ? pillar.metricMr : pillar.metricEn}</span>
                   </div>
@@ -151,14 +151,14 @@ export function PillarsList() {
 
                 <div>
                   <h3
-                    className={`text-2xl sm:text-3xl font-bold text-[#0F1F10] tracking-tight leading-snug ${
+                    className={`text-2xl sm:text-3xl font-bold text-[#071A24] tracking-tight leading-snug ${
                       isMarathi ? "font-marathi-display" : "font-latin-display"
                     }`}
                   >
                     {isMarathi ? pillar.titleMr : pillar.titleEn}
                   </h3>
                   <p
-                    className={`mt-3 text-sm sm:text-base text-[#0F1F10]/70 leading-relaxed ${
+                    className={`mt-3 text-sm sm:text-base text-[#071A24]/70 leading-relaxed ${
                       isMarathi ? "font-marathi-body" : "font-sans"
                     }`}
                   >

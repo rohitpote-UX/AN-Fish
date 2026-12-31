@@ -5,7 +5,6 @@ import { notFound } from "next/navigation";
 import { generatePageMetadata } from "@/lib/seo";
 import { CatchCatalogSection } from "@/components/sections/CatchCatalogSection";
 import { Marquee } from "@/components/ui/Marquee";
-import { FinalCta } from "@/components/sections/home/FinalCta";
 import { getSitePricing } from "@/lib/sitePricing";
 import { MasalaShowcase } from "@/components/sections/MasalaShowcase";
 
@@ -56,7 +55,7 @@ export default async function CatchPage({
   return (
     <div
       data-section="catch-page"
-      className="relative min-h-screen bg-[#071A24] text-white pt-28 sm:pt-36 pb-24 overflow-x-clip selection:bg-[#0A9AD9] selection:text-white"
+      className="relative min-h-screen bg-[#071A24] text-white pt-32 sm:pt-36 pb-0 overflow-x-clip selection:bg-[#0A9AD9] selection:text-white"
     >
       {/* Ocean Caustics Backdrops */}
       <div
@@ -93,7 +92,6 @@ export default async function CatchPage({
         <Marquee items={marqueeItems} />
         <CatchCatalogSection pricing={pricing} />
         <MasalaShowcase variant="full" />
-        <FinalCta />
       </div>
     </div>
   );

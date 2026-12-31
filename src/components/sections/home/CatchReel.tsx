@@ -45,7 +45,7 @@ export function CatchReel() {
           </div>
 
           <h2
-            className={`text-3xl sm:text-5xl lg:text-6xl font-bold text-[#0F1F10] tracking-[-0.04em] leading-[1.02] ${
+            className={`text-3xl sm:text-5xl lg:text-6xl font-bold text-[#071A24] tracking-[-0.04em] leading-[1.02] ${
               isMarathi ? "font-marathi-display" : "font-latin-display"
             }`}
           >
@@ -57,7 +57,7 @@ export function CatchReel() {
         <div
           role="tablist"
           aria-label="Catch Category Filter"
-          className="flex items-center gap-2 bg-[#F5F4F2] p-1.5 rounded-full border border-[#0F1F10]/08"
+          className="flex items-center gap-2 bg-[#F5F4F2] p-1.5 rounded-full border border-[#071A24]/8"
         >
           {(
             [
@@ -75,7 +75,7 @@ export function CatchReel() {
               className={`px-4 py-2 rounded-full text-xs font-mono-accent font-bold uppercase tracking-wider transition-all cursor-pointer ${
                 activeCategory === tab.id
                   ? "bg-white text-[#0A9AD9] shadow-sm border border-[#0A9AD9]/30"
-                  : "text-[#0F1F10]/60 hover:text-[#0F1F10]"
+                  : "text-[#071A24]/60 hover:text-[#071A24]"
               }`}
             >
               {isMarathi ? tab.mr : tab.en}
@@ -90,7 +90,7 @@ export function CatchReel() {
           return (
             <li
               key={fish.slug}
-              className="group rounded-3xl bg-white border border-[#0F1F10]/08 p-6 flex flex-col justify-between hover:border-[#0A9AD9] hover:shadow-[0_16px_36px_rgba(10,154,217,0.12)] transition-all duration-300 text-left relative overflow-hidden"
+              className="group rounded-3xl bg-white border border-[#071A24]/8 p-6 flex flex-col justify-between hover:border-[#0A9AD9] hover:shadow-[0_16px_36px_rgba(10,154,217,0.12)] transition-all duration-300 text-left relative overflow-hidden"
             >
               <div>
                 {/* Top Row: Availability Badge + Rate */}
@@ -101,13 +101,13 @@ export function CatchReel() {
                       <span>{isMarathi ? "दररोज ताजे" : "Fresh Today"}</span>
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F5F4F2] text-[11px] font-mono-accent text-[#0F1F10]/50 font-bold border border-[#0F1F10]/10">
-                      <Clock className="w-3 h-3 text-[#0F1F10]/40" />
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F5F4F2] text-[11px] font-mono-accent text-[#071A24]/50 font-bold border border-[#071A24]/10">
+                      <Clock className="w-3 h-3 text-[#071A24]/40" />
                       <span>{isMarathi ? "उद्या उपलब्ध" : "Back Tomorrow"}</span>
                     </span>
                   )}
 
-                  <span className="text-sm font-mono-accent font-bold text-[#0F1F10]">
+                  <span className="text-sm font-mono-accent font-bold text-[#071A24]">
                     {fish.pricePerKg}
                   </span>
                 </div>
@@ -124,20 +124,20 @@ export function CatchReel() {
                 {/* Names */}
                 <div className="mt-4">
                   <h3
-                    className={`text-2xl font-bold text-[#0F1F10] tracking-tight group-hover:text-[#0A9AD9] transition-colors ${
+                    className={`text-2xl font-bold text-[#071A24] tracking-tight group-hover:text-[#0A9AD9] transition-colors ${
                       isMarathi ? "font-marathi-display" : "font-latin-display"
                     }`}
                   >
                     {isMarathi ? fish.nameMr : fish.nameEn}
                   </h3>
-                  <div className="text-xs font-mono-accent text-[#0F1F10]/50 mt-0.5">
+                  <div className="text-xs font-mono-accent text-[#071A24]/50 mt-0.5">
                     {isMarathi ? fish.nameEn : fish.nameMr}
                   </div>
                 </div>
 
                 {/* Taste Note */}
                 <p
-                  className={`mt-3 text-xs sm:text-sm text-[#0F1F10]/70 line-clamp-2 leading-relaxed ${
+                  className={`mt-3 text-xs sm:text-sm text-[#071A24]/70 line-clamp-2 leading-relaxed ${
                     isMarathi ? "font-marathi-body" : "font-sans"
                   }`}
                 >
@@ -145,8 +145,8 @@ export function CatchReel() {
                 </p>
 
                 {/* 3 Best Cooking Method Icons */}
-                <div className="mt-5 pt-4 border-t border-[#0F1F10]/08 flex items-center gap-3">
-                  <span className="text-[10px] font-mono-accent uppercase tracking-wider text-[#0F1F10]/50 font-bold">
+                <div className="mt-5 pt-4 border-t border-[#071A24]/8 flex items-center gap-3">
+                  <span className="text-[10px] font-mono-accent uppercase tracking-wider text-[#071A24]/50 font-bold">
                     {isMarathi ? "पाककृती:" : "Best For:"}
                   </span>
                   <div className="flex items-center gap-2">
@@ -179,14 +179,14 @@ export function CatchReel() {
               </div>
 
               {/* Action Button */}
-              <div className="mt-6 pt-4 border-t border-[#0F1F10]/08">
+              <div className="mt-6 pt-4 border-t border-[#071A24]/8">
                 <button
                   type="button"
                   onClick={() => openDrawer(fish)}
                   className={`w-full py-3 px-4 rounded-xl text-xs font-mono-accent font-bold uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer ${
                     fish.available
                       ? "bg-[#0A9AD9] hover:bg-[#063A63] text-white shadow-sm"
-                      : "bg-[#F5F4F2] hover:bg-[#E2E8F0] text-[#0F1F10]/70"
+                      : "bg-[#F5F4F2] hover:bg-[#E2E8F0] text-[#071A24]/70"
                   }`}
                 >
                   <Plus className="w-3.5 h-3.5" />

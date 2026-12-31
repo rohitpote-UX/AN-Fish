@@ -14,7 +14,7 @@ export function StepDiagram({ type, stepNumber }: StepDiagramProps) {
       case "01":
         // 01 Sourced: Coastal dock landing and dawn auction inspection
         return (
-          <div className="w-full h-44 rounded-2xl bg-[#0F1F10] border border-white/10 p-4 flex items-center justify-center relative overflow-hidden text-white font-mono-accent select-none">
+          <div className="w-full h-44 rounded-2xl bg-[#071A24] border border-white/10 p-4 flex items-center justify-center relative overflow-hidden text-white font-mono-accent select-none">
             <svg viewBox="0 0 320 120" className="w-full h-full" aria-hidden="true">
               {/* Ocean wave base */}
               <path d="M 0 90 Q 40 80, 80 90 T 160 90 T 240 90 T 320 90 L 320 120 L 0 120 Z" fill="#063A63" opacity="0.6" />
@@ -37,7 +37,7 @@ export function StepDiagram({ type, stepNumber }: StepDiagramProps) {
       case "02":
         // 02 Iced & Moved Cold: 0°C liquid slurry thermal insulation
         return (
-          <div className="w-full h-44 rounded-2xl bg-[#0F1F10] border border-white/10 p-4 flex items-center justify-center relative overflow-hidden text-white font-mono-accent select-none">
+          <div className="w-full h-44 rounded-2xl bg-[#071A24] border border-white/10 p-4 flex items-center justify-center relative overflow-hidden text-white font-mono-accent select-none">
             <svg viewBox="0 0 320 120" className="w-full h-full" aria-hidden="true">
               {/* Insulated container box */}
               <rect x="50" y="25" width="220" height="70" rx="10" fill="#063A63" stroke="#0A9AD9" strokeWidth="1.5" />
@@ -49,7 +49,7 @@ export function StepDiagram({ type, stepNumber }: StepDiagramProps) {
                 <circle key={i} cx={75 + i * 22} cy={40 + (i % 3) * 18} r="3" fill="#6EC6F0" opacity="0.7" className="animate-pulse" />
               ))}
               {/* Thermal gauge readout */}
-              <rect x="210" y="32" width="50" height="20" rx="4" fill="#0F1F10" stroke="#6EC6F0" strokeWidth="1" />
+              <rect x="210" y="32" width="50" height="20" rx="4" fill="#071A24" stroke="#6EC6F0" strokeWidth="1" />
               <text x="235" y="46" fill="#6EC6F0" fontSize="10" textAnchor="middle" fontWeight="bold">0.2°C</text>
               <text x="160" y="110" fill="#E9F7FF" fontSize="10" textAnchor="middle">{L("बर्फाचे थंड पाणी (स्लरी)", "ICE-COLD SLURRY", "बर्फ़ का ठंडा पानी (स्लरी)")}</text>
             </svg>
@@ -58,7 +58,7 @@ export function StepDiagram({ type, stepNumber }: StepDiagramProps) {
       case "03":
         // 03 Checked at Counter: Digital scale & verification
         return (
-          <div className="w-full h-44 rounded-2xl bg-[#0F1F10] border border-white/10 p-4 flex items-center justify-center relative overflow-hidden text-white font-mono-accent select-none">
+          <div className="w-full h-44 rounded-2xl bg-[#071A24] border border-white/10 p-4 flex items-center justify-center relative overflow-hidden text-white font-mono-accent select-none">
             <svg viewBox="0 0 320 120" className="w-full h-full" aria-hidden="true">
               {/* Digital Scale Base */}
               <rect x="80" y="75" width="160" height="25" rx="6" fill="#1E293B" stroke="#475569" strokeWidth="1.5" />
@@ -80,7 +80,7 @@ export function StepDiagram({ type, stepNumber }: StepDiagramProps) {
       case "04":
         // 04 Same care at every branch: Regional network
         return (
-          <div className="w-full h-44 rounded-2xl bg-[#0F1F10] border border-white/10 p-4 flex items-center justify-center relative overflow-hidden text-white font-mono-accent select-none">
+          <div className="w-full h-44 rounded-2xl bg-[#071A24] border border-white/10 p-4 flex items-center justify-center relative overflow-hidden text-white font-mono-accent select-none">
             <svg viewBox="0 0 320 120" className="w-full h-full" aria-hidden="true">
               {/* Central Malkapur Hub */}
               <circle cx="160" cy="45" r="18" fill="#0A9AD9" />
@@ -108,7 +108,7 @@ export function StepDiagram({ type, stepNumber }: StepDiagramProps) {
     case "01":
       // 01 Washed: RO filtration & water purity
       return (
-        <div className="w-full h-44 rounded-2xl bg-[#0F1F10] border border-white/10 p-4 flex items-center justify-center relative overflow-hidden text-white font-mono-accent select-none">
+        <div className="w-full h-44 rounded-2xl bg-[#071A24] border border-white/10 p-4 flex items-center justify-center relative overflow-hidden text-white font-mono-accent select-none">
           <svg viewBox="0 0 320 120" className="w-full h-full" aria-hidden="true">
             {/* Filter Column */}
             <rect x="70" y="25" width="40" height="70" rx="6" fill="#1E293B" stroke="#0A9AD9" strokeWidth="1.5" />
@@ -129,7 +129,7 @@ export function StepDiagram({ type, stepNumber }: StepDiagramProps) {
     case "02":
       // 02 Cleaned: Gills & scales precision removal
       return (
-        <div className="w-full h-44 rounded-2xl bg-[#0F1F10] border border-white/10 p-4 flex items-center justify-center relative overflow-hidden text-white font-mono-accent select-none">
+        <div className="w-full h-44 rounded-2xl bg-[#071A24] border border-white/10 p-4 flex items-center justify-center relative overflow-hidden text-white font-mono-accent select-none">
           <svg viewBox="0 0 320 120" className="w-full h-full" aria-hidden="true">
             {/* Clean stainless surface */}
             <rect x="60" y="70" width="200" height="20" rx="4" fill="#334155" />
@@ -149,7 +149,7 @@ export function StepDiagram({ type, stepNumber }: StepDiagramProps) {
     case "03":
       // 03 Cut your way: Custom culinary cuts
       return (
-        <div className="w-full h-44 rounded-2xl bg-[#0F1F10] border border-white/10 p-4 flex items-center justify-center relative overflow-hidden text-white font-mono-accent select-none">
+        <div className="w-full h-44 rounded-2xl bg-[#071A24] border border-white/10 p-4 flex items-center justify-center relative overflow-hidden text-white font-mono-accent select-none">
           <svg viewBox="0 0 320 120" className="w-full h-full" aria-hidden="true">
             {/* Slice 1: Rava fry steak */}
             <ellipse cx="90" cy="60" rx="25" ry="18" fill="#0A9AD9" stroke="#FFFFFF" strokeWidth="1" />
@@ -168,7 +168,7 @@ export function StepDiagram({ type, stepNumber }: StepDiagramProps) {
     case "04":
       // 04 Packed for trip home: Insulated chilling pouch
       return (
-        <div className="w-full h-44 rounded-2xl bg-[#0F1F10] border border-white/10 p-4 flex items-center justify-center relative overflow-hidden text-white font-mono-accent select-none">
+        <div className="w-full h-44 rounded-2xl bg-[#071A24] border border-white/10 p-4 flex items-center justify-center relative overflow-hidden text-white font-mono-accent select-none">
           <svg viewBox="0 0 320 120" className="w-full h-full" aria-hidden="true">
             {/* Insulated food-grade pouch */}
             <rect x="110" y="25" width="100" height="70" rx="8" fill="#1E293B" stroke="#0A9AD9" strokeWidth="1.5" />

@@ -207,7 +207,7 @@ export function MasalaShowcase({ variant = "full" }: { variant?: "full" | "tease
               <button
                 type="button"
                 onClick={findNearest}
-                className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#0A9AD9] px-6 font-bold text-white sm:flex-none"
+                className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#0A9AD9] px-4 font-bold sm:px-6 text-white sm:flex-none"
               >
                 <MapPin className="h-4 w-4" />
                 {t({ mr: "जवळचे दालन पहा", en: "Find nearest store", hi: "नज़दीकी दुकान देखें" })}

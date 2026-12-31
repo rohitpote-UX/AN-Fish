@@ -94,7 +94,7 @@ export function StyleguideClient({ locale }: StyleguideClientProps) {
     {
       name: "Dark Pine / Carbon",
       token: "--text-primary",
-      hex: "#0F1F10",
+      hex: "#071A24",
       role: "10% Black: Deep near-black typography and Footer CTA band",
       area: "10%",
       border: false,
@@ -223,24 +223,24 @@ export function StyleguideClient({ locale }: StyleguideClientProps) {
   ];
 
   return (
-    <div className="min-h-screen bg-white text-[#0F1F10] pt-24 pb-28 px-4 sm:px-6 lg:px-12 selection:bg-[#0A9AD9] selection:text-white">
+    <div className="min-h-screen bg-white text-[#071A24] pt-24 pb-28 px-4 sm:px-6 lg:px-12 selection:bg-[#0A9AD9] selection:text-white">
       <div className="max-w-7xl mx-auto space-y-28">
         {/* Styleguide Header */}
-        <header className="border-b border-[#0F1F10]/10 pb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <header className="border-b border-[#071A24]/10 pb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-3">
               <Eyebrow variant="blue" dot dotPulse>
                 DEV-ONLY STYLEGUIDE
               </Eyebrow>
-              <span className="text-xs font-mono-accent text-[#0F1F10]/50 uppercase">
+              <span className="text-xs font-mono-accent text-[#071A24]/50 uppercase">
                 ALETHIA SPEC REPLICATION
               </span>
             </div>
 
-            <h1 className="text-4xl sm:text-6xl font-bold tracking-tight text-[#0F1F10]">
+            <h1 className="text-4xl sm:text-6xl font-bold tracking-tight text-[#071A24]">
               Design System & Tokens
             </h1>
-            <p className="text-base text-[#0F1F10]/70 max-w-2xl">
+            <p className="text-base text-[#071A24]/70 max-w-2xl">
               Strictly conforming to{" "}
               <code className="text-xs font-mono bg-[#F5F4F2] px-2 py-1 rounded text-[#0A9AD9]">
                 /docs/design-spec.md
@@ -250,13 +250,13 @@ export function StyleguideClient({ locale }: StyleguideClientProps) {
           </div>
 
           {/* Bilingual Switcher */}
-          <div className="flex items-center gap-2 p-1.5 rounded-full bg-[#F5F4F2] border border-[#0F1F10]/10 shrink-0">
+          <div className="flex items-center gap-2 p-1.5 rounded-full bg-[#F5F4F2] border border-[#071A24]/10 shrink-0">
             <Link
               href="/mr/styleguide"
               className={`px-4 py-1.5 rounded-full text-xs font-mono-accent font-bold uppercase tracking-wider transition-all ${
                 isMarathi
                   ? "bg-[#0A9AD9] text-white shadow-sm"
-                  : "text-[#0F1F10]/70 hover:text-[#0F1F10]"
+                  : "text-[#071A24]/70 hover:text-[#071A24]"
               }`}
             >
               मराठी (MR)
@@ -266,7 +266,7 @@ export function StyleguideClient({ locale }: StyleguideClientProps) {
               className={`px-4 py-1.5 rounded-full text-xs font-mono-accent font-bold uppercase tracking-wider transition-all ${
                 !isMarathi
                   ? "bg-[#0A9AD9] text-white shadow-sm"
-                  : "text-[#0F1F10]/70 hover:text-[#0F1F10]"
+                  : "text-[#071A24]/70 hover:text-[#071A24]"
               }`}
             >
               English (EN)
@@ -285,18 +285,18 @@ export function StyleguideClient({ locale }: StyleguideClientProps) {
 
           {/* Ratio Visual Bar */}
           <div className="space-y-2">
-            <div className="text-xs font-mono-accent text-[#0F1F10]/60 uppercase font-semibold flex justify-between">
+            <div className="text-xs font-mono-accent text-[#071A24]/60 uppercase font-semibold flex justify-between">
               <span>Visual Area Distribution Ratio</span>
               <span>71.4% Ground · 19.8% Accent · 8.8% Black (±5% Verified)</span>
             </div>
-            <div className="h-6 w-full rounded-full overflow-hidden flex border border-[#0F1F10]/10 shadow-inner">
-              <div className="w-[70%] bg-[#F5F4F2] border-r border-[#0F1F10]/10 flex items-center justify-center text-[10px] font-mono font-bold text-[#0F1F10]/60">
+            <div className="h-6 w-full rounded-full overflow-hidden flex border border-[#071A24]/10 shadow-inner">
+              <div className="w-[70%] bg-[#F5F4F2] border-r border-[#071A24]/10 flex items-center justify-center text-[10px] font-mono font-bold text-[#071A24]/60">
                 70% Ground (#FFFFFF / #F5F4F2)
               </div>
               <div className="w-[20%] bg-[#0A9AD9] flex items-center justify-center text-[10px] font-mono font-bold text-white">
                 20% Blue (#0A9AD9)
               </div>
-              <div className="w-[10%] bg-[#0F1F10] flex items-center justify-center text-[10px] font-mono font-bold text-white">
+              <div className="w-[10%] bg-[#071A24] flex items-center justify-center text-[10px] font-mono font-bold text-white">
                 10% Black
               </div>
             </div>
@@ -307,7 +307,7 @@ export function StyleguideClient({ locale }: StyleguideClientProps) {
             {colors.map((c) => (
               <div
                 key={c.token}
-                className="p-5 rounded-2xl bg-white border border-[#0F1F10]/08 shadow-sm space-y-4 hover:border-[#0A9AD9] transition-colors"
+                className="p-5 rounded-2xl bg-white border border-[#071A24]/8 shadow-sm space-y-4 hover:border-[#0A9AD9] transition-colors"
               >
                 <div
                   className="w-full h-24 rounded-xl flex items-end p-3 shadow-inner"
@@ -319,7 +319,7 @@ export function StyleguideClient({ locale }: StyleguideClientProps) {
                   <span
                     className={`font-mono text-xs font-bold uppercase px-2 py-0.5 rounded ${
                       c.border || c.hex === "#EBF8FF"
-                        ? "text-[#0F1F10] bg-black/5"
+                        ? "text-[#071A24] bg-black/5"
                         : "text-white bg-black/20"
                     }`}
                   >
@@ -329,13 +329,13 @@ export function StyleguideClient({ locale }: StyleguideClientProps) {
 
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-sm text-[#0F1F10]">{c.name}</span>
+                    <span className="font-bold text-sm text-[#071A24]">{c.name}</span>
                     <span className="text-[11px] font-mono text-[#0A9AD9] font-bold">
                       {c.area}
                     </span>
                   </div>
-                  <code className="text-xs font-mono text-[#0F1F10]/50 block">{c.token}</code>
-                  <p className="text-xs text-[#0F1F10]/65 leading-relaxed pt-1">{c.role}</p>
+                  <code className="text-xs font-mono text-[#071A24]/50 block">{c.token}</code>
+                  <p className="text-xs text-[#071A24]/65 leading-relaxed pt-1">{c.role}</p>
                 </div>
               </div>
             ))}
@@ -355,16 +355,16 @@ export function StyleguideClient({ locale }: StyleguideClientProps) {
             {typeScales.map((item) => (
               <div
                 key={item.token}
-                className="p-6 sm:p-8 rounded-3xl bg-[#F5F4F2] border border-[#0F1F10]/08 space-y-4"
+                className="p-6 sm:p-8 rounded-3xl bg-[#F5F4F2] border border-[#071A24]/8 space-y-4"
               >
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#0F1F10]/08 pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#071A24]/8 pb-3">
                   <div className="flex items-center gap-3">
-                    <span className="font-bold text-sm text-[#0F1F10]">{item.role}</span>
-                    <code className="text-xs font-mono text-[#0A9AD9] bg-white px-2 py-0.5 rounded border border-[#0F1F10]/08">
+                    <span className="font-bold text-sm text-[#071A24]">{item.role}</span>
+                    <code className="text-xs font-mono text-[#0A9AD9] bg-white px-2 py-0.5 rounded border border-[#071A24]/8">
                       {item.clamp}
                     </code>
                   </div>
-                  <div className="text-xs font-mono-accent text-[#0F1F10]/60 space-x-3">
+                  <div className="text-xs font-mono-accent text-[#071A24]/60 space-x-3">
                     <span>Desktop: {item.desktop}</span>
                     <span>•</span>
                     <span>Tablet: {item.tablet}</span>
@@ -377,7 +377,7 @@ export function StyleguideClient({ locale }: StyleguideClientProps) {
                 <div className="space-y-2">
                   <div
                     style={{ fontSize: `var(${item.token})`, letterSpacing: item.tracking }}
-                    className="font-bold text-[#0F1F10] leading-[0.95] tracking-tight"
+                    className="font-bold text-[#071A24] leading-[0.95] tracking-tight"
                   >
                     {isMarathi ? item.sampleMr : item.sampleEn}
                   </div>
@@ -403,12 +403,12 @@ export function StyleguideClient({ locale }: StyleguideClientProps) {
           />
 
           {/* A. Buttons */}
-          <div className="p-8 rounded-3xl bg-white border border-[#0F1F10]/08 space-y-6">
+          <div className="p-8 rounded-3xl bg-white border border-[#071A24]/8 space-y-6">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-[#0F1F10]">
+              <h3 className="text-lg font-bold text-[#071A24]">
                 Button: Primary Blue Pill & Secondary Outline
               </h3>
-              <span className="text-xs font-mono text-[#0F1F10]/50">
+              <span className="text-xs font-mono text-[#071A24]/50">
                 Pattern 5: Hover displacement -2px, Arrow slide +3px, Shadow Bloom
               </span>
             </div>
@@ -422,7 +422,7 @@ export function StyleguideClient({ locale }: StyleguideClientProps) {
                 {isMarathi ? "आजची ताजी आवक" : "See Today's Harvest"}
               </Button>
 
-              <Button variant="outline" className="bg-[#0F1F10] text-white">
+              <Button variant="outline" className="bg-[#071A24] text-white">
                 {isMarathi ? "डार्क आउटलाइन" : "Dark Outline"}
               </Button>
 
@@ -439,8 +439,8 @@ export function StyleguideClient({ locale }: StyleguideClientProps) {
           {/* B. LinkUnderline & Eyebrows & Chips */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Link Underline & Eyebrow */}
-            <div className="p-8 rounded-3xl bg-white border border-[#0F1F10]/08 space-y-6">
-              <h3 className="text-lg font-bold text-[#0F1F10]">LinkUnderline & Eyebrows</h3>
+            <div className="p-8 rounded-3xl bg-white border border-[#071A24]/8 space-y-6">
+              <h3 className="text-lg font-bold text-[#071A24]">LinkUnderline & Eyebrows</h3>
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center gap-3">
                   <Eyebrow variant="blue" dot dotPulse>
@@ -468,8 +468,8 @@ export function StyleguideClient({ locale }: StyleguideClientProps) {
             </div>
 
             {/* Chips */}
-            <div className="p-8 rounded-3xl bg-white border border-[#0F1F10]/08 space-y-6">
-              <h3 className="text-lg font-bold text-[#0F1F10]">Chips & Filter Pills</h3>
+            <div className="p-8 rounded-3xl bg-white border border-[#071A24]/8 space-y-6">
+              <h3 className="text-lg font-bold text-[#071A24]">Chips & Filter Pills</h3>
               <div className="flex flex-wrap items-center gap-3">
                 <Chip
                   active={activeChip === "all"}
@@ -505,7 +505,7 @@ export function StyleguideClient({ locale }: StyleguideClientProps) {
 
           {/* C. Card Primitive */}
           <div className="space-y-6">
-            <h3 className="text-lg font-bold text-[#0F1F10]">
+            <h3 className="text-lg font-bold text-[#071A24]">
               Card: Category Tag, Image Scale 1.04, & AN Blue Border
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -564,7 +564,7 @@ export function StyleguideClient({ locale }: StyleguideClientProps) {
 
           {/* D. Marquee Ticker */}
           <div className="space-y-4">
-            <h3 className="text-lg font-bold text-[#0F1F10]">
+            <h3 className="text-lg font-bold text-[#071A24]">
               Marquee: Continuous Ticker (40px/s Desktop, 28px/s Mobile)
             </h3>
             <Marquee
@@ -580,7 +580,7 @@ export function StyleguideClient({ locale }: StyleguideClientProps) {
 
           {/* E. NumberedListItem */}
           <div className="space-y-4">
-            <h3 className="text-lg font-bold text-[#0F1F10]">
+            <h3 className="text-lg font-bold text-[#071A24]">
               NumberedListItem: Accordion-Free List Rows
             </h3>
             <div className="space-y-4 max-w-4xl">
@@ -621,13 +621,13 @@ export function StyleguideClient({ locale }: StyleguideClientProps) {
           />
 
           {/* A. SplitReveal with Replay */}
-          <div className="p-8 rounded-3xl bg-white border border-[#0F1F10]/08 space-y-6">
+          <div className="p-8 rounded-3xl bg-white border border-[#071A24]/8 space-y-6">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-lg font-bold text-[#0F1F10]">
+                <h3 className="text-lg font-bold text-[#071A24]">
                   SplitReveal: Masked Spring Unmasking (Word-Only for Marathi)
                 </h3>
-                <p className="text-xs text-[#0F1F10]/60">
+                <p className="text-xs text-[#071A24]/60">
                   Preserves Devanagari conjuncts (*जोडाक्षरे*); spring: stiffness 280, damping 26.
                 </p>
               </div>
@@ -649,7 +649,7 @@ export function StyleguideClient({ locale }: StyleguideClientProps) {
                     ? "समुद्राच्या खोलीतून थेट तुमच्या स्वयंपाकघरापर्यंत."
                     : "Fresh from the deep. Loved in every kitchen across Karad."
                 }
-                className="text-3xl sm:text-5xl font-bold text-[#0F1F10]"
+                className="text-3xl sm:text-5xl font-bold text-[#071A24]"
                 isMarathi={isMarathi}
               />
             </div>
@@ -658,14 +658,14 @@ export function StyleguideClient({ locale }: StyleguideClientProps) {
           {/* B. CountUp & ImageReveal */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* CountUp */}
-            <div className="p-8 rounded-3xl bg-white border border-[#0F1F10]/08 space-y-4">
-              <h3 className="text-lg font-bold text-[#0F1F10]">CountUp Telemetry</h3>
+            <div className="p-8 rounded-3xl bg-white border border-[#071A24]/8 space-y-4">
+              <h3 className="text-lg font-bold text-[#071A24]">CountUp Telemetry</h3>
               <div className="grid grid-cols-3 gap-4 pt-4 text-center">
                 <div className="p-4 rounded-2xl bg-[#F5F4F2]">
                   <div className="text-3xl font-bold text-[#0A9AD9]">
                     <CountUp to={100} suffix="%" />
                   </div>
-                  <div className="text-[11px] font-mono-accent text-[#0F1F10]/60 uppercase mt-1">
+                  <div className="text-[11px] font-mono-accent text-[#071A24]/60 uppercase mt-1">
                     Formalin Free
                   </div>
                 </div>
@@ -673,7 +673,7 @@ export function StyleguideClient({ locale }: StyleguideClientProps) {
                   <div className="text-3xl font-bold text-[#0A9AD9]">
                     <CountUp to={0} suffix="°C" />
                   </div>
-                  <div className="text-[11px] font-mono-accent text-[#0F1F10]/60 uppercase mt-1">
+                  <div className="text-[11px] font-mono-accent text-[#071A24]/60 uppercase mt-1">
                     Liquid Ice
                   </div>
                 </div>
@@ -681,7 +681,7 @@ export function StyleguideClient({ locale }: StyleguideClientProps) {
                   <div className="text-3xl font-bold text-[#0A9AD9]">
                     <CountUp to={6} suffix="h" />
                   </div>
-                  <div className="text-[11px] font-mono-accent text-[#0F1F10]/60 uppercase mt-1">
+                  <div className="text-[11px] font-mono-accent text-[#071A24]/60 uppercase mt-1">
                     Sea-to-Karad
                   </div>
                 </div>
@@ -689,12 +689,12 @@ export function StyleguideClient({ locale }: StyleguideClientProps) {
             </div>
 
             {/* ImageReveal */}
-            <div className="p-8 rounded-3xl bg-white border border-[#0F1F10]/08 space-y-4">
-              <h3 className="text-lg font-bold text-[#0F1F10]">ImageReveal (Masked Zoom-out)</h3>
-              <ImageReveal direction="up" className="rounded-2xl h-44 bg-[#F5F4F2] flex items-center justify-center border border-[#0F1F10]/10">
+            <div className="p-8 rounded-3xl bg-white border border-[#071A24]/8 space-y-4">
+              <h3 className="text-lg font-bold text-[#071A24]">ImageReveal (Masked Zoom-out)</h3>
+              <ImageReveal direction="up" className="rounded-2xl h-44 bg-[#F5F4F2] flex items-center justify-center border border-[#071A24]/10">
                 <div className="text-center space-y-2">
                   <Waves className="w-8 h-8 text-[#0A9AD9] mx-auto animate-pulse" />
-                  <p className="font-mono-accent text-xs text-[#0F1F10]/70 uppercase font-bold">
+                  <p className="font-mono-accent text-xs text-[#071A24]/70 uppercase font-bold">
                     Clip-path Unmask Transition (1.0s, Cubic-Bezier)
                   </p>
                 </div>
@@ -703,7 +703,7 @@ export function StyleguideClient({ locale }: StyleguideClientProps) {
           </div>
 
           {/* C. PinnedList Component */}
-          <div className="p-8 sm:p-12 rounded-3xl bg-[#F5F4F2] border border-[#0F1F10]/08">
+          <div className="p-8 sm:p-12 rounded-3xl bg-[#F5F4F2] border border-[#071A24]/8">
             <PinnedList
               eyebrow="PATTERN 2 • PINNED LIST"
               title={

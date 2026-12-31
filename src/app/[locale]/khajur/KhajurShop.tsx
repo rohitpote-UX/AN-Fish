@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { CheckCircle2, Loader2, MapPin, MessageCircle, Minus, Plus, ShoppingBag, Truck, X } from "lucide-react";
+import { Banknote, CheckCircle2, Loader2, MapPin, MessageCircle, Minus, Plus, ShoppingBag, Truck, X } from "lucide-react";
+import { DateFruitIcon } from "@/components/ui/DateFruitIcon";
 import type { KhajurProduct, KhajurSettings } from "@/lib/khajur";
 
 type L = "mr" | "en" | "hi";
@@ -127,13 +128,13 @@ export function KhajurShop({ locale, products, settings }: { locale: string; pro
     <main className="min-h-screen bg-[#FBF6EE] pb-32 pt-32 text-[#3B2414] sm:pt-44">
       <section className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#4A2C15] via-[#3B2414] to-[#24150A] p-5 text-white shadow-xl shadow-[#3B2414]/20 sm:p-9">
-          <span aria-hidden className="pointer-events-none absolute -right-5 -top-4 text-[7.5rem] leading-none opacity-20 sm:right-6 sm:text-[11rem]">🌴</span>
+          <span aria-hidden className="pointer-events-none absolute -right-6 -top-5 opacity-25 sm:right-6 sm:top-2"><DateFruitIcon className="size-36 sm:size-52" /></span>
           <span className="relative inline-flex items-center gap-2 rounded-full bg-[#E0A93B]/20 px-3 py-1 text-xs font-bold text-[#F4C768]"><Truck className="size-3.5" /> {t("badge")}</span>
           <h1 className="relative mt-3 text-3xl font-extrabold tracking-tight sm:text-5xl">{t("title")}</h1>
           <p className="relative mt-2 max-w-xl text-sm leading-relaxed text-white/75 sm:text-lg">{t("sub")}</p>
           <div className="relative mt-4 flex flex-wrap gap-2 text-xs font-bold sm:text-sm">
-            <span className="rounded-full bg-white/10 px-3 py-1.5">🛵 {t("delivery")}: {settings.deliveryCharge > 0 ? inr(settings.deliveryCharge) : t("free")}</span>
-            <span className="rounded-full bg-white/10 px-3 py-1.5">💵 {t("cod")}</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5"><Truck className="size-3.5 text-[#F4C768]" /> {t("delivery")}: {settings.deliveryCharge > 0 ? inr(settings.deliveryCharge) : t("free")}</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5"><Banknote className="size-3.5 text-[#F4C768]" /> {t("cod")}</span>
             {settings.freeAbove !== null && settings.deliveryCharge > 0 && <span className="rounded-full bg-emerald-400/20 px-3 py-1.5 text-emerald-200">{lang === "en" ? `${t("freeAbove")} ${inr(settings.freeAbove)}` : `${inr(settings.freeAbove)} ${t("freeAbove")}`}</span>}
             {settings.deliveryNote && <span className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5"><MapPin className="size-3.5 text-[#F4C768]" />{settings.deliveryNote}</span>}
           </div>
@@ -160,7 +161,7 @@ export function KhajurShop({ locale, products, settings }: { locale: string; pro
                 <li key={p.id} className={`flex gap-3 rounded-3xl bg-white p-3 shadow-sm ring-1 transition sm:flex-col sm:gap-0 sm:overflow-hidden sm:p-0 sm:hover:-translate-y-0.5 sm:hover:shadow-lg ${q ? "ring-2 ring-[#B7791F]" : "ring-[#5B3A1E]/10"} ${out ? "opacity-60" : ""}`}>
                   <div className="relative size-28 shrink-0 self-start overflow-hidden rounded-2xl bg-gradient-to-br from-[#F6EAD7] to-[#EBD5B3] sm:aspect-square sm:size-auto sm:self-auto sm:rounded-none">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {p.image ? <img src={p.image} alt={nm(p)} loading="lazy" className="size-full object-cover" /> : <span className="grid size-full place-items-center text-5xl sm:text-6xl">🌴</span>}
+                    {p.image ? <img src={p.image} alt={nm(p)} loading="lazy" className="size-full object-cover" /> : <span className="grid size-full place-items-center"><DateFruitIcon className="size-16 sm:size-24" /></span>}
                     {off > 0 && <span className="absolute left-1.5 top-1.5 rounded-full bg-emerald-600 px-2 py-0.5 text-[11px] font-extrabold text-white sm:left-2.5 sm:top-2.5">-{off}%</span>}
                   </div>
                   <div className="flex min-w-0 flex-1 flex-col sm:p-3.5">
@@ -219,7 +220,7 @@ export function KhajurShop({ locale, products, settings }: { locale: string; pro
               <Field label={t("area")}><input value={form.area} onChange={(e) => setForm({ ...form, area: e.target.value })} className={inp} /></Field>
               <Field label={t("note")}><input value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} className={inp} /></Field>
               <input value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
-              <p className="rounded-xl bg-white px-4 py-3 text-sm font-semibold text-[#5B3A1E]/80 ring-1 ring-[#5B3A1E]/10">💵 {t("pay")}</p>
+              <p className="rounded-xl bg-white px-4 py-3 text-sm font-semibold text-[#5B3A1E]/80 ring-1 ring-[#5B3A1E]/10"><Banknote className="mr-1.5 inline size-4 text-[#B7791F]" />{t("pay")}</p>
               <div className="sticky bottom-0 -mx-5 space-y-2 border-t border-[#5B3A1E]/10 bg-[#FBF6EE] px-5 pt-3 sm:-mx-6 sm:px-6" style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}>
                 {err && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-bold text-red-700">{err}</p>}
                 {!valid && <p className="text-center text-xs font-semibold text-[#5B3A1E]/60">{t("fill")}</p>}

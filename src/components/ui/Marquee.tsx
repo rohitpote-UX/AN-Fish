@@ -24,7 +24,7 @@ export function Marquee({
     <div
       aria-label="Continuous Ticker Marquee"
       className={cn(
-        "group relative w-full overflow-hidden select-none py-4 border-y border-[#0F1F10]/08 bg-[#F5F4F2]",
+        "group relative w-full overflow-hidden select-none py-4 border-y border-[#071A24]/8 bg-[#F5F4F2]",
         className
       )}
     >
@@ -50,7 +50,7 @@ export function Marquee({
             {[...items, ...items, ...items, ...items].map((item, idx) => (
               <div
                 key={idx}
-                className="flex items-center gap-4 text-xs font-mono-accent uppercase tracking-wider text-[#0F1F10] font-bold"
+                className="flex items-center gap-4 text-xs font-mono-accent uppercase tracking-wider text-[#071A24] font-bold"
               >
                 <span className="whitespace-nowrap">{item}</span>
                 <span className="w-1.5 h-1.5 rounded-full bg-[#0A9AD9] shrink-0" />

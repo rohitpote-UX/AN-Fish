@@ -3,7 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import { useLocale } from "next-intl";
-import { Users, Award, ShieldCheck, Heart } from "lucide-react";
+import { Users } from "lucide-react";
 
 interface TeamMember {
   id: string;
@@ -77,7 +77,7 @@ export function TeamSection() {
     <section
       id="team"
       aria-label="Our Leadership Team"
-      className="py-24 sm:py-32 px-4 sm:px-6 lg:px-12 max-w-7xl mx-auto space-y-16"
+      className="py-12 sm:py-20 px-4 sm:px-6 lg:px-12 max-w-7xl mx-auto space-y-8 sm:space-y-12"
     >
       {/* Header */}
       <div className="max-w-3xl text-left space-y-4">
@@ -87,7 +87,7 @@ export function TeamSection() {
         </div>
 
         <h2
-          className={`text-3xl sm:text-5xl lg:text-6xl font-bold text-[#0F1F10] tracking-[-0.04em] leading-[1.02] ${
+          className={`text-balance text-[1.75rem] sm:text-4xl lg:text-5xl font-bold text-[#071A24] tracking-[-0.04em] leading-[1.02] ${
             isMarathi ? "font-marathi-display" : "font-latin-display"
           }`}
         >
@@ -95,7 +95,7 @@ export function TeamSection() {
         </h2>
 
         <p
-          className={`text-base sm:text-xl text-[#0F1F10]/70 leading-relaxed ${
+          className={`text-base sm:text-xl text-[#071A24]/70 leading-relaxed ${
             isMarathi ? "font-marathi-body" : "font-sans"
           }`}
         >
@@ -110,21 +110,21 @@ export function TeamSection() {
         {TEAM_MEMBERS.map((m) => (
           <div
             key={m.id}
-            className="group rounded-3xl overflow-hidden bg-white border border-[#0F1F10]/10 hover:border-[#0A9AD9] shadow-sm hover:shadow-2xl transition-all duration-300 flex flex-col justify-between"
+            className="group rounded-3xl overflow-hidden bg-white ring-1 ring-[#071A24]/8 hover:ring-[#0A9AD9]/50 shadow-[0_24px_48px_-34px_rgba(7,26,36,0.7)] transition-all duration-300 flex flex-col justify-between"
           >
             {/* Portrait Image */}
-            <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#0F1F10]">
+            <div className="relative aspect-[4/3] w-full sm:aspect-[3/4] overflow-hidden bg-[#E9F7FF]">
               <Image
                 src={m.image}
                 alt={m.nameEn}
                 fill
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 300px"
-                className="object-cover group-hover:scale-105 transition-transform duration-500"
+                className="object-cover object-[50%_20%] group-hover:scale-105 transition-transform duration-500"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
 
               <div className="absolute top-4 left-4">
-                <span className="px-3 py-1 rounded-full bg-white/90 backdrop-blur-md text-[#0F1F10] text-[0.8125rem] font-mono-accent font-bold uppercase tracking-wider shadow-xs">
+                <span className="px-3 py-1 rounded-full bg-white/90 backdrop-blur-md text-[#071A24] text-[0.8125rem] font-mono-accent font-bold uppercase tracking-wider shadow-xs">
                   {isMarathi ? m.badgeMr : m.badgeEn}
                 </span>
               </div>
@@ -144,9 +144,9 @@ export function TeamSection() {
             </div>
 
             {/* Bio on Card Bottom */}
-            <div className="p-5 flex-grow flex flex-col justify-between bg-[#F5F4F2] group-hover:bg-white transition-colors border-t border-[#0F1F10]/08">
+            <div className="p-5 flex-grow flex flex-col justify-between bg-white">
               <p
-                className={`text-[0.8125rem] text-[#0F1F10]/75 leading-relaxed ${
+                className={`text-[0.9375rem] text-[#071A24]/75 leading-relaxed ${
                   isMarathi ? "font-marathi-body" : "font-sans"
                 }`}
               >

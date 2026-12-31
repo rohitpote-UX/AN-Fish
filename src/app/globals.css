@@ -10,7 +10,7 @@
 @theme {
   --color-canvas: #FFFFFF;
   --color-bone: #F5F4F2;
-  --color-dark: #0F1F10;
+  --color-dark: #071A24;
   --color-brand: #0A9AD9;
   --color-deep: #063A63;
   --color-lagoon: #6EC6F0;
@@ -129,6 +129,13 @@ html[lang="mr"] body,
 .font-marathi-display {
   font-family: 'Baloo 2', system-ui, sans-serif;
   line-height: 1.4;
+}
+
+/* Latin-style tight tracking/leading squeezes Devanagari matras; relax it on big Marathi/Hindi headings */
+.font-marathi-display[class*="tracking-[-0.04em]"] {
+  letter-spacing: 0;
+  word-spacing: 0.06em;
+  line-height: 1.28;
 }
 
 .font-latin-display {

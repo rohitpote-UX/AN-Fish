@@ -67,10 +67,10 @@ export function Footer() {
   return (
     <footer data-section="footer" aria-label="Site Footer" className="relative z-10 bg-[#071C2C] text-white">
       {/* top accent line */}
-      <div aria-hidden="true" className="h-px w-full bg-gradient-to-r from-transparent via-[#0D9488]/60 to-transparent" />
+      <div aria-hidden="true" className="h-px w-full bg-gradient-to-r from-transparent via-[#0A9AD9]/60 to-transparent" />
 
-      <div className="mx-auto max-w-7xl px-4 pb-28 pt-14 sm:px-6 md:pb-8 lg:px-12 lg:pt-16">
-        <div className="grid gap-12 lg:grid-cols-12 lg:gap-8">
+      <div className="mx-auto max-w-7xl px-4 pb-6 pt-10 sm:px-6 md:pb-8 lg:px-12 lg:pt-16">
+        <div className="grid gap-9 lg:grid-cols-12 lg:gap-8">
           {/* ---------- Brand ---------- */}
           <div className="lg:col-span-4">
             <Link href="/" className="inline-flex min-h-11 items-center gap-3.5" aria-label="AN Fish World — Home">
@@ -79,7 +79,7 @@ export function Footer() {
               </span>
               <span className="leading-tight">
                 <span className="block font-latin-display text-xl font-extrabold tracking-tight">AN FISH WORLD</span>
-                <span className="mt-0.5 block font-marathi-display text-sm font-semibold text-[#5EEAD4]">
+                <span className="mt-0.5 block font-marathi-display text-sm font-semibold text-[#6EC6F0]">
                   {t("कराडची लाडकी मासोळी", "Karad's Beloved Seafood", "कराड की चहेती मछली")}
                 </span>
               </span>
@@ -104,7 +104,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`AN Fish World on ${label}`}
-                  className="grid size-11 place-items-center rounded-full border border-white/15 bg-white/5 text-white/80 transition-all motion-safe:hover:-translate-y-0.5 hover:border-[#5EEAD4]/60 hover:text-[#5EEAD4]"
+                  className="grid size-11 place-items-center rounded-full border border-white/15 bg-white/5 text-white/80 transition-all motion-safe:hover:-translate-y-0.5 hover:border-[#6EC6F0]/60 hover:text-[#6EC6F0]"
                 >
                   <Icon className="size-[1.1rem]" />
                 </a>
@@ -121,13 +121,13 @@ export function Footer() {
             </div>
 
             <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-[13px] font-medium text-white/70">
-              <ShieldCheck className="size-3.5 text-[#5EEAD4]" />
+              <ShieldCheck className="size-3.5 text-[#6EC6F0]" />
               FSSAI {PLACEHOLDERS.FSSAI_LICENSE_NO}
             </p>
           </div>
 
           {/* ---------- Links ---------- */}
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-8 lg:grid-cols-[0.8fr_0.8fr_1.4fr]">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:col-span-8 lg:grid-cols-[0.8fr_0.8fr_1.4fr]">
             <nav aria-label={t("एक्सप्लोर", "Explore", "एक्सप्लोर")}>
               <h3 className={heading}>{t("एक्सप्लोर", "Explore", "एक्सप्लोर")}</h3>
               <ul className="mt-3">
@@ -159,21 +159,21 @@ export function Footer() {
               <h3 className={heading}>{t("संपर्क", "Get in touch", "संपर्क")}</h3>
               <ul className="mt-4 space-y-3 font-marathi-body text-[0.95rem] leading-snug text-white/75">
                 <li className="flex items-start gap-3">
-                  <MapPin className="mt-0.5 size-4 shrink-0 text-[#5EEAD4]" />
+                  <MapPin className="mt-0.5 size-4 shrink-0 text-[#6EC6F0]" />
                   <span className="leading-snug">{isMarathi || isHindi ? PLACEHOLDERS.STORE_ADDRESS_KARAD : PLACEHOLDERS.STORE_ADDRESS_KARAD_EN}</span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <Clock className="mt-0.5 size-4 shrink-0 text-[#5EEAD4]" />
+                  <Clock className="mt-0.5 size-4 shrink-0 text-[#6EC6F0]" />
                   <span className="leading-snug">{PLACEHOLDERS.DAILY_HOURS}</span>
                 </li>
                 <li className="flex items-center gap-3">
-                  <Phone className="size-4 shrink-0 text-[#5EEAD4]" />
-                  <a href={`tel:${phoneTel}`} className="inline-flex min-h-11 items-center font-semibold tabular-nums text-white transition-colors hover:text-[#5EEAD4]">
+                  <Phone className="size-4 shrink-0 text-[#6EC6F0]" />
+                  <a href={`tel:${phoneTel}`} className="inline-flex min-h-11 items-center font-semibold tabular-nums text-white transition-colors hover:text-[#6EC6F0]">
                     {PLACEHOLDERS.CONTACT_PHONE}
                   </a>
                 </li>
                 <li className="flex items-center gap-3">
-                  <Mail className="size-4 shrink-0 text-[#5EEAD4]" />
+                  <Mail className="size-4 shrink-0 text-[#6EC6F0]" />
                   <a href={`mailto:${PLACEHOLDERS.STORE_EMAIL}`} className="inline-flex min-h-11 items-center break-all transition-colors hover:text-white">
                     {PLACEHOLDERS.STORE_EMAIL}
                   </a>
@@ -184,22 +184,22 @@ export function Footer() {
         </div>
 
         {/* ---------- Stores strip ---------- */}
-        <div className="mt-12 rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:p-6">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-3 sm:mt-10 sm:p-6">
+          <div className="flex items-center justify-between gap-3">
             <h3 className={heading}>{t("आमची दालने", "Visit a store near you", "अपनी नज़दीकी शाखा")}</h3>
-            <Link href="/branches" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[#5EEAD4] transition-colors hover:text-white">
+            <Link href="/branches" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[#6EC6F0] transition-colors hover:text-white">
               {t(`सर्व ${devaNum(RETAIL_COUNT)} दालने पहा`, `View all ${RETAIL_COUNT} stores`, `सभी ${devaNum(RETAIL_COUNT)} शाखाएं देखें`)}
               <ArrowUpRight className="size-4" />
             </Link>
           </div>
-          <ul className="mt-4 flex flex-wrap gap-2.5">
+          <ul className="mt-4 hidden flex-wrap gap-2.5 sm:flex">
             {featured.map((b) => (
               <li key={b.slug}>
                 <Link
                   href={`/branches/${b.slug}`}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/12 bg-white/5 px-4 py-2 font-marathi-body text-sm text-white/80 transition-colors hover:border-[#5EEAD4]/50 hover:bg-white/10 hover:text-white"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/12 bg-white/5 px-4 py-2 font-marathi-body text-sm text-white/80 transition-colors hover:border-[#6EC6F0]/50 hover:bg-white/10 hover:text-white"
                 >
-                  <MapPin className="size-3.5 text-[#5EEAD4]" />
+                  <MapPin className="size-3.5 text-[#6EC6F0]" />
                   {isMarathi || isHindi ? (b.villageNameMr || b.nameMr) : b.nameEn.replace(/^AN Fish World\s*[—-]\s*/i, "")}
                 </Link>
               </li>
@@ -208,7 +208,7 @@ export function Footer() {
         </div>
 
         {/* ---------- Bottom bar ---------- */}
-        <div className="mt-10 flex flex-col gap-5 border-t border-white/10 pt-6 text-sm text-white/55 lg:flex-row lg:items-center lg:justify-between md:pr-52">
+        <div className="mt-8 flex flex-col gap-3 border-t border-white/10 pt-6 text-sm text-white/55 lg:flex-row lg:items-center lg:justify-between md:pr-20">
           <p className="order-2 lg:order-1">© {new Date().getFullYear()} AN Fish World. {t("सर्व हक्क राखीव.", "All rights reserved.", "सर्वाधिकार सुरक्षित।")}</p>
 
           <ul className="order-1 flex flex-wrap items-center gap-x-6 lg:order-2">
@@ -224,7 +224,7 @@ export function Footer() {
           <div className="order-3 flex flex-wrap items-center gap-x-4 gap-y-2">
             <span>
               {t("वेबसाईट निर्मिती:", "Made by", "वेबसाइट निर्माण:")}{" "}
-              <a href="https://abnexa.in" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-bold text-white transition-colors hover:text-[#5EEAD4]">
+              <a href="https://abnexa.in" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-bold text-white transition-colors hover:text-[#6EC6F0]">
                 Abnexa
               </a>
             </span>
@@ -245,10 +245,10 @@ export function Footer() {
                 })
               }
               aria-label={t("वर जा", "Back to top", "ऊपर जाएं")}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 font-semibold text-white transition-colors hover:border-[#5EEAD4]/50 hover:bg-white/10 cursor-pointer"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 font-semibold text-white transition-colors hover:border-[#6EC6F0]/50 hover:bg-white/10 cursor-pointer"
             >
               {t("वर जा", "Back to top", "ऊपर जाएं")}
-              <ArrowUp className="size-3.5 text-[#5EEAD4]" />
+              <ArrowUp className="size-3.5 text-[#6EC6F0]" />
             </button>
           </div>
         </div>

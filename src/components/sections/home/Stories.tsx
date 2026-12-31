@@ -55,7 +55,7 @@ export function Stories() {
         </div>
 
         <h2
-          className={`text-3xl sm:text-5xl lg:text-6xl font-bold text-[#0F1F10] tracking-[-0.04em] leading-[1.02] ${
+          className={`text-3xl sm:text-5xl lg:text-6xl font-bold text-[#071A24] tracking-[-0.04em] leading-[1.02] ${
             isMarathi ? "font-marathi-display" : "font-latin-display"
           }`}
         >
@@ -65,7 +65,7 @@ export function Stories() {
         </h2>
 
         <p
-          className={`text-base sm:text-xl text-[#0F1F10]/70 leading-relaxed ${
+          className={`text-base sm:text-xl text-[#071A24]/70 leading-relaxed ${
             isMarathi ? "font-marathi-body" : "font-sans"
           }`}
         >
@@ -80,9 +80,9 @@ export function Stories() {
         {stories.map((s) => (
           <div
             key={s.id}
-            className="group relative rounded-3xl overflow-hidden bg-white border border-[#0F1F10]/10 hover:border-[#0A9AD9] shadow-lg hover:shadow-2xl transition-all duration-300 flex flex-col justify-between"
+            className="group relative rounded-3xl overflow-hidden bg-white border border-[#071A24]/10 hover:border-[#0A9AD9] shadow-lg hover:shadow-2xl transition-all duration-300 flex flex-col justify-between"
           >
-            <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0F1F10]">
+            <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#071A24]">
               <Image
                 src={s.image}
                 alt={s.titleEn}
@@ -92,7 +92,7 @@ export function Stories() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
               <div className="absolute top-4 left-4">
-                <span className="px-3.5 py-1.5 rounded-full bg-white/90 backdrop-blur-md text-[#0F1F10] text-xs font-mono-accent font-bold uppercase tracking-wider shadow-sm">
+                <span className="px-3.5 py-1.5 rounded-full bg-white/90 backdrop-blur-md text-[#071A24] text-xs font-mono-accent font-bold uppercase tracking-wider shadow-sm">
                   {isMarathi ? s.tagMr : s.tagEn}
                 </span>
               </div>
@@ -101,23 +101,23 @@ export function Stories() {
             <div className="p-8 flex flex-col justify-between flex-grow space-y-6">
               <div className="space-y-3">
                 <h3
-                  className={`text-2xl font-bold text-[#0F1F10] group-hover:text-[#0A9AD9] transition-colors leading-snug ${
+                  className={`text-2xl font-bold text-[#071A24] group-hover:text-[#0A9AD9] transition-colors leading-snug ${
                     isMarathi ? "font-marathi-display" : "font-latin-display"
                   }`}
                 >
                   {isMarathi ? s.titleMr : s.titleEn}
                 </h3>
-                <p className="text-sm sm:text-base text-[#0F1F10]/75 leading-relaxed italic">
+                <p className="text-sm sm:text-base text-[#071A24]/75 leading-relaxed italic">
                   &ldquo;{isMarathi ? s.quoteMr : s.quoteEn}&rdquo;
                 </p>
               </div>
 
-              <div className="pt-4 border-t border-[#0F1F10]/10 flex items-center justify-between">
+              <div className="pt-4 border-t border-[#071A24]/10 flex items-center justify-between">
                 <div>
-                  <h4 className="text-sm font-bold text-[#0F1F10]">
+                  <h4 className="text-sm font-bold text-[#071A24]">
                     {isMarathi ? s.personMr : s.personEn}
                   </h4>
-                  <p className="text-xs text-[#0F1F10]/50 font-mono-accent">
+                  <p className="text-xs text-[#071A24]/50 font-mono-accent">
                     {isMarathi ? s.roleMr : s.roleEn}
                   </p>
                 </div>

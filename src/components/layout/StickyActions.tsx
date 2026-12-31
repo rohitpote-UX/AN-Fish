@@ -69,36 +69,18 @@ export function StickyActions() {
         hide ? "opacity-0 pointer-events-none translate-y-6" : "opacity-100 translate-y-0"
       }`}
     >
-      {/* Floating Call Now Pill with Pulsing Ripple Effect (Hotel Atithi Style with AN Fish Blue) */}
+      {/* Round call button; the number slides out on hover / keyboard focus, so it never covers content */}
       <a
         href={`tel:${phoneTel}`}
-        aria-label={`Call AN Fish World on ${PLACEHOLDERS.CONTACT_PHONE}`}
-        className="relative flex items-center gap-3 rounded-full bg-[#0A9AD9] p-1.5 text-white shadow-xl transition-transform duration-300 hover:scale-[1.03] active:scale-95 sm:py-2.5 sm:pl-2.5 sm:pr-5 border border-white/20"
+        aria-label={`${L("कॉल करा", "Call", "कॉल करें")} ${PLACEHOLDERS.CONTACT_PHONE}`}
+        className="group relative flex h-14 items-center rounded-full bg-[#0A9AD9] p-1.5 text-white shadow-[0_16px_32px_-12px_rgba(10,154,217,0.75)] ring-1 ring-white/25 active:scale-95"
       >
-        {/* Pulsing Ripple Circle */}
-        <span
-          aria-hidden="true"
-          className="absolute left-1.5 sm:left-2.5 grid size-11 place-items-center"
-        >
-          <span className="absolute size-11 motion-safe:animate-ping rounded-full bg-[#0A9AD9]/60" />
-        </span>
-
-        {/* White Phone Icon Circle */}
-        <span className="relative grid size-11 shrink-0 place-items-center rounded-full bg-white text-[#0A9AD9] shadow-sm">
+        <span className="relative grid size-11 shrink-0 place-items-center rounded-full bg-white text-[#0A9AD9]">
           <Phone className="size-5 fill-[#0A9AD9]" />
         </span>
-
-        {/* Desktop Text Details */}
-        <span className="relative hidden leading-tight sm:block text-left">
-          <span
-            className={`block text-[0.8rem] font-semibold text-white/90 font-marathi-display ${
-              isMarathi || isHindi ? "" : "uppercase tracking-[0.12em] text-[0.75rem]"
-            }`}
-          >
-            {isMarathi ? "कॉल करा" : isHindi ? "कॉल करें" : "Call Now"}
-          </span>
-          <span className="block text-[1.05rem] font-bold tracking-wide text-white">
-            {PLACEHOLDERS.CONTACT_PHONE}
+        <span className="grid grid-cols-[0fr] transition-[grid-template-columns] duration-300 group-hover:grid-cols-[1fr] group-focus-visible:grid-cols-[1fr] motion-reduce:transition-none">
+          <span className="overflow-hidden whitespace-nowrap">
+            <span className="block pl-3 pr-4 text-base font-bold tabular-nums">{PLACEHOLDERS.CONTACT_PHONE}</span>
           </span>
         </span>
       </a>

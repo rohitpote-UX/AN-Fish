@@ -45,13 +45,13 @@ export default async function CustomerStoriesPage({
           {isMarathi ? "ग्राहकांचे अनुभव व विश्वास" : "STORIES FROM KARAD HOMES"}
         </span>
         <h1
-          className={`text-3xl sm:text-5xl font-bold text-[#0F1F10] tracking-tight ${
+          className={`text-3xl sm:text-5xl font-bold text-[#071A24] tracking-tight ${
             isMarathi ? "font-marathi-display" : "font-latin-display"
           }`}
         >
           {isMarathi ? "ग्राहकांचे अनुभव" : "Customer Stories"}
         </h1>
-        <p className="mt-3 text-sm sm:text-base text-[#0F1F10]/70">
+        <p className="mt-3 text-sm sm:text-base text-[#071A24]/70">
           {isMarathi
             ? "कराडच्या घराघरांतून दररोज ऐकायला मिळणारे कौतुक आणि विश्वासाचे बोल."
             : "Heartfelt feedback from families across Karad who make AN Fish World a staple on their dining tables."}
@@ -59,12 +59,12 @@ export default async function CustomerStoriesPage({
       </div>
 
       {/* Real customer stories only — none are published until the team collects them. */}
-      <div className="mx-auto max-w-2xl rounded-3xl border border-[#0F1F10]/08 bg-[#F5F4F2] p-8 text-center sm:p-12">
+      <div className="mx-auto max-w-2xl rounded-3xl border border-[#071A24]/8 bg-[#F5F4F2] p-8 text-center sm:p-12">
         <Heart className="mx-auto size-10 text-[#0A9AD9]" />
-        <h2 className={`mt-4 text-2xl font-bold text-[#0F1F10] ${isMarathi ? "font-marathi-display" : "font-latin-display"}`}>
+        <h2 className={`mt-4 text-2xl font-bold text-[#071A24] ${isMarathi ? "font-marathi-display" : "font-latin-display"}`}>
           {L("आपला अनुभव आम्हाला सांगा", "Tell us your story", "अपना अनुभव हमें बताएं")}
         </h2>
-        <p className="mt-3 text-base leading-relaxed text-[#0F1F10]/70">
+        <p className="mt-3 text-base leading-relaxed text-[#071A24]/70">
           {L(
             "ए एन फिश वर्ल्डची मासोळी आपल्या घरी कशी वाटली? आपला अनुभव पाठवा — आपल्या परवानगीनेच तो इथे प्रसिद्ध करू.",
             "How did AN Fish World's fish taste at your home? Send us your experience — we'll publish it here only with your permission.",
@@ -76,7 +76,7 @@ export default async function CustomerStoriesPage({
             <MessageSquare className="size-4" />
             {L("अनुभव पाठवा", "Share your story", "अनुभव भेजें")}
           </Link>
-          <a href={PLACEHOLDERS.INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[#0F1F10]/15 bg-white px-6 text-sm font-bold text-[#0F1F10] transition-colors hover:border-[#0A9AD9]">
+          <a href={PLACEHOLDERS.INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[#071A24]/15 bg-white px-6 text-sm font-bold text-[#071A24] transition-colors hover:border-[#0A9AD9]">
             {L("इन्स्टाग्रामवर पहा", "See us on Instagram", "इंस्टाग्राम पर देखें")} · {PLACEHOLDERS.INSTAGRAM_HANDLE}
           </a>
         </div>

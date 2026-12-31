@@ -39,7 +39,7 @@ export function StoreOutpostSection() {
     <section
       id="karad-store"
       aria-label="Karad Store and Visiting Hours"
-      className="py-24 sm:py-32 px-4 sm:px-6 lg:px-12 bg-white text-[#071A24] relative selection:bg-[#0B9DD8] overflow-hidden border-t border-[#071A24]/08"
+      className="py-24 sm:py-32 px-4 sm:px-6 lg:px-12 bg-white text-[#071A24] relative selection:bg-[#0B9DD8] overflow-hidden border-t border-[#071A24]/8"
     >
       <div className="max-w-7xl mx-auto space-y-12 sm:space-y-16 relative z-10">
         {/* Section Header */}

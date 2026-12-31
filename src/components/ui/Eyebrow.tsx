@@ -24,7 +24,7 @@ export function Eyebrow({
 }: EyebrowProps) {
   const variantStyles = {
     blue: "bg-[#EBF8FF] text-[#0A9AD9] border-[#0A9AD9]/20",
-    neutral: "bg-[#F5F4F2] text-[#0F1F10] border-[#0F1F10]/10",
+    neutral: "bg-[#F5F4F2] text-[#071A24] border-[#071A24]/10",
     dark: "bg-white/10 text-white border-white/15",
   };
 

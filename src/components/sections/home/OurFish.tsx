@@ -60,7 +60,7 @@ export function OurFish() {
           </div>
 
           <h2
-            className={`text-3xl sm:text-5xl lg:text-6xl font-bold text-[#0F1F10] tracking-[-0.04em] leading-[1.02] ${
+            className={`text-3xl sm:text-5xl lg:text-6xl font-bold text-[#071A24] tracking-[-0.04em] leading-[1.02] ${
               isMarathi ? "font-marathi-display" : "font-latin-display"
             }`}
           >
@@ -68,7 +68,7 @@ export function OurFish() {
           </h2>
 
           <p
-            className={`text-base sm:text-xl text-[#0F1F10]/70 leading-relaxed ${
+            className={`text-base sm:text-xl text-[#071A24]/70 leading-relaxed ${
               isMarathi ? "font-marathi-body" : "font-sans"
             }`}
           >
@@ -83,9 +83,9 @@ export function OurFish() {
           {/* Card 1: For Your Family */}
           <Link
             href="/catch"
-            className="our-fish-card group relative rounded-3xl overflow-hidden bg-white border border-[#0F1F10]/10 hover:border-[#0A9AD9] shadow-lg hover:shadow-2xl transition-all duration-300 flex flex-col justify-between"
+            className="our-fish-card group relative rounded-3xl overflow-hidden bg-white border border-[#071A24]/10 hover:border-[#0A9AD9] shadow-lg hover:shadow-2xl transition-all duration-300 flex flex-col justify-between"
           >
-            <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0F1F10]">
+            <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#071A24]">
               <Image
                 src="/media/family-dinner.jpg"
                 alt="Fresh fish for your family dinner"
@@ -104,14 +104,14 @@ export function OurFish() {
             <div className="p-8 flex flex-col justify-between flex-grow space-y-4">
               <div>
                 <h3
-                  className={`text-2xl sm:text-3xl font-bold text-[#0F1F10] group-hover:text-[#0A9AD9] transition-colors leading-tight ${
+                  className={`text-2xl sm:text-3xl font-bold text-[#071A24] group-hover:text-[#0A9AD9] transition-colors leading-tight ${
                     isMarathi ? "font-marathi-display" : "font-latin-display"
                   }`}
                 >
                   {isMarathi ? "तुमच्या जवळच्या दालनात दररोज ताजी आवक" : "Fresh at Your Nearest Counter"}
                 </h3>
                 <p
-                  className={`mt-2 text-sm sm:text-base text-[#0F1F10]/70 leading-relaxed ${
+                  className={`mt-2 text-sm sm:text-base text-[#071A24]/70 leading-relaxed ${
                     isMarathi ? "font-marathi-body" : "font-sans"
                   }`}
                 >
@@ -121,7 +121,7 @@ export function OurFish() {
                 </p>
               </div>
 
-              <div className="pt-4 border-t border-[#0F1F10]/10 flex items-center justify-between text-xs font-mono-accent font-bold text-[#0A9AD9] uppercase tracking-wider">
+              <div className="pt-4 border-t border-[#071A24]/10 flex items-center justify-between text-xs font-mono-accent font-bold text-[#0A9AD9] uppercase tracking-wider">
                 <span>{isMarathi ? "आजची आवक पहा" : "Explore Family Catch"}</span>
                 <div className="w-8 h-8 rounded-full bg-[#EBF8FF] flex items-center justify-center group-hover:bg-[#0A9AD9] group-hover:text-white transition-colors">
                   <ArrowUpRight className="w-4 h-4" />
@@ -133,9 +133,9 @@ export function OurFish() {
           {/* Card 2: For Your Business */}
           <Link
             href="/wholesale"
-            className="our-fish-card group relative rounded-3xl overflow-hidden bg-white border border-[#0F1F10]/10 hover:border-[#0A9AD9] shadow-lg hover:shadow-2xl transition-all duration-300 flex flex-col justify-between"
+            className="our-fish-card group relative rounded-3xl overflow-hidden bg-white border border-[#071A24]/10 hover:border-[#0A9AD9] shadow-lg hover:shadow-2xl transition-all duration-300 flex flex-col justify-between"
           >
-            <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0F1F10]">
+            <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#071A24]">
               <Image
                 src="/media/b2b-chef.jpg"
                 alt="Reliable seafood supply for restaurants"
@@ -154,14 +154,14 @@ export function OurFish() {
             <div className="p-8 flex flex-col justify-between flex-grow space-y-4">
               <div>
                 <h3
-                  className={`text-2xl sm:text-3xl font-bold text-[#0F1F10] group-hover:text-[#0A9AD9] transition-colors leading-tight ${
+                  className={`text-2xl sm:text-3xl font-bold text-[#071A24] group-hover:text-[#0A9AD9] transition-colors leading-tight ${
                     isMarathi ? "font-marathi-display" : "font-latin-display"
                   }`}
                 >
                   {isMarathi ? "व्यस्त किचनसाठी खात्रीशीर व नियमित घाऊक पुरवठा" : "Reliable Supply for Busy Kitchens"}
                 </h3>
                 <p
-                  className={`mt-2 text-sm sm:text-base text-[#0F1F10]/70 leading-relaxed ${
+                  className={`mt-2 text-sm sm:text-base text-[#071A24]/70 leading-relaxed ${
                     isMarathi ? "font-marathi-body" : "font-sans"
                   }`}
                 >
@@ -171,7 +171,7 @@ export function OurFish() {
                 </p>
               </div>
 
-              <div className="pt-4 border-t border-[#0F1F10]/10 flex items-center justify-between text-xs font-mono-accent font-bold text-[#0A9AD9] uppercase tracking-wider">
+              <div className="pt-4 border-t border-[#071A24]/10 flex items-center justify-between text-xs font-mono-accent font-bold text-[#0A9AD9] uppercase tracking-wider">
                 <span>{isMarathi ? "घाऊक दरपत्रक पहा" : "Wholesale Partnerships"}</span>
                 <div className="w-8 h-8 rounded-full bg-[#EBF8FF] flex items-center justify-center group-hover:bg-[#0A9AD9] group-hover:text-white transition-colors">
                   <ArrowUpRight className="w-4 h-4" />

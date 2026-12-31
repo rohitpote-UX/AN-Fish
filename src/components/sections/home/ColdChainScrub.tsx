@@ -77,7 +77,7 @@ export function ColdChainScrub() {
       ref={pinContainerRef}
       id="cold-chain"
       aria-label="The Science of Freshness"
-      className="relative min-h-screen bg-[#F5F4F2] py-24 sm:py-32 px-4 sm:px-6 lg:px-12 flex flex-col justify-center border-y border-[#0F1F10]/08 overflow-hidden select-none"
+      className="relative min-h-screen bg-[#F5F4F2] py-24 sm:py-32 px-4 sm:px-6 lg:px-12 flex flex-col justify-center border-y border-[#071A24]/8 overflow-hidden select-none"
     >
       <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
         {/* Left Column (6 cols): Pinned swapping narrative cards */}
@@ -92,7 +92,7 @@ export function ColdChainScrub() {
             </div>
 
             <h2
-              className={`text-3xl sm:text-5xl font-bold text-[#0F1F10] tracking-[-0.04em] leading-[1.05] ${
+              className={`text-3xl sm:text-5xl font-bold text-[#071A24] tracking-[-0.04em] leading-[1.05] ${
                 isMarathi ? "font-marathi-display" : "font-latin-display"
               }`}
             >
@@ -102,7 +102,7 @@ export function ColdChainScrub() {
             </h2>
 
             <p
-              className={`text-base text-[#0F1F10]/70 leading-relaxed max-w-lg ${
+              className={`text-base text-[#071A24]/70 leading-relaxed max-w-lg ${
                 isMarathi ? "font-marathi-body" : "font-sans"
               }`}
             >
@@ -112,10 +112,10 @@ export function ColdChainScrub() {
             </p>
 
             <div className="flex items-center gap-3 pt-2">
-              <span className="px-3.5 py-1.5 rounded-lg bg-white border border-[#0F1F10]/10 text-xs font-mono-accent font-bold text-[#0F1F10]">
+              <span className="px-3.5 py-1.5 rounded-lg bg-white border border-[#071A24]/10 text-xs font-mono-accent font-bold text-[#071A24]">
                 ०.०°C CONSTANT
               </span>
-              <span className="px-3.5 py-1.5 rounded-lg bg-white border border-[#0F1F10]/10 text-xs font-mono-accent font-bold text-[#0A9AD9]">
+              <span className="px-3.5 py-1.5 rounded-lg bg-white border border-[#071A24]/10 text-xs font-mono-accent font-bold text-[#0A9AD9]">
                 UNDER 6 HOURS
               </span>
             </div>
@@ -131,7 +131,7 @@ export function ColdChainScrub() {
             </div>
 
             <h2
-              className={`text-3xl sm:text-5xl font-bold text-[#0F1F10] tracking-[-0.04em] leading-[1.05] ${
+              className={`text-3xl sm:text-5xl font-bold text-[#071A24] tracking-[-0.04em] leading-[1.05] ${
                 isMarathi ? "font-marathi-display" : "font-latin-display"
               }`}
             >
@@ -141,7 +141,7 @@ export function ColdChainScrub() {
             </h2>
 
             <p
-              className={`text-base text-[#0F1F10]/70 leading-relaxed max-w-lg ${
+              className={`text-base text-[#071A24]/70 leading-relaxed max-w-lg ${
                 isMarathi ? "font-marathi-body" : "font-sans"
               }`}
             >
@@ -151,10 +151,10 @@ export function ColdChainScrub() {
             </p>
 
             <div className="flex items-center gap-3 pt-2">
-              <span className="px-3.5 py-1.5 rounded-lg bg-white border border-[#0F1F10]/10 text-xs font-mono-accent font-bold text-[#0F1F10]">
+              <span className="px-3.5 py-1.5 rounded-lg bg-white border border-[#071A24]/10 text-xs font-mono-accent font-bold text-[#071A24]">
                 RO FILTERED WASH
               </span>
-              <span className="px-3.5 py-1.5 rounded-lg bg-white border border-[#0F1F10]/10 text-xs font-mono-accent font-bold text-[#0A9AD9]">
+              <span className="px-3.5 py-1.5 rounded-lg bg-white border border-[#071A24]/10 text-xs font-mono-accent font-bold text-[#0A9AD9]">
                 ZERO FORMALIN
               </span>
             </div>
@@ -163,17 +163,17 @@ export function ColdChainScrub() {
 
         {/* Right Column (6 cols): Visual Telemetry Card & Ice Slurry Gauge */}
         <div className="lg:col-span-6 flex flex-col justify-center">
-          <div className="p-8 sm:p-10 rounded-3xl bg-white border border-[#0F1F10]/08 shadow-xl space-y-6 text-left relative overflow-hidden">
+          <div className="p-8 sm:p-10 rounded-3xl bg-white border border-[#071A24]/8 shadow-xl space-y-6 text-left relative overflow-hidden">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-[#EBF8FF] flex items-center justify-center text-[#0A9AD9]">
                   <ThermometerSnowflake className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-xs font-mono-accent uppercase tracking-wider text-[#0F1F10]/60">
+                  <div className="text-xs font-mono-accent uppercase tracking-wider text-[#071A24]/60">
                     {isMarathi ? "रिअल-टाइम तापमान नियंत्रण" : "COLD CHAIN TELEMETRY"}
                   </div>
-                  <div className="text-sm font-bold text-[#0F1F10]">
+                  <div className="text-sm font-bold text-[#071A24]">
                     {isMarathi ? "किनारपट्टी ते कराड व्हॅन ट्रान्झिट" : "Coast-to-Karad Transit"}
                   </div>
                 </div>
@@ -186,7 +186,7 @@ export function ColdChainScrub() {
 
             {/* Visual Progress Bar */}
             <div className="space-y-2">
-              <div className="flex justify-between text-xs font-mono-accent text-[#0F1F10]/60 font-semibold">
+              <div className="flex justify-between text-xs font-mono-accent text-[#071A24]/60 font-semibold">
                 <span>रत्नागिरी / मालवण बंदर</span>
                 <span>कराड स्टोअर</span>
               </div>
@@ -201,19 +201,19 @@ export function ColdChainScrub() {
 
             {/* Checklist */}
             <div className="grid grid-cols-2 gap-3 pt-2">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#0F1F10]/80">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#071A24]/80">
                 <CheckCircle2 className="w-4 h-4 text-[#0A9AD9] shrink-0" />
                 <span>पहाटे ४:०० AM निवड</span>
               </div>
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#0F1F10]/80">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#071A24]/80">
                 <CheckCircle2 className="w-4 h-4 text-[#0A9AD9] shrink-0" />
                 <span>सब-झिरो स्लरी</span>
               </div>
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#0F1F10]/80">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#071A24]/80">
                 <CheckCircle2 className="w-4 h-4 text-[#0A9AD9] shrink-0" />
                 <span>१००% रसायनमुक्त</span>
               </div>
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#0F1F10]/80">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#071A24]/80">
                 <CheckCircle2 className="w-4 h-4 text-[#0A9AD9] shrink-0" />
                 <span>घरपोच डिलिव्हरी</span>
               </div>

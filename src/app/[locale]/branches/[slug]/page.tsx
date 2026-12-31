@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { BRANCHES_LIST } from "@/data/branches";
+import { MASALAS } from "@/data/masalas";
+import { shortBranchName } from "@/components/sections/branches/BranchDetailCard";
 import { PLACEHOLDERS } from "@/data/placeholders";
 import {
   MapPin,
@@ -18,13 +20,11 @@ import {
   Truck,
   Fish,
   Flame,
-  Heart,
   Anchor,
   Crown,
   Store,
   PackageCheck,
   Droplets,
-  Check,
   ShieldCheck,
 } from "lucide-react";
 
@@ -223,34 +223,6 @@ export default async function BranchDetailPage({
     },
   ];
 
-  // In-Store Masala / Spices Counter
-  const masalaItems = [
-    {
-      id: "fry-masala",
-      nameMr: "ए एन फिश स्पेशल फ्राय मसाला",
-      nameEn: "AN Fish Special Fry Masala",
-      weight: "100 g",
-      descMr: "तवा व रवा फ्रायसाठी खास तयार केलेला अस्सल मालवणी व कोल्हापुरी पद्धतीचा खमंग मसाला. लिंबू पिळून लगेच लावा!",
-      descEn: "Artisanal blend of coastal spices crafted specifically for crisp rawa and tawa fish fry.",
-    },
-    {
-      id: "curry-masala",
-      nameMr: "ए एन अस्सल मालवणी कालवण मसाला",
-      nameEn: "AN Authentic Malvani Curry Masala",
-      weight: "100 g",
-      descMr: "पारंपरिक भाजलेल्या मसाल्यांची अप्रतिम चव. माशांच्या काळ्या व तांबड्या कालवणासाठी खास घरगुती फॉर्म्युला.",
-      descEn: "Slow-roasted traditional spice blend for rich, aromatic coastal fish curry.",
-    },
-    {
-      id: "agri-masala",
-      nameMr: "ए एन आगरी-कोळी स्पेशल मसाला",
-      nameEn: "AN Agri-Koli Special Masala",
-      weight: "100 g",
-      descMr: "झणझणीत तिखट आणि अस्सल सागरी खमंगपणा. कोळंबी, सुके बोंबील आणि माशांच्या सुक्यासाठी परिपूर्ण.",
-      descEn: "Fiery, authentic coastal fisherman masala blend for authentic seafood gravies.",
-    },
-  ];
-
   const t = (mr: string, en: string, hi?: string) => (isMarathi ? mr : isHindi ? hi ?? mr : en);
   const isMr = isMarathi || isHindi;
   const name = isMr ? branch.nameMr : branch.nameEn;
@@ -313,15 +285,6 @@ export default async function BranchDetailPage({
     },
   ];
 
-  const healthPoints = [
-    t("मासे खाल्ल्याने शरीरास लोह, जस्त आणि आयोडीन सारखी अत्यंत आवश्यक खनिजे मिळतात.", "Fish provides essential minerals such as iron, zinc and iodine.", "मछली खाने से शरीर को आयरन, ज़िंक और आयोडीन जैसे आवश्यक खनिज मिलते हैं।"),
-    t("रक्तदाब व शरीरातील कोलेस्टेरॉल नियंत्रणात राहण्यास खूप मदत होते.", "Helps keep blood pressure and cholesterol in check.", "रक्तचाप व कोलेस्ट्रॉल नियंत्रण में रखने में बहुत मदद मिलती है।"),
-    t("सांधेदुखी व संधिवातावर माशांचे तेल (Fish Oil) अत्यंत उपयुक्त ठरते.", "Fish oil is useful for joint pain and arthritis.", "जोड़ों के दर्द व गठिया में मछली का तेल (Fish Oil) बहुत उपयोगी है।"),
-    t("लहान मुलांच्या मेंदूचा विकास चांगला होतो व स्मरणशक्ती वाढते.", "Supports children's brain development and memory.", "बच्चों के मस्तिष्क का विकास अच्छा होता है व याददाश्त बढ़ती है।"),
-    t("त्वचा व केसांशी संबंधित समस्यांवर रावस व सुरमई माशांचा मोठा फायदा होतो.", "Rawas and surmai are beneficial for skin and hair health.", "त्वचा व बालों की समस्याओं में रावस व सुरमई मछली का बड़ा फायदा होता है।"),
-    t("माशांतील व्हिटॅमिन 'अ' मुळे डोळ्यांचे आरोग्य व दृष्टी तेज सुधारते.", "Vitamin A in fish improves eye health and vision.", "मछली में मौजूद विटामिन 'ए' से आंखों की सेहत व नज़र सुधरती है।"),
-  ];
-
   const imgFor = (src: string) => (/(pomfret|surmai|prawns|rawas)-free\.webp$/.test(src) ? src.replace("-free.webp", "-large.webp") : src);
   const storeCount = BRANCHES_LIST.filter((b) => b.type !== "port").length;
   const storeCountTxt = isMr ? storeCount.toLocaleString("mr-IN") : String(storeCount);
@@ -344,12 +307,12 @@ export default async function BranchDetailPage({
 
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-12">
           {/* breadcrumb */}
-          <nav aria-label="Breadcrumb" className="mb-8 flex flex-wrap items-center gap-1.5 text-sm text-white/65">
-            <Link href={`/${locale}`} className="transition-colors hover:text-white">
+          <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-1.5 text-sm text-white/65">
+            <Link href={`/${locale}`} className="inline-flex items-center transition-colors hover:text-white">
               {t("मुख्यपृष्ठ", "Home", "होम")}
             </Link>
             <ChevronRight className="size-4 text-white/35" />
-            <Link href={`/${locale}#franchise-map`} className="transition-colors hover:text-white">
+            <Link href={`/${locale}/branches`} className="inline-flex items-center transition-colors hover:text-white">
               {t("आमची दालने", "Our Locations", "हमारी शाखाएं")}
             </Link>
             <ChevronRight className="size-4 text-white/35" />
@@ -377,7 +340,7 @@ export default async function BranchDetailPage({
               </div>
 
               <h1 className="mt-5 font-marathi-display text-[clamp(2rem,4.4vw,3.6rem)] font-extrabold leading-[1.12] tracking-tight">
-                {name}
+                {shortBranchName(name)}
               </h1>
               <p className="mt-4 max-w-2xl font-marathi-body text-lg leading-relaxed text-[#7DD3FC]">
                 {isMr ? branch.taglineMr : branch.taglineEn}
@@ -438,7 +401,8 @@ export default async function BranchDetailPage({
                   fill
                   priority
                   sizes="(max-width: 1024px) 100vw, 520px"
-                  className="object-cover"
+                  // gallery thumbnails are 16:9 video frames with black bars baked in: zoom past them
+                  className={(branch.image || "/media/gallery/").startsWith("/media/gallery/") ? "scale-[1.37] object-cover" : "object-cover"}
                 />
                 <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#071C2C]/70 via-transparent to-transparent" />
                 <div className="absolute inset-x-4 bottom-4 flex items-start gap-3 rounded-2xl border border-white/15 bg-[#071C2C]/80 p-3.5 backdrop-blur-md">
@@ -655,50 +619,33 @@ export default async function BranchDetailPage({
                 {t("दालनात खरेदीसाठी उपलब्ध", "Available in store", "स्टोर में उपलब्ध")}
               </p>
               <h2 id="spice-title" className="mt-3 font-marathi-display text-3xl font-extrabold leading-tight sm:text-4xl">
-                {t("ए एन फिश स्पेशल मसाले", "AN Fish Special Masalas", "ए एन फिश स्पेशल मसाले")}
+                {t("मासळीसाठी खास मसाले", "Masalas made for fish", "मछली के लिए खास मसाले")}
               </h2>
             </div>
-            <p className="font-marathi-body text-sm text-[#071C2C]/60">{t("दालनात उपलब्ध", "Available at the store", "शाखा में उपलब्ध")}</p>
+            <Link href={`/${locale}/catch#masale`} className="inline-flex items-center gap-2 text-[0.9375rem] font-bold text-[#B45309] transition-colors hover:text-[#071C2C]">
+              {t(`सर्व ${MASALAS.length.toLocaleString("mr-IN")} मसाले पहा`, `See all ${MASALAS.length} masalas`, `सभी ${MASALAS.length.toLocaleString("mr-IN")} मसाले देखें`)}
+              <ArrowRight className="size-4" />
+            </Link>
           </div>
 
-          <ul className="grid grid-cols-1 gap-5 md:grid-cols-3">
-            {masalaItems.map((m) => (
-              <li key={m.id} className="flex flex-col rounded-3xl bg-white p-6 ring-1 ring-[#071C2C]/10 transition-all hover:-translate-y-1 hover:ring-[#F59E0B]/50 hover:shadow-[0_22px_44px_-24px_rgba(7,28,44,0.35)]">
-                <div className="flex items-center justify-between">
-                  <span className="rounded-full bg-[#F59E0B]/15 px-3 py-1 text-[0.8125rem] font-bold text-[#92400E]">{m.weight}</span>
-                </div>
-                <h3 className="mt-4 font-marathi-display text-lg font-bold leading-snug">{isMr ? m.nameMr : m.nameEn}</h3>
-                <p className="mt-2 flex-1 font-marathi-body text-[0.875rem] leading-relaxed text-[#071C2C]/70">{isMr ? m.descMr : m.descEn}</p>
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
+            {MASALAS.slice(0, 6).map((m) => (
+              <li key={m.slug}>
+                <Link
+                  href={`/${locale}/catch#masale`}
+                  className="group flex h-full flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-[#071C2C]/8 transition-all hover:ring-[#F59E0B]/60 hover:shadow-[0_22px_44px_-24px_rgba(7,28,44,0.35)] motion-safe:hover:-translate-y-1"
+                >
+                  <span className="relative block aspect-[4/5] w-full overflow-hidden bg-[#FFF8EF]">
+                    <Image src={`/media/masala/${m.slug}.webp`} alt={isMr ? m.name.mr : m.name.en} fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 190px" className="object-contain p-2.5 transition-transform duration-500 motion-safe:group-hover:scale-105" />
+                  </span>
+                  <span className="flex flex-1 flex-col justify-between gap-1 p-3">
+                    <span className="font-marathi-display text-[0.9375rem] font-bold leading-snug">{t(m.name.mr, m.name.en, m.name.hi)}</span>
+                    <span className="text-[0.8125rem] text-[#071C2C]/60">{m.weight} · MRP ₹{m.mrp}</span>
+                  </span>
+                </Link>
               </li>
             ))}
           </ul>
-        </section>
-
-        {/* ============================ HEALTH ============================ */}
-        <section className="mt-16 rounded-3xl bg-white p-7 ring-1 ring-[#071C2C]/10 sm:p-10 lg:mt-20" aria-labelledby="health-title">
-          <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-12">
-            <div>
-              <span className="grid size-12 place-items-center rounded-xl bg-rose-50 text-rose-500">
-                <Heart className="size-6 fill-current" />
-              </span>
-              <h2 id="health-title" className="mt-5 font-marathi-display text-2xl font-extrabold leading-snug sm:text-3xl">
-                {t("मासे खाण्याचे आरोग्यदायी फायदे", "Health benefits of eating fish", "मछली खाने के स्वास्थ्यवर्धक फायदे")}
-              </h2>
-              <p className="mt-3 font-marathi-body text-sm leading-relaxed text-[#071C2C]/60">
-                {t("आमच्या कराड मुख्य केंद्रातील दर्शनी फलकावरील आरोग्याची महत्त्वाची सूत्रे.", "Key health points from the guidance board at our Karad flagship store.", "हमारे कराड मुख्य केंद्र के बोर्ड पर बताए गए स्वास्थ्य के महत्वपूर्ण सूत्र।")}
-              </p>
-            </div>
-            <ul className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
-              {healthPoints.map((h) => (
-                <li key={h} className="flex items-start gap-3">
-                  <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-emerald-50 text-emerald-600">
-                    <Check className="size-3.5" strokeWidth={3} />
-                  </span>
-                  <span className="font-marathi-body text-[0.9375rem] leading-relaxed text-[#071C2C]/80">{h}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
         </section>
 
         {/* ============================ OTHER OUTLETS ============================ */}
@@ -729,7 +676,7 @@ export default async function BranchDetailPage({
                     {o.type === "hq" ? t("मुख्य दालन", "Flagship", "मुख्य शाखा") : o.type === "port" ? t("बंदर केंद्र", "Port intake", "बंदरगाह केंद्र") : t("अधिकृत दालन", "Authorized store", "अधिकृत शाखा")}
                   </span>
                   <h3 className="mt-1.5 font-marathi-display text-base font-bold leading-snug transition-colors group-hover:text-[#0A9AD9]">
-                    {isMr ? o.nameMr : o.nameEn}
+                    {shortBranchName(isMr ? o.nameMr : o.nameEn)}
                   </h3>
                   <p className="mt-2 line-clamp-2 flex-1 font-marathi-body text-[0.875rem] leading-relaxed text-[#071C2C]/65">{isMr ? o.addressMr : o.addressEn}</p>
                   <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[#071C2C]/70 transition-colors group-hover:text-[#0A9AD9]">

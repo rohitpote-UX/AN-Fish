@@ -44,13 +44,13 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         "bg-[#0A9AD9] hover:bg-[#063A63] text-white hover:-translate-y-0.5 shadow-sm hover:shadow-[0_4px_20px_rgba(10,154,217,0.40)] border border-transparent",
       // Secondary Outline: Thin 1px border, dark pine text, clean white/bone background
       secondary:
-        "bg-white hover:bg-[#F5F4F2] text-[#0F1F10] border border-[#0F1F10]/15 hover:border-[#0A9AD9] hover:-translate-y-0.5 shadow-sm hover:shadow-sm",
+        "bg-white hover:bg-[#F5F4F2] text-[#071A24] border border-[#071A24]/15 hover:border-[#0A9AD9] hover:-translate-y-0.5 shadow-sm hover:shadow-sm",
       // Outline Dark Mode / High Contrast: For dark backgrounds
       outline:
-        "bg-white/5 hover:bg-white text-white hover:text-[#0F1F10] border border-white/20 hover:border-white hover:-translate-y-0.5 backdrop-blur-sm",
+        "bg-white/5 hover:bg-white text-white hover:text-[#071A24] border border-white/20 hover:border-white hover:-translate-y-0.5 backdrop-blur-sm",
       // Ghost: Minimal text button with hover highlight
       ghost:
-        "text-[#0F1F10] hover:text-[#0A9AD9] hover:bg-[#F5F4F2] border border-transparent",
+        "text-[#071A24] hover:text-[#0A9AD9] hover:bg-[#F5F4F2] border border-transparent",
     };
 
     const radiusClasses = {

@@ -66,7 +66,7 @@ export function VisionBlock() {
           </div>
 
           <h2
-            className={`text-3xl sm:text-5xl lg:text-6xl font-bold text-[#0F1F10] tracking-[-0.04em] leading-[1.02] ${
+            className={`text-3xl sm:text-5xl lg:text-6xl font-bold text-[#071A24] tracking-[-0.04em] leading-[1.02] ${
               isMarathi ? "font-marathi-display" : "font-latin-display"
             }`}
           >
@@ -76,7 +76,7 @@ export function VisionBlock() {
           </h2>
 
           <p
-            className={`text-lg sm:text-2xl text-[#0F1F10]/70 font-medium leading-relaxed ${
+            className={`text-lg sm:text-2xl text-[#071A24]/70 font-medium leading-relaxed ${
               isMarathi ? "font-marathi-body" : "font-sans"
             }`}
           >
@@ -89,7 +89,7 @@ export function VisionBlock() {
         {/* Very Large Landscape Photo of Real Counter with Reference Image-Reveal */}
         <div
           ref={imageContainerRef}
-          className="relative w-full aspect-[16/9] sm:aspect-[21/9] rounded-3xl overflow-hidden shadow-2xl border border-[#0F1F10]/10 bg-[#0F1F10]"
+          className="relative w-full aspect-[16/9] sm:aspect-[21/9] rounded-3xl overflow-hidden shadow-2xl border border-[#071A24]/10 bg-[#071A24]"
         >
           <Image
             src="/media/counter-landscape.jpg"
@@ -125,7 +125,7 @@ export function VisionBlock() {
           </div>
 
           <blockquote
-            className={`text-2xl sm:text-4xl lg:text-5xl font-black text-[#0F1F10] tracking-tight leading-tight ${
+            className={`text-2xl sm:text-4xl lg:text-5xl font-black text-[#071A24] tracking-tight leading-tight ${
               isMarathi ? "font-marathi-display" : "font-latin-display"
             }`}
           >
@@ -134,7 +134,7 @@ export function VisionBlock() {
 
           {/* Paragraph [C]: 2-3 lines about trust and community, no unverified claims */}
           <p
-            className={`text-base sm:text-lg text-[#0F1F10]/75 max-w-2xl mx-auto leading-relaxed ${
+            className={`text-base sm:text-lg text-[#071A24]/75 max-w-2xl mx-auto leading-relaxed ${
               isMarathi ? "font-marathi-body" : "font-sans"
             }`}
           >
@@ -145,7 +145,7 @@ export function VisionBlock() {
 
           {/* Owner & Founder Badge */}
           <div className="pt-2 flex items-center justify-center">
-            <div className="inline-flex items-center gap-3 px-4 py-2.5 rounded-full bg-[#F5F4EF] border border-[#0F1F10]/10 shadow-xs">
+            <div className="inline-flex items-center gap-3 px-4 py-2.5 rounded-full bg-[#F5F4EF] border border-[#071A24]/10 shadow-xs">
               <div className="relative w-11 h-11 rounded-full overflow-hidden border-2 border-[#0A9AD9] shadow-xs shrink-0">
                 <Image
                   src="/media/founder-owner-square.webp"
@@ -156,7 +156,7 @@ export function VisionBlock() {
                 />
               </div>
               <div className="text-left leading-tight">
-                <span className="text-xs font-bold text-[#0F1F10] block">
+                <span className="text-xs font-bold text-[#071A24] block">
                   {isMarathi ? "अमीर नदाफ" : "Ameer Nadaf"}
                 </span>
                 <span className="text-[10px] font-mono-accent text-[#0A9AD9] font-bold block mt-0.5">

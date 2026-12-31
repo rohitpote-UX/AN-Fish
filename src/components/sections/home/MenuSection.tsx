@@ -84,7 +84,7 @@ export function MenuSection() {
   return (
     <section
       id="menu"
-      className="relative py-12 lg:py-16 bg-[#F8FAFC] text-[#071A24] overflow-hidden scroll-mt-20 border-b border-[#071A24]/08"
+      className="relative py-12 lg:py-16 bg-[#F8FAFC] text-[#071A24] overflow-hidden scroll-mt-20 border-b border-[#071A24]/8"
       aria-label="Fresh Fish Menu and Catalog"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
@@ -184,7 +184,7 @@ export function MenuSection() {
                   </div>
 
                   {/* Available Cuts */}
-                  <div className="mt-3 hidden border-t border-[#071A24]/08 pt-3 sm:block">
+                  <div className="mt-3 hidden border-t border-[#071A24]/8 pt-3 sm:block">
                     <span className="text-[0.68rem] uppercase font-bold text-[#071A24]/50 block mb-1.5">
                       {isMarathi ? "उपलब्ध कटिंग पद्धती:" : isHindi ? "उपलब्ध कटिंग प्रकार:" : "Available Cuts:"}
                     </span>
@@ -202,7 +202,7 @@ export function MenuSection() {
                 </div>
 
                 {/* Bottom Action Area: Pricing + 1-Click Order Button */}
-                <div className="mt-2.5 flex flex-col gap-2 pt-1 sm:mt-6 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:border-t sm:border-[#071A24]/08 sm:pt-4">
+                <div className="mt-2.5 flex flex-col gap-2 pt-1 sm:mt-6 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:border-t sm:border-[#071A24]/8 sm:pt-4">
                   <div>
                     <span className="block text-[0.68rem] text-[#071A24]/50 font-semibold uppercase">
                       {isMarathi ? "दैनिक दर" : isHindi ? "दैनिक भाव" : "Daily Rate"}

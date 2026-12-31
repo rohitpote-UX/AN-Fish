@@ -22,7 +22,7 @@ export function LinkUnderline({
   ...props
 }: LinkUnderlineProps) {
   const commonClasses = cn(
-    "relative inline-flex items-center text-sm font-medium tracking-tight text-[#0F1F10] hover:text-[#0A9AD9] transition-colors duration-200 group py-0.5",
+    "relative inline-flex items-center text-sm font-medium tracking-tight text-[#071A24] hover:text-[#0A9AD9] transition-colors duration-200 group py-0.5",
     active && "text-[#0A9AD9]",
     className
   );

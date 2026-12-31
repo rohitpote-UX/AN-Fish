@@ -21,7 +21,7 @@ export function Ticker() {
   return (
     <section
       aria-label="Brand Philosophy Marquee"
-      className="relative w-full py-6 sm:py-8 bg-[#0F1F10] text-white border-y border-white/10 overflow-hidden select-none"
+      className="relative w-full py-6 sm:py-8 bg-[#071A24] text-white border-y border-white/10 overflow-hidden select-none"
     >
       <div className="flex w-max shrink-0 items-center gap-10 sm:gap-14 animate-marquee hover:[animation-play-state:paused] cursor-grab">
         {repeated.map((item, idx) => {

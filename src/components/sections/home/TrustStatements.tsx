@@ -100,7 +100,7 @@ export function TrustStatements() {
 
         {/* H2 */}
         <h2
-          className={`text-3xl sm:text-5xl lg:text-6xl font-bold text-[#0F1F10] tracking-[-0.04em] leading-[1.02] ${
+          className={`text-3xl sm:text-5xl lg:text-6xl font-bold text-[#071A24] tracking-[-0.04em] leading-[1.02] ${
             isMarathi ? "font-marathi-display" : "font-latin-display"
           }`}
         >
@@ -111,7 +111,7 @@ export function TrustStatements() {
 
         {/* Sub [C] */}
         <p
-          className={`text-lg sm:text-2xl text-[#0F1F10]/70 font-medium ${
+          className={`text-lg sm:text-2xl text-[#071A24]/70 font-medium ${
             isMarathi ? "font-marathi-body" : "font-sans"
           }`}
         >
@@ -128,24 +128,24 @@ export function TrustStatements() {
           return (
             <div
               key={item.num}
-              className="trust-statement-row p-6 sm:p-8 rounded-3xl bg-[#F5F4F2] border border-[#0F1F10]/08 transition-all duration-300 opacity-40 flex flex-col md:flex-row md:items-center justify-between gap-6"
+              className="trust-statement-row p-6 sm:p-8 rounded-3xl bg-[#F5F4F2] border border-[#071A24]/8 transition-all duration-300 opacity-40 flex flex-col md:flex-row md:items-center justify-between gap-6"
             >
               <div className="flex items-start sm:items-center gap-4 sm:gap-6">
                 {/* Number Badge */}
-                <span className="trust-number-badge font-mono-accent text-2xl sm:text-3xl font-black text-[#0F1F10]/40 transition-colors duration-300 shrink-0">
+                <span className="trust-number-badge font-mono-accent text-2xl sm:text-3xl font-black text-[#071A24]/40 transition-colors duration-300 shrink-0">
                   {item.num}
                 </span>
 
                 <div>
                   <h3
-                    className={`text-xl sm:text-2xl md:text-3xl font-bold text-[#0F1F10] leading-snug tracking-tight ${
+                    className={`text-xl sm:text-2xl md:text-3xl font-bold text-[#071A24] leading-snug tracking-tight ${
                       isMarathi ? "font-marathi-display" : "font-latin-display"
                     }`}
                   >
                     &ldquo;{isMarathi ? item.statementMr : item.statementEn}&rdquo;
                   </h3>
                   <p
-                    className={`text-xs sm:text-sm text-[#0F1F10]/70 mt-1.5 leading-relaxed max-w-xl ${
+                    className={`text-xs sm:text-sm text-[#071A24]/70 mt-1.5 leading-relaxed max-w-xl ${
                       isMarathi ? "font-marathi-body" : "font-sans"
                     }`}
                   >
@@ -154,7 +154,7 @@ export function TrustStatements() {
                 </div>
               </div>
 
-              <div className="w-12 h-12 rounded-2xl bg-white border border-[#0F1F10]/10 flex items-center justify-center text-[#0A9AD9] shrink-0 self-end md:self-center shadow-xs">
+              <div className="w-12 h-12 rounded-2xl bg-white border border-[#071A24]/10 flex items-center justify-center text-[#0A9AD9] shrink-0 self-end md:self-center shadow-xs">
                 <Icon className="w-5 h-5" />
               </div>
             </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { DateFruitIcon } from "@/components/ui/DateFruitIcon";
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useLocale } from "next-intl";
@@ -408,7 +409,7 @@ export function Hero({ khajur, pricing = null }: { khajur?: KhajurTeaser | null;
                 >
                   <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-[#E0A93B]/20 text-xl" aria-hidden="true">
                     {/* eslint-disable-next-line @next/next/no-img-element -- admin uploads are served by our API */}
-                    {khajur.image ? <img src={khajur.image} alt="" className="size-full object-cover" /> : "🌴"}
+                    {khajur.image ? <img src={khajur.image} alt="" className="size-full object-cover" /> : <DateFruitIcon className="size-3/4" />}
                   </span>
                   <span className="min-w-0 flex-1 leading-tight">
                     <span className="block font-marathi-display text-[15px] font-bold text-white">

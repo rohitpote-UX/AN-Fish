@@ -21,7 +21,7 @@ export function JournalSection() {
       className="py-24 sm:py-32 px-4 sm:px-6 lg:px-12 max-w-7xl mx-auto space-y-16"
     >
       {/* Header with Title and "See all" link */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 border-b border-[#0F1F10]/10 pb-8">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 border-b border-[#071A24]/10 pb-8">
         <div className="space-y-4 max-w-2xl text-left">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#EBF8FF] border border-[#0A9AD9]/20 text-xs font-mono-accent text-[#0A9AD9] uppercase tracking-wider font-bold">
             <BookOpen className="w-3.5 h-3.5" />
@@ -29,7 +29,7 @@ export function JournalSection() {
           </div>
 
           <h2
-            className={`text-3xl sm:text-5xl lg:text-6xl font-bold text-[#0F1F10] tracking-[-0.04em] leading-[1.02] ${
+            className={`text-3xl sm:text-5xl lg:text-6xl font-bold text-[#071A24] tracking-[-0.04em] leading-[1.02] ${
               isMarathi ? "font-marathi-display" : "font-latin-display"
             }`}
           >
@@ -37,7 +37,7 @@ export function JournalSection() {
           </h2>
 
           <p
-            className={`text-base sm:text-lg text-[#0F1F10]/70 leading-relaxed ${
+            className={`text-base sm:text-lg text-[#071A24]/70 leading-relaxed ${
               isMarathi ? "font-marathi-body" : "font-sans"
             }`}
           >
@@ -61,9 +61,9 @@ export function JournalSection() {
         {articles.map((art) => (
           <article
             key={art.slug}
-            className="group rounded-3xl overflow-hidden bg-[#F5F4F2] border border-[#0F1F10]/08 hover:border-[#0A9AD9] hover:bg-white transition-all duration-300 flex flex-col justify-between shadow-xs hover:shadow-xl"
+            className="group rounded-3xl overflow-hidden bg-[#F5F4F2] border border-[#071A24]/8 hover:border-[#0A9AD9] hover:bg-white transition-all duration-300 flex flex-col justify-between shadow-xs hover:shadow-xl"
           >
-            <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0F1F10]">
+            <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#071A24]">
               <Image
                 src={art.image}
                 alt={art.titleEn}
@@ -73,7 +73,7 @@ export function JournalSection() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
               <div className="absolute top-4 left-4">
-                <span className="px-3 py-1 rounded-full bg-white/90 backdrop-blur-md text-[#0F1F10] text-[11px] font-mono-accent font-bold uppercase tracking-wider shadow-xs">
+                <span className="px-3 py-1 rounded-full bg-white/90 backdrop-blur-md text-[#071A24] text-[11px] font-mono-accent font-bold uppercase tracking-wider shadow-xs">
                   {isMarathi ? art.categoryMr : art.categoryEn}
                 </span>
               </div>
@@ -81,13 +81,13 @@ export function JournalSection() {
 
             <div className="p-6 sm:p-7 flex flex-col justify-between flex-grow space-y-4">
               <div className="space-y-2.5">
-                <div className="flex items-center justify-between text-[11px] font-mono-accent text-[#0F1F10]/50">
+                <div className="flex items-center justify-between text-[11px] font-mono-accent text-[#071A24]/50">
                   <span>{isMarathi ? art.dateMr : art.dateEn}</span>
                   <span>{isMarathi ? art.readTimeMr : art.readTimeEn}</span>
                 </div>
 
                 <h3
-                  className={`text-xl font-bold text-[#0F1F10] group-hover:text-[#0A9AD9] transition-colors leading-snug ${
+                  className={`text-xl font-bold text-[#071A24] group-hover:text-[#0A9AD9] transition-colors leading-snug ${
                     isMarathi ? "font-marathi-display" : "font-latin-display"
                   }`}
                 >
@@ -95,7 +95,7 @@ export function JournalSection() {
                 </h3>
 
                 <p
-                  className={`text-xs sm:text-sm text-[#0F1F10]/70 line-clamp-3 leading-relaxed ${
+                  className={`text-xs sm:text-sm text-[#071A24]/70 line-clamp-3 leading-relaxed ${
                     isMarathi ? "font-marathi-body" : "font-sans"
                   }`}
                 >
@@ -103,7 +103,7 @@ export function JournalSection() {
                 </p>
               </div>
 
-              <div className="pt-4 border-t border-[#0F1F10]/08 flex items-center justify-between text-xs font-mono-accent font-bold text-[#0A9AD9]">
+              <div className="pt-4 border-t border-[#071A24]/8 flex items-center justify-between text-xs font-mono-accent font-bold text-[#0A9AD9]">
                 <Link
                   href="/journal/media"
                   className="flex items-center gap-1.5 hover:underline uppercase tracking-wider"

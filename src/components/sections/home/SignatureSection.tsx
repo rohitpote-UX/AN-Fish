@@ -70,16 +70,16 @@ export function SignatureSection({ pricing }: { pricing: SitePricing | null }) {
             return (
               <li
                 key={f.slug}
-                className="flex flex-col overflow-hidden rounded-2xl border border-[#071A24]/10 bg-white shadow-[0_10px_30px_-22px_rgba(7,26,36,0.5)]"
+                className="group relative flex flex-col overflow-hidden rounded-2xl bg-white shadow-[0_12px_32px_-22px_rgba(7,26,36,0.55)] ring-1 ring-[#071A24]/8 transition-all duration-300 hover:shadow-[0_24px_44px_-24px_rgba(7,26,36,0.55)] hover:ring-[#0A9AD9]/45 motion-safe:hover:-translate-y-1"
               >
-                <div className="relative aspect-[4/3] w-full bg-white">
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#E9F7FF]">
                   <Image
                     src={f.image}
                     alt={name}
                     fill
                     sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
                     priority={i < 2}
-                    className="object-contain p-2"
+                    className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"
                   />
                   {avail && (
                     <span
@@ -91,8 +91,13 @@ export function SignatureSection({ pricing }: { pricing: SitePricing | null }) {
                     </span>
                   )}
                 </div>
-                <div className="flex flex-1 flex-col justify-between gap-1.5 border-t border-[#071A24]/8 p-3 sm:p-4">
-                  <h3 className="font-marathi-display text-[15px] font-bold leading-snug sm:text-base">{name}</h3>
+                <div className="flex flex-1 flex-col justify-between gap-1.5 p-3 sm:p-4">
+                  <h3 className="font-marathi-display text-[15px] font-bold leading-snug sm:text-base">
+                    {/* the whole card is the link */}
+                    <Link href={`/catch/${f.slug}`} className="!min-h-0 transition-colors after:absolute after:inset-0 group-hover:text-[#0A9AD9]">
+                      {name}
+                    </Link>
+                  </h3>
                   <p
                     className={
                       price.live

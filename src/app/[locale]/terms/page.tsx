@@ -41,18 +41,18 @@ export default async function TermsPage({
           {isMarathi ? "कायदेशीर बाबी" : "Legals & Governance"}
         </span>
         <h1
-          className={`text-3xl sm:text-5xl font-bold text-[#0F1F10] tracking-tight ${
+          className={`text-3xl sm:text-5xl font-bold text-[#071A24] tracking-tight ${
             isMarathi ? "font-marathi-display" : "font-latin-display"
           }`}
         >
           {isMarathi ? "वापराच्या अटी" : "Terms of Use"}
         </h1>
-        <p className="mt-3 text-sm text-[#0F1F10]/60 font-mono-accent">
+        <p className="mt-3 text-sm text-[#071A24]/60 font-mono-accent">
           {isMarathi ? "अंतिम सुधारणा: जानेवारी २०२६" : "Last updated: January 2026"}
         </p>
       </div>
 
-      <div className="prose prose-slate max-w-none text-[#0F1F10]/80 space-y-6 text-sm sm:text-base leading-relaxed">
+      <div className="prose prose-slate max-w-none text-[#071A24]/80 space-y-6 text-sm sm:text-base leading-relaxed">
         <p>
           {isMarathi
             ? "ए एन फिश वर्ल्डच्या संकेतस्थळाचा वापर करून आपण आमच्या अटी मान्य करता. आमची सर्व उत्पादने रोजच्या बंदर लिलावातील उपलब्धतेवर आणि हवामानावर अवलंबून असतात."

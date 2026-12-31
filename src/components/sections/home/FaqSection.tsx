@@ -93,7 +93,7 @@ export function FaqSection() {
             return (
               <div
                 key={idx}
-                className="rounded-2xl border border-[#071A24]/10 bg-[#F8FAFC] overflow-hidden transition-all duration-200"
+                className={`overflow-hidden rounded-2xl border transition-all duration-200 ${isOpen ? "border-[#0A9AD9]/35 bg-white shadow-[0_18px_40px_-28px_rgba(7,26,36,0.5)]" : "border-[#071A24]/8 bg-[#F8FAFC]"}`}
               >
                 <button
                   type="button"
@@ -105,8 +105,8 @@ export function FaqSection() {
                     {isMarathi ? faq.qMr : isHindi ? faq.qHi : faq.qEn}
                   </span>
                   <div
-                    className={`w-8 h-8 rounded-full bg-white border border-[#071A24]/10 flex items-center justify-center shrink-0 transition-transform duration-300 ${
-                      isOpen ? "rotate-180 bg-[#0A9AD9] text-white border-transparent" : "text-[#071A24]"
+                    className={`w-8 h-8 rounded-full border flex items-center justify-center shrink-0 transition-transform duration-300 ${
+                      isOpen ? "rotate-180 border-transparent bg-[#0A9AD9] text-white" : "border-[#071A24]/10 bg-white text-[#071A24]"
                     }`}
                   >
                     <ChevronDown className="w-4 h-4" />
@@ -114,7 +114,7 @@ export function FaqSection() {
                 </button>
 
                 {isOpen && (
-                  <div className="px-4 sm:px-5 pb-5 pt-1 text-[15px] sm:text-base text-[#071A24]/75 font-marathi-body leading-relaxed border-t border-[#071A24]/05">
+                  <div className="px-4 sm:px-5 pb-5 pt-1 text-[15px] sm:text-base text-[#071A24]/75 font-marathi-body leading-relaxed">
                     {isMarathi ? faq.aMr : isHindi ? faq.aHi : faq.aEn}
                   </div>
                 )}

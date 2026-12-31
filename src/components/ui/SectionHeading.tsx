@@ -55,7 +55,7 @@ export function SectionHeading({
       <h2
         className={cn(
           "type-h2 font-bold tracking-[-0.05em] leading-[0.95]",
-          isDark ? "text-white" : "text-[#0F1F10]",
+          isDark ? "text-white" : "text-[#071A24]",
           isMarathi ? "font-marathi-display" : "font-latin-display"
         )}
       >
@@ -66,7 +66,7 @@ export function SectionHeading({
         <p
           className={cn(
             "type-subhead leading-relaxed max-w-2xl",
-            isDark ? "text-white/75" : "text-[#0F1F10]/75",
+            isDark ? "text-white/75" : "text-[#071A24]/75",
             isMarathi ? "font-marathi-body" : "font-sans",
             align === "center" && "mx-auto"
           )}

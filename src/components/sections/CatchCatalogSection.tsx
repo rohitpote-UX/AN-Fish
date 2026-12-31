@@ -47,7 +47,7 @@ export function CatchCatalogSection({ pricing }: { pricing: SitePricing }) {
   return (
     <section id="the-catch" data-section="the-catch" className="relative z-10 mx-auto max-w-7xl px-4 pb-16 pt-10 sm:px-6 lg:px-8">
       {/* Sticky category bar + search */}
-      <div className="sticky top-[4.5rem] z-30 -mx-4 mb-8 border-b border-[#6EC6F0]/15 bg-[#071A24]/95 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+      <div className="sticky top-[4rem] z-30 mb-6 rounded-3xl border border-white/10 bg-[#0B2433]/90 p-2.5 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.8)] backdrop-blur-xl md:rounded-full">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div role="tablist" aria-label={L("मासळीचे प्रकार", "Fish categories", "मछली के प्रकार")} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none]">
             {cats.map((cat) => {
@@ -110,83 +110,80 @@ export function CatchCatalogSection({ pricing }: { pricing: SitePricing }) {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((sp) => {
+        <ul className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
+          {filtered.map((sp, i) => {
             const price = priceText(pricing, sp.slug, locale);
             const avail = availabilityText(pricing, sp.slug, locale);
             const badge = sp.badgeKey ? tFish(sp.badgeKey) : null;
             const name = nameOf(sp);
             const cuts = cutsLine(sp.cuts, locale);
             return (
-              <article
+              <li
                 key={sp.slug}
-                className="group relative flex flex-col overflow-hidden rounded-2xl border border-[#6EC6F0]/20 bg-[#02111F]/70 backdrop-blur-md transition-colors duration-300 hover:border-[#0A9AD9]"
+                className="group relative flex flex-col overflow-hidden rounded-2xl bg-white text-[#071A24] shadow-[0_24px_48px_-28px_rgba(0,0,0,0.9)] transition-all duration-300 hover:shadow-[0_30px_60px_-24px_rgba(10,154,217,0.55)] motion-safe:hover:-translate-y-1 sm:rounded-3xl"
               >
-                <Link href={`/catch/${sp.slug}`} className="relative block aspect-[16/10] w-full bg-[#063A63]/25">
-                  <Image src={sp.image} alt={name} fill sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-contain p-4" />
-                  <div className="absolute inset-x-3 top-3 flex flex-wrap items-center justify-between gap-2">
-                    {avail ? (
-                      <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[0.8125rem] font-bold shadow ${avail.ok ? "bg-emerald-500/90 text-white" : "bg-[#05080C]/90 text-white/85"}`}>
-                        <span className={`size-1.5 rounded-full ${avail.ok ? "bg-white" : "bg-red-400"}`} />
-                        {avail.text}
-                      </span>
-                    ) : <span />}
-                    {badge && (
-                      <span className="rounded-full border border-[#0A9AD9]/40 bg-[#02111F]/80 px-3 py-1 text-[0.8125rem] font-semibold text-white">{badge}</span>
-                    )}
-                  </div>
-                </Link>
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#E9F7FF]">
+                  <Image src={sp.image} alt={name} fill priority={i < 2} sizes="(max-width: 1024px) 50vw, 33vw" className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-105" />
+                  {avail && (
+                    <span className={`absolute left-2 top-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[13px] font-bold leading-none shadow sm:left-3 sm:top-3 ${avail.ok ? "bg-emerald-600 text-white" : "bg-[#071A24]/90 text-white"}`}>
+                      <span className={`size-1.5 rounded-full ${avail.ok ? "bg-white" : "bg-red-400"}`} />
+                      {avail.text}
+                    </span>
+                  )}
+                  {badge && (
+                    <span className="absolute right-3 top-3 hidden rounded-full bg-white/90 px-3 py-1 text-[13px] font-semibold leading-snug text-[#063A63] shadow-sm backdrop-blur sm:block">{badge}</span>
+                  )}
+                </div>
 
-                <div className="flex flex-1 flex-col p-5 sm:p-6">
-                  <h3 className={`${locale === "en" ? "font-latin-display" : "font-marathi-display"} text-2xl font-bold text-white`}>
-                    <Link href={`/catch/${sp.slug}`} className="transition-colors group-hover:text-[#6EC6F0]">{name}</Link>
+                <div className="flex flex-1 flex-col p-3 sm:p-5">
+                  <h3 className={`${locale === "en" ? "font-latin-display" : "font-marathi-display"} text-base font-bold !leading-snug sm:text-2xl`}>
+                    {/* the whole card is the link */}
+                    <Link href={`/catch/${sp.slug}`} className="!min-h-0 transition-colors after:absolute after:inset-0 group-hover:text-[#0A9AD9]">{name}</Link>
                   </h3>
-                  {sp.scientificName && <div className="mt-0.5 text-[0.8125rem] italic text-white/45">{sp.scientificName}</div>}
-
-                  <div className="mt-3 text-xl font-bold text-[#6EC6F0]">{price.text}</div>
+                  <div className={price.live ? "mt-1 text-lg font-extrabold tabular-nums text-[#063A63] sm:text-2xl" : "mt-1 text-[13px] font-semibold text-[#071A24]/60 sm:text-base"}>{price.text}</div>
 
                   {sp.tasteNotesKey && (
-                    <p className="mt-3 text-sm leading-relaxed text-white/75">{tFish(sp.tasteNotesKey)}</p>
+                    <p className="mt-2 hidden text-[0.9375rem] leading-relaxed text-[#071A24]/70 sm:block">{tFish(sp.tasteNotesKey)}</p>
                   )}
-                  {sp.culinaryUseKey && (
-                    <p className="mt-2 text-sm text-[#6EC6F0]/90">
-                      <span className="text-white/55">{L("कशासाठी उत्तम: ", "Best for: ", "किसके लिए बढ़िया: ")}</span>
-                      {tFish(sp.culinaryUseKey)}
-                    </p>
-                  )}
-                  {cuts && (
-                    <p className="mt-3 border-t border-white/10 pt-3 text-sm text-white/80">
-                      <span className="text-white/55">{L("कोणते कटिंग मिळते: ", "Cuts available: ", "कौन सी कटिंग मिलती है: ")}</span>
-                      {cuts}
-                    </p>
-                  )}
+                  <dl className="mt-3 hidden space-y-1.5 border-t border-[#071A24]/8 pt-3 text-[0.9375rem] leading-snug sm:block">
+                    {sp.culinaryUseKey && (
+                      <div className="flex gap-2">
+                        <dt className="shrink-0 text-[#071A24]/55">{L("कशासाठी:", "Best for:", "किसके लिए:")}</dt>
+                        <dd className="font-semibold">{tFish(sp.culinaryUseKey)}</dd>
+                      </div>
+                    )}
+                    {cuts && (
+                      <div className="flex gap-2">
+                        <dt className="shrink-0 text-[#071A24]/55">{L("कटिंग:", "Cuts:", "कटिंग:")}</dt>
+                        <dd className="font-semibold">{cuts}</dd>
+                      </div>
+                    )}
+                  </dl>
 
-                  <div className="mt-auto flex items-center gap-2.5 pt-5">
-                    <button
-                      type="button"
-                      onClick={findNearest}
-                      className="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#0A9AD9] px-4 text-sm font-bold text-white transition-colors hover:bg-[#6EC6F0] hover:text-[#05080C]"
-                    >
-                      <MapPin className="size-4" />
-                      {L("जवळचे दालन पहा", "Find nearest store", "नज़दीकी दुकान देखें")}
-                    </button>
-                    <Link
-                      href={`/catch/${sp.slug}`}
-                      aria-label={L(`${name} — माहिती`, `${name} — details`, `${name} — जानकारी`)}
-                      className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-4 text-sm font-semibold text-white transition-colors hover:bg-white/10"
-                    >
-                      {L("माहिती", "Details", "जानकारी")}
-                      <ArrowRight className="size-4 text-[#6EC6F0]" />
-                    </Link>
-                  </div>
+                  <span aria-hidden="true" className="mt-auto inline-flex items-center gap-1.5 pt-3 text-[0.875rem] font-bold text-[#0A7FB8] sm:text-[0.9375rem]">
+                    {L("माहिती पहा", "View details", "जानकारी देखें")}
+                    <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+                  </span>
                 </div>
-              </article>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
 
-      <div className="mt-12 flex items-start gap-3 rounded-xl border border-[#6EC6F0]/20 bg-[#02111F]/50 p-4 text-sm text-white/75">
+      {/* one clear "come to us" action for the whole list */}
+      <div className="mt-8 flex justify-center">
+        <button
+          type="button"
+          onClick={findNearest}
+          className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#0A9AD9] px-7 text-base font-bold text-white transition-colors hover:bg-[#6EC6F0] hover:text-[#02111F]"
+        >
+          <MapPin className="size-5" aria-hidden="true" />
+          {L("जवळचे दालन पहा", "Find nearest store", "नज़दीकी दुकान देखें")}
+        </button>
+      </div>
+
+      <div className="mt-8 flex items-start gap-3 rounded-xl border border-[#6EC6F0]/20 bg-[#02111F]/50 p-4 text-sm text-white/75">
         <ShieldCheck className="mt-0.5 size-4 flex-shrink-0 text-[#0A9AD9]" />
         <p>{t("dailyMarketNote")}</p>
       </div>

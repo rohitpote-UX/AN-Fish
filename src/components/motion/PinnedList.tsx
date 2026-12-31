@@ -74,7 +74,7 @@ export function PinnedList({
 
         <h3
           className={cn(
-            "type-h3 font-bold text-[#0F1F10] tracking-tight leading-tight",
+            "type-h3 font-bold text-[#071A24] tracking-tight leading-tight",
             isMarathi ? "font-marathi-display" : "font-latin-display"
           )}
         >
@@ -84,7 +84,7 @@ export function PinnedList({
         {subtitle && (
           <p
             className={cn(
-              "text-base sm:text-lg text-[#0F1F10]/70 leading-relaxed max-w-md",
+              "text-base sm:text-lg text-[#071A24]/70 leading-relaxed max-w-md",
               isMarathi ? "font-marathi-body" : "font-sans"
             )}
           >
@@ -113,7 +113,7 @@ export function PinnedList({
                 "p-8 sm:p-10 rounded-[24px] border transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] text-left focus-visible:outline-2 focus-visible:outline-[#0A9AD9] focus-visible:outline-offset-2",
                 isActive
                   ? "bg-white border-[#0A9AD9] shadow-[0_12px_32px_rgba(10,154,217,0.12)] scale-[1.01]"
-                  : "bg-white/60 border-[#0F1F10]/08 hover:border-[#0F1F10]/20 opacity-70 hover:opacity-100"
+                  : "bg-white/60 border-[#071A24]/8 hover:border-[#071A24]/20 opacity-70 hover:opacity-100"
               )}
             >
               <div className="flex items-center justify-between mb-4">
@@ -122,7 +122,7 @@ export function PinnedList({
                     "w-10 h-10 rounded-full flex items-center justify-center font-mono-accent text-xs font-bold transition-all duration-300 select-none",
                     isActive
                       ? "bg-[#0A9AD9] text-white shadow-sm"
-                      : "bg-[#F5F4F2] text-[#0F1F10] border border-[#0F1F10]/10"
+                      : "bg-[#F5F4F2] text-[#071A24] border border-[#071A24]/10"
                   )}
                 >
                   {formattedNumber}
@@ -138,7 +138,7 @@ export function PinnedList({
               <h4
                 className={cn(
                   "text-2xl font-bold tracking-tight mb-2",
-                  isActive ? "text-[#0F1F10]" : "text-[#0F1F10]/80",
+                  isActive ? "text-[#071A24]" : "text-[#071A24]/80",
                   isMarathi ? "font-marathi-display" : "font-latin-display"
                 )}
               >
@@ -147,7 +147,7 @@ export function PinnedList({
 
               <p
                 className={cn(
-                  "text-base text-[#0F1F10]/75 leading-relaxed",
+                  "text-base text-[#071A24]/75 leading-relaxed",
                   isMarathi ? "font-marathi-body" : "font-sans"
                 )}
               >

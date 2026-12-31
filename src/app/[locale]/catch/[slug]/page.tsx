@@ -59,7 +59,7 @@ export default async function SpeciesPage({
   return (
     <div
       data-section="species-detail-page"
-      className="relative min-h-screen bg-[#071A24] text-white pt-28 sm:pt-36 pb-24 overflow-hidden selection:bg-[#0A9AD9] selection:text-white"
+      className="relative min-h-screen bg-[#071A24] text-white pt-32 sm:pt-36 pb-24 overflow-hidden selection:bg-[#0A9AD9] selection:text-white"
     >
       <JsonLd data={graph(
         speciesSchema(sp, locale),

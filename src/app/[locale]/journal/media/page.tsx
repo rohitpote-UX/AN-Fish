@@ -42,13 +42,13 @@ export default async function JournalMediaPage({
           {isMarathi ? "जर्नल व दृकश्राव्य दालन" : "JOURNAL & MEDIA DISPATCHES"}
         </span>
         <h1
-          className={`text-3xl sm:text-5xl font-bold text-[#0F1F10] tracking-tight ${
+          className={`text-3xl sm:text-5xl font-bold text-[#071A24] tracking-tight ${
             isMarathi ? "font-marathi-display" : "font-latin-display"
           }`}
         >
           {isMarathi ? "व्हिडीओ व प्रसारमाध्यमे" : "Videos & Visual Dispatches"}
         </h1>
-        <p className="mt-3 text-sm sm:text-base text-[#0F1F10]/70">
+        <p className="mt-3 text-sm sm:text-base text-[#071A24]/70">
           {isMarathi
             ? "पहाटे ४:०० बंदरावरील लिलावापासून ते कराडच्या दालनात येईपर्यंतचा संपूर्ण प्रवास पहा."
             : "Explore real visual dispatches from 4:00 AM coastal harbour auctions to our Karad cutting tables."}
@@ -84,19 +84,19 @@ export default async function JournalMediaPage({
         ].map((item, idx) => (
           <div
             key={idx}
-            className="p-6 rounded-3xl bg-[#F5F4F2] border border-[#0F1F10]/08 hover:border-[#0A9AD9] transition-all space-y-4"
+            className="p-6 rounded-3xl bg-[#F5F4F2] border border-[#071A24]/8 hover:border-[#0A9AD9] transition-all space-y-4"
           >
-            <div className="aspect-video w-full rounded-2xl bg-[#0F1F10] flex items-center justify-center text-white/40">
+            <div className="aspect-video w-full rounded-2xl bg-[#071A24] flex items-center justify-center text-white/40">
               <Video className="w-8 h-8 text-[#0A9AD9]" />
             </div>
             <div className="flex items-center justify-between text-[0.8125rem] font-mono-accent text-[#0A9AD9] font-bold">
               <span>{isMarathi ? item.tagMr : item.tagEn}</span>
-              <span className="text-[#0F1F10]/50">#{idx + 1}</span>
+              <span className="text-[#071A24]/50">#{idx + 1}</span>
             </div>
-            <h3 className="text-lg font-bold text-[#0F1F10]">
+            <h3 className="text-lg font-bold text-[#071A24]">
               {isMarathi ? item.titleMr : item.titleEn}
             </h3>
-            <p className="text-sm text-[#0F1F10]/70 leading-relaxed">
+            <p className="text-sm text-[#071A24]/70 leading-relaxed">
               {isMarathi ? item.descMr : item.descEn}
             </p>
           </div>

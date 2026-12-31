@@ -126,7 +126,7 @@ export function Capabilities() {
           </div>
 
           <h2
-            className={`text-3xl sm:text-5xl font-bold text-[#0F1F10] tracking-[-0.04em] leading-[1.02] ${
+            className={`text-3xl sm:text-5xl font-bold text-[#071A24] tracking-[-0.04em] leading-[1.02] ${
               isMarathi ? "font-marathi-display" : "font-latin-display"
             }`}
           >
@@ -136,7 +136,7 @@ export function Capabilities() {
           </h2>
 
           <p
-            className={`text-base text-[#0F1F10]/75 leading-relaxed max-w-md ${
+            className={`text-base text-[#071A24]/75 leading-relaxed max-w-md ${
               isMarathi ? "font-marathi-body" : "font-sans"
             }`}
           >
@@ -146,7 +146,7 @@ export function Capabilities() {
           </p>
 
           {/* Changing Three-Image Stack corresponding to active capability */}
-          <div className="relative w-full aspect-[4/3] rounded-3xl overflow-hidden shadow-xl border border-[#0F1F10]/10 hidden sm:block">
+          <div className="relative w-full aspect-[4/3] rounded-3xl overflow-hidden shadow-xl border border-[#071A24]/10 hidden sm:block">
             {CAPABILITIES.map((cap, idx) => (
               <div
                 key={cap.num}
@@ -182,7 +182,7 @@ export function Capabilities() {
                 className={`h-1.5 rounded-full transition-all duration-300 ${
                   idx === activeIndex
                     ? "w-10 bg-[#0A9AD9]"
-                    : "w-2.5 bg-[#0F1F10]/15"
+                    : "w-2.5 bg-[#071A24]/15"
                 }`}
               />
             ))}
@@ -212,7 +212,7 @@ export function Capabilities() {
                 className={`capability-card p-8 rounded-3xl transition-all duration-300 flex flex-col justify-between space-y-5 border cursor-pointer select-none ${
                   isActive
                     ? "bg-white border-[#0A9AD9]/40 shadow-xl opacity-100 -translate-y-1 ring-1 ring-[#0A9AD9]/20"
-                    : "bg-[#F5F4F2] border-[#0F1F10]/08 opacity-45 hover:opacity-85 hover:border-[#0A9AD9]/25 hover:bg-white/80"
+                    : "bg-[#F5F4F2] border-[#071A24]/8 opacity-45 hover:opacity-85 hover:border-[#0A9AD9]/25 hover:bg-white/80"
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -221,13 +221,13 @@ export function Capabilities() {
                     className={`w-14 h-14 rounded-full flex items-center justify-center font-mono-accent text-xl font-bold transition-colors duration-300 ${
                       isActive
                         ? "bg-[#0A9AD9] text-white shadow-md shadow-[#0A9AD9]/30"
-                        : "bg-white border border-[#0F1F10]/10 text-[#0F1F10]"
+                        : "bg-white border border-[#071A24]/10 text-[#071A24]"
                     }`}
                   >
                     {cap.num}
                   </div>
 
-                  <div className="flex items-center gap-1.5 text-xs font-mono-accent font-semibold px-3 py-1 rounded-full bg-white/80 border border-[#0F1F10]/05 text-[#0A9AD9]">
+                  <div className="flex items-center gap-1.5 text-xs font-mono-accent font-semibold px-3 py-1 rounded-full bg-white/80 border border-[#071A24]/5 text-[#0A9AD9]">
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     <span>{isMarathi ? cap.tagMr : cap.tagEn}</span>
                   </div>
@@ -235,14 +235,14 @@ export function Capabilities() {
 
                 <div>
                   <h3
-                    className={`text-2xl sm:text-3xl font-bold text-[#0F1F10] tracking-tight leading-snug ${
+                    className={`text-2xl sm:text-3xl font-bold text-[#071A24] tracking-tight leading-snug ${
                       isMarathi ? "font-marathi-display" : "font-latin-display"
                     }`}
                   >
                     {isMarathi ? cap.titleMr : cap.titleEn}
                   </h3>
                   <p
-                    className={`mt-3 text-base sm:text-lg text-[#0F1F10]/75 leading-relaxed ${
+                    className={`mt-3 text-base sm:text-lg text-[#071A24]/75 leading-relaxed ${
                       isMarathi ? "font-marathi-body" : "font-sans"
                     }`}
                   >

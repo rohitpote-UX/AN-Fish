@@ -3,7 +3,7 @@
 import React from "react";
 import { Link } from "@/i18n/routing";
 import { useLocale } from "next-intl";
-import { Briefcase, ArrowRight, Sparkles } from "lucide-react";
+import { Briefcase, ArrowRight } from "lucide-react";
 
 export function CareersCtaBand() {
   const locale = useLocale();
@@ -12,9 +12,9 @@ export function CareersCtaBand() {
   return (
     <section
       aria-label="Careers CTA"
-      className="py-20 sm:py-28 px-4 sm:px-6 lg:px-12 max-w-7xl mx-auto"
+      className="pt-12 sm:pt-20 px-4 sm:px-6 lg:px-12 max-w-7xl mx-auto"
     >
-      <div className="rounded-3xl bg-[#0F1F10] text-white p-8 sm:p-14 lg:p-16 border border-white/10 shadow-2xl relative overflow-hidden flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+      <div className="rounded-3xl bg-gradient-to-br from-[#E9F7FF] to-white text-[#071A24] p-6 sm:p-12 ring-1 ring-[#0A9AD9]/20 relative overflow-hidden flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
         {/* Subtle background glow */}
         <div
           className="absolute -right-20 -bottom-20 w-80 h-80 rounded-full bg-[#0A9AD9]/20 blur-3xl pointer-events-none"
@@ -22,13 +22,13 @@ export function CareersCtaBand() {
         />
 
         <div className="max-w-2xl space-y-4 text-left z-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#6EC6F0] text-[0.8125rem] font-mono-accent font-bold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white text-[#0A7FB8] text-[0.8125rem] font-mono-accent font-bold uppercase tracking-wider">
             <Briefcase className="w-3.5 h-3.5 text-[#0A9AD9]" />
             <span>{isMarathi ? "करिअरच्या संधी" : "GROW WITH US • CAREERS"}</span>
           </div>
 
           <h2
-            className={`text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-tight ${
+            className={`text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#071A24] !leading-[1.3] ${
               isMarathi ? "font-marathi-display" : "font-latin-display"
             }`}
           >
@@ -38,7 +38,7 @@ export function CareersCtaBand() {
           </h2>
 
           <p
-            className={`text-sm sm:text-base text-white/75 leading-relaxed ${
+            className={`text-base text-[#071A24]/70 leading-relaxed ${
               isMarathi ? "font-marathi-body" : "font-sans"
             }`}
           >
@@ -51,7 +51,7 @@ export function CareersCtaBand() {
         <div className="z-10 shrink-0 w-full sm:w-auto">
           <Link
             href="/contact"
-            className="w-full sm:w-auto px-8 py-4 rounded-full bg-[#0A9AD9] hover:bg-[#6EC6F0] text-white hover:text-[#0F1F10] text-[0.8125rem] font-mono-accent font-bold uppercase tracking-wider shadow-lg hover:shadow-[0_4px_24px_rgba(10,154,217,0.5)] transition-all duration-200 flex items-center justify-center gap-2.5 active:scale-95 cursor-pointer"
+            className="w-full sm:w-auto px-8 py-4 rounded-full bg-[#0A9AD9] hover:bg-[#6EC6F0] text-white hover:text-[#071A24] text-base font-marathi-display font-bold shadow-lg hover:shadow-[0_4px_24px_rgba(10,154,217,0.5)] transition-all duration-200 flex items-center justify-center gap-2.5 active:scale-95 cursor-pointer"
           >
             <span>{isMarathi ? "करिअरसाठी संपर्क साधा" : "Explore Careers & Apply"}</span>
             <ArrowRight className="w-4 h-4" />

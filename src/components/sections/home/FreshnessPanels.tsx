@@ -16,7 +16,7 @@ export function FreshnessPanels() {
     <section
       id="freshness"
       aria-label="Our Freshness Technology Panels"
-      className="py-24 sm:py-32 px-4 sm:px-6 lg:px-12 bg-white text-[#071A24] relative selection:bg-[#0B9DD8] border-t border-[#071A24]/08"
+      className="py-24 sm:py-32 px-4 sm:px-6 lg:px-12 bg-white text-[#071A24] relative selection:bg-[#0B9DD8] border-t border-[#071A24]/8"
     >
       <div className="max-w-7xl mx-auto space-y-16">
         {/* Header Block */}
@@ -53,7 +53,7 @@ export function FreshnessPanels() {
             className={`px-5 py-2.5 rounded-full text-xs font-mono-accent uppercase tracking-wider font-bold transition-all cursor-pointer ${
               activeTab === "chain"
                 ? "bg-[#071A24] text-white shadow-md"
-                : "bg-[#F5F4EF] hover:bg-[#EBF8FF] text-[#071A24]/75 border border-[#071A24]/08"
+                : "bg-[#F5F4EF] hover:bg-[#EBF8FF] text-[#071A24]/75 border border-[#071A24]/8"
             }`}
           >
             <span>{isMarathi ? "अखंड शीतसाखळी (The Fresh Chain)" : "Panel A: The Fresh Chain"}</span>
@@ -65,7 +65,7 @@ export function FreshnessPanels() {
             className={`px-5 py-2.5 rounded-full text-xs font-mono-accent uppercase tracking-wider font-bold transition-all cursor-pointer ${
               activeTab === "clean"
                 ? "bg-[#071A24] text-white shadow-md"
-                : "bg-[#F5F4EF] hover:bg-[#EBF8FF] text-[#071A24]/75 border border-[#071A24]/08"
+                : "bg-[#F5F4EF] hover:bg-[#EBF8FF] text-[#071A24]/75 border border-[#071A24]/8"
             }`}
           >
             <span>{isMarathi ? "स्वच्छता व कटिंग (Clean & Cut)" : "Panel B: Clean & Cut"}</span>
@@ -77,7 +77,7 @@ export function FreshnessPanels() {
             className={`px-5 py-2.5 rounded-full text-xs font-mono-accent uppercase tracking-wider font-bold transition-all cursor-pointer ${
               activeTab === "board"
                 ? "bg-[#071A24] text-white shadow-md"
-                : "bg-[#F5F4EF] hover:bg-[#EBF8FF] text-[#071A24]/75 border border-[#071A24]/08"
+                : "bg-[#F5F4EF] hover:bg-[#EBF8FF] text-[#071A24]/75 border border-[#071A24]/8"
             }`}
           >
             <span>{isMarathi ? "थेट आवक बोर्ड (Counter Board)" : "Panel C: Today's Counter Board"}</span>
@@ -258,7 +258,7 @@ export function FreshnessPanels() {
                   ].map((row, i) => (
                     <div
                       key={i}
-                      className="p-3.5 rounded-xl bg-white border border-[#071A24]/08 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:border-[#0B9DD8]/30 transition-colors shadow-2xs"
+                      className="p-3.5 rounded-xl bg-white border border-[#071A24]/8 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:border-[#0B9DD8]/30 transition-colors shadow-2xs"
                     >
                       <div>
                         <span className="text-sm font-bold text-[#071A24] block">{row.name}</span>

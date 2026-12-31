@@ -41,25 +41,12 @@ export default async function OurStoryPage({
 
   return (
     <article data-section="our-story-page" className="pb-16">
-      {/* 1. Hero with wide team/counter image, 3-line H1, subhead & scroll cue */}
       <StoryHero />
-
-      {/* 2. 'The Need for Trust, Not Just Taste' statement + image */}
       <TrustStatement />
-
-      {/* 3. 'Fresh Fish that Families Talk About' + 7-photo horizontal marquee stack */}
-      <PhotoMarqueeStack />
-
-      {/* 4. Our Principles (01-05 numbered sticky active list) */}
       <PrinciplesList />
-
-      {/* 5. Our Team (Portraits with role and hover disclosure) */}
+      <PhotoMarqueeStack />
       <TeamSection />
-
-      {/* 6. Partners & Community ('When freshness isn't negotiable...' + platform badges) */}
       <CommunityPartners />
-
-      {/* 7. Careers CTA Band ('Work Where Freshness Matters' -> /contact) */}
       <CareersCtaBand />
     </article>
   );

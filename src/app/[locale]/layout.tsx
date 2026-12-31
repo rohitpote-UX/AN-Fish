@@ -104,7 +104,7 @@ export default async function LocaleLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen bg-[#FFFFFF] text-[#0F1F10] relative selection:bg-[#0A9AD9] selection:text-white">
+      <body className="min-h-screen bg-[#FFFFFF] text-[#071A24] relative selection:bg-[#0A9AD9] selection:text-white">
         {/* Brand identity for Google & AI search (Organization + WebSite + founder) */}
         <JsonLd data={graph(organizationSchema(), websiteSchema(), founderSchema())} />
 

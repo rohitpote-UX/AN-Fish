@@ -3,7 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import { useLocale } from "next-intl";
-import { Camera, Sparkles } from "lucide-react";
+import { Camera } from "lucide-react";
 
 interface PhotoItem {
   src: string;
@@ -75,16 +75,16 @@ export function PhotoMarqueeStack() {
   return (
     <section
       aria-label="Fresh Fish that Families Talk About"
-      className="py-24 sm:py-32 bg-[#F5F4F2] border-y border-[#0F1F10]/08 overflow-hidden select-none space-y-12"
+      className="py-12 sm:py-20 bg-[#F4FAFD] overflow-hidden select-none space-y-12"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 text-center space-y-4">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#0F1F10]/10 text-[0.8125rem] font-mono-accent text-[#0A9AD9] uppercase tracking-wider font-bold shadow-xs">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#071A24]/10 text-[0.8125rem] font-mono-accent text-[#0A9AD9] uppercase tracking-wider font-bold shadow-xs">
           <Camera className="w-3.5 h-3.5" />
-          <span>{isMarathi ? "दृश्य प्रवास" : "7 REAL DISPATCHES"}</span>
+          <span>{isMarathi ? "दृश्य प्रवास" : "In pictures"}</span>
         </div>
 
         <h2
-          className={`text-3xl sm:text-5xl lg:text-6xl font-bold text-[#0F1F10] tracking-[-0.04em] leading-[1.02] ${
+          className={`text-[1.75rem] sm:text-4xl lg:text-5xl font-bold text-[#071A24] tracking-[-0.04em] leading-[1.02] ${
             isMarathi ? "font-marathi-display" : "font-latin-display"
           }`}
         >
@@ -94,13 +94,13 @@ export function PhotoMarqueeStack() {
         </h2>
 
         <p
-          className={`text-base sm:text-lg text-[#0F1F10]/70 max-w-2xl mx-auto ${
+          className={`text-base sm:text-lg text-[#071A24]/70 max-w-2xl mx-auto ${
             isMarathi ? "font-marathi-body" : "font-sans"
           }`}
         >
           {isMarathi
-            ? "पहाटेच्या बंदरावरील लिलावापासून ते स्वयंपाकघरातील हसऱ्या चेहऱ्यांपर्यंत — ७ अस्सल क्षणचित्रे."
-            : "From dawn harbour bids to sizzling dinner tables — a seven-photo dispatch of real operations in action."}
+            ? "पहाटेच्या बंदरावरील लिलावापासून ते स्वयंपाकघरातील हसऱ्या चेहऱ्यांपर्यंत."
+            : "From dawn harbour bids to sizzling dinner tables."}
         </p>
       </div>
 
@@ -109,7 +109,7 @@ export function PhotoMarqueeStack() {
         {items.map((photo, idx) => (
           <div
             key={idx}
-            className="w-72 sm:w-96 aspect-[4/3] rounded-3xl overflow-hidden bg-[#0F1F10] border border-[#0F1F10]/10 relative shadow-md hover:shadow-2xl transition-all duration-300 group shrink-0"
+            className="w-72 sm:w-96 aspect-[4/3] rounded-3xl overflow-hidden bg-[#E9F7FF] relative shadow-[0_24px_48px_-30px_rgba(7,26,36,0.7)] transition-all duration-300 group shrink-0"
           >
             <Image
               src={photo.src}

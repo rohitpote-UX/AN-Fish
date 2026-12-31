@@ -266,7 +266,7 @@ export function ProductDiscovery() {
               className={`px-4 py-2 rounded-full text-xs font-mono-accent uppercase tracking-wider font-bold transition-all cursor-pointer ${
                 activeCategory === cat.id
                   ? "bg-[#071A24] text-white shadow-md"
-                  : "bg-[#F5F4EF] hover:bg-[#EBF8FF] text-[#071A24]/75 hover:text-[#0B9DD8] border border-[#071A24]/08"
+                  : "bg-[#F5F4EF] hover:bg-[#EBF8FF] text-[#071A24]/75 hover:text-[#0B9DD8] border border-[#071A24]/8"
               }`}
             >
               <span>{isMarathi ? cat.labelMr : cat.labelEn}</span>
@@ -289,7 +289,7 @@ export function ProductDiscovery() {
               className="group rounded-3xl overflow-hidden bg-white border border-[#071A24]/10 hover:border-[#0B9DD8]/60 shadow-xs hover:shadow-[0_16px_36px_rgba(7,26,36,0.08)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
             >
               {/* Card Top: Visual Area */}
-              <div className="relative aspect-[4/3] w-full p-6 bg-gradient-to-br from-[#F8FAFC] via-white to-[#EBF8FF] flex items-center justify-center overflow-hidden border-b border-[#071A24]/06">
+              <div className="relative aspect-[4/3] w-full p-6 bg-gradient-to-br from-[#F8FAFC] via-white to-[#EBF8FF] flex items-center justify-center overflow-hidden border-b border-[#071A24]/6">
                 {/* Subtle oceanic backdrop ripple */}
                 <div
                   className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(11,157,216,0.08)_0%,transparent_70%)] pointer-events-none"
@@ -356,7 +356,7 @@ export function ProductDiscovery() {
                 </div>
 
                 {/* Custom Kitchen Cuts Pill */}
-                <div className="pt-3 border-t border-[#071A24]/08 space-y-2">
+                <div className="pt-3 border-t border-[#071A24]/8 space-y-2">
                   <div className="flex items-center gap-1.5 text-[11px] font-mono-accent text-[#071A24]/60">
                     <Scissors className="w-3 h-3 text-[#0B9DD8]" />
                     <span>{isMarathi ? "उपलब्ध कटिंग:" : "Custom Cuts:"}</span>

@@ -82,7 +82,7 @@ export function Ticker() {
   return (
     <section
       aria-label="Freshness Guarantees Ticker"
-      className="relative w-full py-10 bg-[#F5F4F2] border-y border-[#0F1F10]/08 overflow-hidden select-none"
+      className="relative w-full py-10 bg-[#F5F4F2] border-y border-[#071A24]/8 overflow-hidden select-none"
     >
       <div className="flex w-max shrink-0 items-center gap-6 animate-ticker group-hover:[animation-play-state:paused]">
         {items.map((item, idx) => {
@@ -90,7 +90,7 @@ export function Ticker() {
           return (
             <div
               key={idx}
-              className="w-72 sm:w-80 p-6 rounded-2xl bg-white border border-[#0F1F10]/08 shadow-sm flex flex-col justify-between h-48 shrink-0 hover:border-[#0A9AD9] hover:shadow-md transition-all duration-200"
+              className="w-72 sm:w-80 p-6 rounded-2xl bg-white border border-[#071A24]/8 shadow-sm flex flex-col justify-between h-48 shrink-0 hover:border-[#0A9AD9] hover:shadow-md transition-all duration-200"
             >
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-mono-accent uppercase tracking-wider text-[#0A9AD9] font-bold">
@@ -102,10 +102,10 @@ export function Ticker() {
               </div>
 
               <div>
-                <h3 className="text-base font-bold text-[#0F1F10] tracking-tight">
+                <h3 className="text-base font-bold text-[#071A24] tracking-tight">
                   {isMarathi || isHindi ? item.titleMr : item.titleEn}
                 </h3>
-                <p className="text-xs text-[#0F1F10]/65 mt-1.5 line-clamp-2 leading-relaxed">
+                <p className="text-xs text-[#071A24]/65 mt-1.5 line-clamp-2 leading-relaxed">
                   {isMarathi || isHindi ? item.detailMr : item.detailEn}
                 </p>
               </div>

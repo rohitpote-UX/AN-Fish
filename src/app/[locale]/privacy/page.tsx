@@ -41,18 +41,18 @@ export default async function PrivacyPage({
           {isMarathi ? "कायदेशीर बाबी" : "Legals & Governance"}
         </span>
         <h1
-          className={`text-3xl sm:text-5xl font-bold text-[#0F1F10] tracking-tight ${
+          className={`text-3xl sm:text-5xl font-bold text-[#071A24] tracking-tight ${
             isMarathi ? "font-marathi-display" : "font-latin-display"
           }`}
         >
           {isMarathi ? "गोपनीयता धोरण" : "Privacy Policy"}
         </h1>
-        <p className="mt-3 text-sm text-[#0F1F10]/60 font-mono-accent">
+        <p className="mt-3 text-sm text-[#071A24]/60 font-mono-accent">
           {isMarathi ? "अंतिम सुधारणा: जानेवारी २०२६" : "Last updated: January 2026"}
         </p>
       </div>
 
-      <div className="prose prose-slate max-w-none text-[#0F1F10]/80 space-y-6 text-sm sm:text-base leading-relaxed">
+      <div className="prose prose-slate max-w-none text-[#071A24]/80 space-y-6 text-sm sm:text-base leading-relaxed">
         <p>
           {isMarathi
             ? "ए एन फिश वर्ल्ड कराड आपल्या वैयक्तिक गोपनीयतेचा संपूर्ण आदर करते. संपर्क फॉर्म किंवा फोनद्वारे आपण दिलेली माहिती (नाव, संपर्क क्रमांक, ईमेल) आम्ही केवळ आपल्या प्रश्नाला उत्तर देण्यासाठी व आवश्यक ग्राहक सेवेसाठी वापरतो."

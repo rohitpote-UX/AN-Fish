@@ -58,7 +58,7 @@ export function LedgerCard() {
     >
       <motion.div
         style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-        className="relative rounded-3xl bg-[#0F1F10] border border-white/10 p-6 sm:p-10 shadow-2xl overflow-hidden group cursor-pointer"
+        className="relative rounded-3xl bg-[#071A24] border border-white/10 p-6 sm:p-10 shadow-2xl overflow-hidden group cursor-pointer"
       >
         {/* Subtle grid pattern background */}
         <div
