@@ -7,6 +7,7 @@ import { CatchCatalogSection } from "@/components/sections/CatchCatalogSection";
 import { Marquee } from "@/components/ui/Marquee";
 import { FinalCta } from "@/components/sections/home/FinalCta";
 import { getSitePricing } from "@/lib/sitePricing";
+import { MasalaShowcase } from "@/components/sections/MasalaShowcase";
 
 // Live prices / availability come from today's admin stock — refresh every minute.
 export const revalidate = 60;
@@ -91,6 +92,7 @@ export default async function CatchPage({
       <div className="relative z-10">
         <Marquee items={marqueeItems} />
         <CatchCatalogSection pricing={pricing} />
+        <MasalaShowcase variant="full" />
         <FinalCta />
       </div>
     </div>

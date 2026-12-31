@@ -5,6 +5,7 @@ import { Hero, type KhajurTeaser } from "@/components/sections/home/Hero";
 import { getKhajurSettings, loadKhajurProducts } from "@/lib/khajur";
 import { getSitePricing } from "@/lib/sitePricing";
 import { SignatureSection } from "@/components/sections/home/SignatureSection";
+import { MasalaShowcase } from "@/components/sections/MasalaShowcase";
 import { ServicesSection } from "@/components/sections/home/ServicesSection";
 import { MaharashtraMapSection } from "@/components/sections/home/MaharashtraMapSection";
 import { GallerySection } from "@/components/sections/home/GallerySection";
@@ -60,6 +61,9 @@ export default async function HomePage({
 
       {/* 04. STORES (#franchise-map) — nearest store, 3 main stores, map (toggle on phones), franchise strip */}
       <MaharashtraMapSection />
+
+      {/* 04b. AN SPICES (#masale) — masala packs teaser, link to full range on /catch */}
+      <MasalaShowcase variant="teaser" />
 
       {/* 05. VIDEOS (#gallery) — 2 videos + link to all videos */}
       <GallerySection />

@@ -29,8 +29,7 @@ const NAV_LINKS: NavLinkItem[] = [
   { href: "/khajur", labelMr: "खजूर", labelEn: "Dates", labelHi: "खजूर" },
   { href: "#services", labelMr: "का निवडाल?", labelEn: "Why Us", labelHi: "हमें क्यों चुनें?" },
   { href: "#gallery", labelMr: "गॅलरी", labelEn: "Gallery", labelHi: "गैलरी" },
-  { href: "#reviews", labelMr: "अभिप्राय", labelEn: "Reviews", labelHi: "समीक्षाएं" },
-  { href: "#faq", labelMr: "प्रश्न", labelEn: "FAQ", labelHi: "एफएक्यू" },
+  { href: "#masale", labelMr: "मसाले", labelEn: "Masalas", labelHi: "मसाले" },
   { href: "#contact", labelMr: "संपर्क", labelEn: "Contact", labelHi: "संपर्क", page: "/contact" },
 ];
 
@@ -177,7 +176,7 @@ export function Header() {
           isScrolled ? "h-0 opacity-0 overflow-hidden py-0 border-transparent" : "h-9 opacity-100 py-1"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 flex h-full items-center justify-between text-[13px] font-medium">
+        <div className="w-full px-4 sm:px-6 lg:px-8 flex h-full items-center justify-between text-[13px] font-medium">
           
           {/* Operating Hours */}
           <div className="flex items-center gap-2 text-white/90">
@@ -224,7 +223,7 @@ export function Header() {
         }`}
       >
         <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#0A9AD9]/40 to-transparent" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 flex items-center justify-between gap-4">
+        <div className="w-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
           
           {/* Logo & Brand Emblem */}
           <a

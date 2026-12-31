@@ -45,7 +45,7 @@ export function useNearestStore() {
 
   // portal: parents with transform / backdrop-blur would otherwise trap the fixed overlay
   const sheet = state === "closed" ? null : createPortal(
-      <div className="fixed inset-0 z-[60] sm:grid sm:place-items-center sm:p-6" role="dialog" aria-modal="true" aria-label={L("आपल्या जवळची दालने", "Stores near you", "आपके पास की शाखाएं")}>
+      <div className="fixed inset-0 z-[210] sm:grid sm:place-items-center sm:p-6" role="dialog" aria-modal="true" aria-label={L("आपल्या जवळची दालने", "Stores near you", "आपके पास की शाखाएं")}>
         <button type="button" aria-label="Close" onClick={() => setSheet("closed")} className="absolute inset-0 cursor-default bg-black/55" />
         <div data-lenis-prevent className="absolute inset-x-0 bottom-0 max-h-[88vh] overflow-y-auto overscroll-contain rounded-t-[28px] bg-white px-4 pt-3 shadow-2xl sm:relative sm:w-full sm:max-w-md sm:rounded-[28px]" style={{ paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))" }}>
           <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-[#071C2C]/15 sm:invisible" />
