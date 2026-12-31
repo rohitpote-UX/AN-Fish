@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useLocale } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/routing";
 import { motion, AnimatePresence } from "framer-motion";
-import { Clock, Phone, MapPin, Globe, Menu, X, MessageCircle, ChevronDown, Check } from "lucide-react";
+import { Clock, Phone, MapPin, Globe, Menu, X, MessageCircle, ArrowRight, Check } from "lucide-react";
 import { PLACEHOLDERS } from "@/data/placeholders";
 import { useScrollStore } from "@/store/scroll";
 import { useNearestStore } from "./NearestStore";
@@ -58,25 +58,26 @@ export function Header() {
 
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [langMenuOpen, setLangMenuOpen] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
+  const langRef = useRef<HTMLDivElement>(null);
+
+  // Close the language menu on outside click / Escape
+  useEffect(() => {
+    if (!langOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (langRef.current && !langRef.current.contains(e.target as Node)) setLangOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setLangOpen(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [langOpen]);
   const [activeId, setActiveId] = useState<string>("home");
   const mobileDrawerRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
-  const langDropdownRef = useRef<HTMLDivElement>(null);
-
-  // Close language dropdown on outside click
-  useEffect(() => {
-    const handleOutsideClick = (event: MouseEvent) => {
-      if (
-        langDropdownRef.current &&
-        !langDropdownRef.current.contains(event.target as Node)
-      ) {
-        setLangMenuOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleOutsideClick);
-    return () => document.removeEventListener("mousedown", handleOutsideClick);
-  }, []);
 
   useEffect(() => {
     let ticking = false;
@@ -218,8 +219,8 @@ export function Header() {
       <div
         className={`relative w-full transition-all duration-300 ${
           isScrolled
-            ? "bg-white/95 backdrop-blur-md shadow-md py-3.5 border-b border-[#071A24]/10 text-[#071A24]"
-            : "bg-white/90 backdrop-blur-sm py-5 border-b border-[#071A24]/05 text-[#071A24]"
+            ? "bg-white/95 backdrop-blur-md shadow-md py-1.5 border-b border-[#071A24]/10 text-[#071A24]"
+            : "bg-white/90 backdrop-blur-sm py-2.5 border-b border-[#071A24]/05 text-[#071A24]"
         }`}
       >
         <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#0A9AD9]/40 to-transparent" />
@@ -286,25 +287,25 @@ export function Header() {
                   className={`relative inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 py-2 font-marathi-display text-[0.92rem] font-semibold leading-none transition-colors duration-200 ${
                     link.href === "/khajur"
                       ? `mx-0.5 bg-[#B7791F]/12 text-[#8A5A12] ring-1 ring-[#B7791F]/30 hover:bg-[#B7791F] hover:text-white ${pathname === "/khajur" ? "!bg-[#B7791F] !text-white" : ""}`
-                      : active ? "text-[#0A9AD9]" : "text-[#071A24]/85 hover:text-[#0A9AD9]"
-                  }`}
+                      : active ? "text-[#0A7FB8]" : "text-[#071A24]/80 hover:text-[#071A24]"
+                  } group`}
                 >
-                  {active && (
-                    <motion.span
-                      layoutId="nav-active-pill"
-                      aria-hidden="true"
-                      className="absolute inset-0 -z-10 rounded-full bg-[#0A9AD9]/10 ring-1 ring-[#0A9AD9]/20"
-                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                    />
-                  )}
                   <span className="relative">
                     {locale === "mr" ? link.labelMr : locale === "hi" ? link.labelHi : link.labelEn}
                   </span>
+                  {/* hover hint: thin underline that grows from the centre */}
+                  {!active && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute bottom-1.5 left-1/2 h-[2px] w-0 -translate-x-1/2 rounded-full bg-[#071A24]/25 transition-all duration-300 group-hover:w-[calc(100%-1.5rem)]"
+                    />
+                  )}
+                  {/* active: brand underline that glides between links */}
                   {active && (
                     <motion.span
-                      layoutId="nav-active-dot"
+                      layoutId="nav-active-underline"
                       aria-hidden="true"
-                      className="absolute -bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-[#FBBF24]"
+                      className="absolute bottom-1 left-3 right-3 h-[3px] rounded-full bg-gradient-to-r from-[#0A9AD9] to-[#0A6FA8] shadow-[0_2px_8px_rgba(10,154,217,0.45)]"
                       transition={{ type: "spring", stiffness: 420, damping: 34 }}
                     />
                   )}
@@ -316,63 +317,71 @@ export function Header() {
           {/* Right Action: Single Language Dropdown + Order Button + Hamburger */}
           <div className="flex items-center gap-2 sm:gap-3">
             
-            {/* Single Elegant 3-Language Selector (Desktop & Tablet) */}
-            <div className="relative" ref={langDropdownRef}>
+            {/* Language: globe icon button -> small menu */}
+            <div className="relative hidden lg:block" ref={langRef}>
               <button
                 type="button"
-                onClick={() => setLangMenuOpen((prev) => !prev)}
-                className="hidden lg:inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#071A24]/15 hover:border-[#0A9AD9] text-[13px] font-bold text-[#071A24] hover:text-[#0A9AD9] transition-all cursor-pointer bg-white shadow-2xs hover:shadow-sm"
-                aria-expanded={langMenuOpen}
+                onClick={() => setLangOpen((v) => !v)}
+                aria-expanded={langOpen}
+                aria-haspopup="listbox"
                 aria-label="Select Language (मराठी, English, हिंदी)"
+                className={`group inline-flex !min-h-0 h-10 items-center gap-1.5 rounded-full border bg-white/80 pl-1 pr-3 backdrop-blur transition-all duration-200 cursor-pointer hover:border-[#0A9AD9]/50 hover:bg-white hover:shadow-[0_6px_16px_-8px_rgba(7,26,36,0.35)] ${
+                  langOpen ? "border-[#0A9AD9]/60 bg-white" : "border-[#071A24]/10"
+                }`}
               >
-                <Globe className="w-3.5 h-3.5 text-[#0A9AD9]" />
-                <span className="font-semibold">
-                  {locale === "mr" ? "मराठी" : locale === "hi" ? "हिंदी" : "English"}
-                </span>
-                <ChevronDown
-                  className={`w-3 h-3 text-[#071A24]/50 transition-transform duration-200 ${
-                    langMenuOpen ? "rotate-180" : ""
+                <span
+                  className={`grid size-8 place-items-center rounded-full transition-colors ${
+                    langOpen ? "bg-[#0A9AD9] text-white" : "bg-[#0A9AD9]/10 text-[#0A9AD9] group-hover:bg-[#0A9AD9] group-hover:text-white"
                   }`}
-                />
+                >
+                  <Globe className="h-4 w-4" />
+                </span>
+                <span className="text-[0.8125rem] font-bold text-[#071A24]/80">
+                  {locale === "mr" ? "मराठी" : locale === "hi" ? "हिंदी" : "EN"}
+                </span>
               </button>
-
-              {langMenuOpen && (
-                <div className="absolute right-0 top-full mt-2 w-48 rounded-2xl bg-white border border-[#071A24]/10 shadow-2xl py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
-                  <div className="px-3.5 py-1 text-[12px] font-bold text-[#071A24]/50 uppercase tracking-wider border-b border-[#071A24]/08 mb-1">
-                    भाषा निवडा / Select Language
-                  </div>
-                  {LANGUAGES.map((lang) => {
-                    const isSelected = locale === lang.code;
-                    return (
-                      <button
-                        key={lang.code}
-                        type="button"
-                        onClick={() => {
-                          setLangMenuOpen(false);
-                          router.replace(pathname, { locale: lang.code });
-                        }}
-                        className={`w-full min-h-11 px-3.5 py-2 text-left text-[13px] font-bold flex items-center justify-between transition-colors cursor-pointer ${
-                          isSelected
-                            ? "bg-[#EBF8FF] text-[#0A9AD9]"
-                            : "text-[#071A24]/80 hover:bg-[#F8FAFC] hover:text-[#0A9AD9]"
-                        }`}
-                      >
-                        <div className="flex flex-col">
-                          <span className="font-bold">{lang.shortName}</span>
-                          <span className="text-[12px] font-normal text-[#071A24]/55">
-                            {lang.code === "mr"
-                              ? "प्राथमिक भाषा (Default)"
-                              : lang.code === "en"
-                              ? "Second Language"
-                              : "तृतीय भाषा (Tertiary)"}
+              <AnimatePresence>
+                {langOpen && (
+                  <motion.div
+                    role="listbox"
+                    initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -6, scale: 0.97 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute right-0 top-full z-50 mt-2.5 w-52 origin-top-right rounded-2xl border border-[#071A24]/8 bg-white p-1.5 shadow-[0_24px_48px_-16px_rgba(7,26,36,0.35)]"
+                  >
+                    {LANGUAGES.map((lang) => {
+                      const isSelected = locale === lang.code;
+                      const badge = lang.code === "mr" ? "म" : lang.code === "hi" ? "हि" : "En";
+                      return (
+                        <button
+                          key={lang.code}
+                          type="button"
+                          role="option"
+                          aria-selected={isSelected}
+                          onClick={() => {
+                            setLangOpen(false);
+                            if (!isSelected) router.replace(pathname, { locale: lang.code });
+                          }}
+                          className={`flex w-full min-h-11 items-center gap-3 rounded-xl px-2 py-1.5 text-left text-[0.9375rem] font-bold transition-colors cursor-pointer ${
+                            isSelected ? "bg-[#0A9AD9]/10 text-[#0A7FB8]" : "text-[#071A24] hover:bg-[#F3F7FA]"
+                          }`}
+                        >
+                          <span
+                            className={`grid size-8 shrink-0 place-items-center rounded-full text-[0.8125rem] ${
+                              isSelected ? "bg-[#0A9AD9] text-white" : "bg-[#071A24]/6 text-[#071A24]/70"
+                            }`}
+                          >
+                            {badge}
                           </span>
-                        </div>
-                        {isSelected && <Check className="w-4 h-4 text-[#0A9AD9] shrink-0" />}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
+                          <span className="flex-1">{lang.code === "mr" ? "मराठी" : lang.code === "hi" ? "हिंदी" : "English"}</span>
+                          {isSelected && <Check className="h-4 w-4 text-[#0A9AD9]" />}
+                        </button>
+                      );
+                    })}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             {/* Primary CTA: find the nearest store (visit-or-call; no online fish orders) */}
@@ -380,14 +389,23 @@ export function Header() {
               type="button"
               onClick={findNearest}
               aria-haspopup="dialog"
-              className="hidden min-[480px]:inline-flex shrink-0 whitespace-nowrap items-center gap-2.5 px-5 sm:px-7 py-3 sm:py-3.5 rounded-full bg-gradient-to-r from-[#0A9AD9] to-[#0773B0] hover:from-[#071A24] hover:to-[#0A3A5A] text-white font-extrabold text-[0.98rem] sm:text-[1.05rem] leading-none ring-2 ring-white/70 shadow-[0_14px_30px_-10px_rgba(10,154,217,0.9)] hover:-translate-y-0.5 hover:scale-[1.03] active:scale-95 transition-all duration-300 cursor-pointer">
-              <MapPin className="w-5 h-5" />
-              <span>
-                {locale === "mr"
-                  ? "जवळचे दालन"
-                  : locale === "hi"
-                  ? "नज़दीकी शाखा"
-                  : "Nearest Store"}
+              className="anf-cta group relative hidden min-[480px]:inline-flex !min-h-0 h-10 shrink-0 items-center overflow-hidden rounded-full p-[1.5px] shadow-[0_10px_22px_-12px_rgba(7,26,36,0.8)] transition-all duration-300 cursor-pointer hover:-translate-y-0.5 hover:shadow-[0_14px_26px_-12px_rgba(10,124,184,0.9)] active:translate-y-0 active:scale-[0.98]"
+            >
+              {/* thin rotating glow border */}
+              <span
+                aria-hidden="true"
+                className="absolute left-1/2 top-1/2 aspect-square w-[150%] -translate-x-1/2 -translate-y-1/2 bg-[conic-gradient(from_0deg,transparent_0deg,#6EC6F0_70deg,#FBBF24_120deg,transparent_180deg,transparent_360deg)] opacity-90 motion-safe:animate-[spin_4s_linear_infinite]"
+              />
+              <span className="relative flex h-full items-center gap-2 rounded-full bg-gradient-to-r from-[#071A24] via-[#0A2A3F] to-[#0B3A57] pl-1 pr-3.5 text-white ring-1 ring-white/10">
+                <span className="relative grid size-7 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#14A6E6] to-[#0A6FA8]">
+                  <span aria-hidden="true" className="absolute inset-0 rounded-full ring-1 ring-[#6EC6F0]/70 motion-safe:animate-ping [animation-duration:2.4s]" />
+                  <MapPin className="relative h-3.5 w-3.5" />
+                </span>
+                <span className="whitespace-nowrap text-[0.875rem] font-bold tracking-wide">
+                  {locale === "mr" ? "जवळचे दालन शोधा" : locale === "hi" ? "नज़दीकी शाखा खोजें" : "Find a Store"}
+                </span>
+                <ArrowRight aria-hidden="true" className="h-3.5 w-3.5 text-[#FBBF24] transition-transform duration-300 group-hover:translate-x-0.5" />
+                <span aria-hidden="true" className="anf-khajur-shine pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 skew-x-[-20deg] bg-gradient-to-r from-transparent via-white/15 to-transparent" />
               </span>
             </button>
 
