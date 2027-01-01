@@ -23,6 +23,12 @@ export default function proxy(req: NextRequest) {
       url.pathname = pathname.slice("/admin".length) || "/";
       return NextResponse.redirect(url);
     }
+    // Admin apps installed with the website's manifest open at /mr: send them to the panel.
+    if (/^\/(mr|en|hi)(\/|$)/.test(pathname)) {
+      const url = req.nextUrl.clone();
+      url.pathname = "/";
+      return NextResponse.redirect(url);
+    }
     const url = req.nextUrl.clone();
     url.pathname = "/admin" + (pathname === "/" ? "" : pathname);
     return NextResponse.rewrite(url);

@@ -58,6 +58,8 @@ export async function generateMetadata({
     title,
     description,
     metadataBase: new URL("https://anfishworld.com"),
+    // Linked here, not as app/manifest.ts: that file would also replace the admin panel's own manifest.
+    manifest: "/manifest.webmanifest",
     alternates: {
       canonical: `/${locale}`,
       languages: {
