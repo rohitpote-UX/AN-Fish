@@ -3,158 +3,61 @@
 import React from "react";
 import Image from "next/image";
 import { useLocale } from "next-intl";
-import { Users } from "lucide-react";
+import { PLACEHOLDERS } from "@/data/placeholders";
 
-interface TeamMember {
-  id: string;
-  nameEn: string;
-  nameMr: string;
-  roleEn: string;
-  roleMr: string;
-  image: string;
-  bioEn: string;
-  bioMr: string;
-  badgeEn: string;
-  badgeMr: string;
+/** Neutral head-and-shoulders figure, shown until the person's photo arrives. */
+function Silhouette() {
+  return (
+    <svg viewBox="0 0 200 250" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 size-full" aria-hidden="true">
+      <g fill="#9CCBE4">
+        <path d="M10 250c0-52 34-80 90-80s90 28 90 80z" />
+        <path d="M78 138h44v38c0 12-10 20-22 20s-22-8-22-20z" fill="#8ABFDB" />
+        <path d="M100 48c27 0 42 20 42 48 0 31-19 56-42 56S58 127 58 96c0-28 15-48 42-48z" />
+      </g>
+      <path d="M56 100c-6-38 14-62 46-62 30 0 48 22 42 60-4-16-10-26-18-30-18 6-40 6-54 0-8 6-13 16-16 32z" fill="#5E9DBF" />
+    </svg>
+  );
 }
 
-const TEAM_MEMBERS: TeamMember[] = [
-  {
-    id: "founder",
-    nameEn: "Ameer Nadaf",
-    nameMr: "अमीर नदाफ",
-    roleEn: "Owner of AN Fish • Founder / CEO",
-    roleMr: "ए एन फिशचे मालक • संस्थापक / CEO",
-    image: "/media/founder-owner.jpg",
-    bioEn: "Visionary Owner of AN Fish, Founder & CEO. Pioneered direct Ratnagiri harbour dawn procurement and established Karad's first dedicated 0°C liquid slurry retail hub and strict chemical-free standards.",
-    bioMr: "ए एन फिशचे आदरणीय मालक, संस्थापक व मुख्य कार्यकारी अधिकारी (CEO). पहाटेच्या थेट सागरी लिलाव खरेदीचे प्रणेते आणि कराडमध्ये अखंड ०°C शीतसाखळी दालनाची यशस्वी उभारणी.",
-    badgeEn: "Owner • Founder & CEO",
-    badgeMr: "मालक • संस्थापक व CEO",
-  },
-  {
-    id: "operations",
-    nameEn: "Nitin Pawar",
-    nameMr: "नितीन पवार",
-    roleEn: "Head of Cold-Chain & Dock Logistics",
-    roleMr: "प्रमुख, शीतसाखळी व बंदर वाहतूक",
-    image: "/media/harbour-catch.jpg",
-    bioEn: "Oversees 4:00 AM auction selections and manages continuous temperature-controlled transit across the Western Ghats.",
-    bioMr: "पहाटे ४:०० च्या लिलावातून मासे निवडणे आणि घाटातून कराडपर्यंत सुरक्षित तापमान नियंत्रण सांभाळणे.",
-    badgeEn: "Logistics Lead",
-    badgeMr: "वाहतूक प्रमुख",
-  },
-  {
-    id: "master-cutter",
-    nameEn: "Santosh Kadam",
-    nameMr: "संतोष कदम",
-    roleEn: "Master Fishmonger & Kitchen Cut Specialist",
-    roleMr: "मास्टर कटिंग कारागीर व स्वच्छता प्रमुख",
-    image: "/media/cutting-hygiene.jpg",
-    bioEn: "Over 18 years of traditional cutting mastery; trains all counter personnel in RO water washing and chef-grade portioning.",
-    bioMr: "१८ वर्षांहून अधिक कटिंगचा अनुभव; सर्व कर्मचाऱ्यांना आरओ पाण्यातील स्वच्छता व चोख कटिंगचे प्रशिक्षण.",
-    badgeEn: "Master Artisan",
-    badgeMr: "कटिंग तज्ज्ञ",
-  },
-  {
-    id: "b2b-relations",
-    nameEn: "Chef Deepak Salunkhe",
-    nameMr: "शेफ दीपक साळुंखे",
-    roleEn: "Hospitality & Wholesale Supply Lead",
-    roleMr: "हॉटेल्स व घाऊक पुरवठा प्रमुख",
-    image: "/media/b2b-chef.jpg",
-    bioEn: "Partners directly with executive chefs and wedding caterers across Satara district for guaranteed zero-waste seafood fulfillment.",
-    bioMr: "सातारा व कराडमधील नामांकित हॉटेल्स आणि केटरर्ससाठी वेळेवर घाऊक मासोळी पुरवठ्याची हमी.",
-    badgeEn: "Culinary Lead",
-    badgeMr: "हॉस्पिटॅलिटी प्रमुख",
-  },
-];
-
+/** Management team: photo, name and designation. People and photos live in PLACEHOLDERS.MANAGEMENT. */
 export function TeamSection() {
   const locale = useLocale();
-  const isMarathi = locale === "mr";
+  const L = (mr: string, en: string, hi: string) => (locale === "en" ? en : locale === "hi" ? hi : mr);
+  const display = locale === "en" ? "font-latin-display !leading-[1.15]" : "font-marathi-display !leading-[1.3] [word-spacing:0.06em]";
 
   return (
-    <section
-      id="team"
-      aria-label="Our Leadership Team"
-      className="py-12 sm:py-20 px-4 sm:px-6 lg:px-12 max-w-7xl mx-auto space-y-8 sm:space-y-12"
-    >
-      {/* Header */}
-      <div className="max-w-3xl text-left space-y-4">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#EBF8FF] border border-[#0A9AD9]/20 text-[0.8125rem] font-mono-accent text-[#0A9AD9] uppercase tracking-wider font-bold">
-          <Users className="w-3.5 h-3.5" />
-          <span>{isMarathi ? "आमची माणसे" : "LEADERSHIP & CRAFT"}</span>
+    <section id="team" aria-labelledby="team-title" className="scroll-mt-20 bg-[#F3F9FD] py-14 sm:py-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-12">
+        <div className="mx-auto max-w-2xl text-center">
+          <h2 id="team-title" className={`text-balance text-[1.75rem] font-extrabold text-[#071A24] sm:text-4xl lg:text-[2.75rem] ${display}`}>
+            {L("आमचे व्यवस्थापन मंडळ", "Our Management Team", "हमारा प्रबंधन मंडल")}
+          </h2>
+          <p className="mt-3 font-marathi-body text-base leading-relaxed text-[#071A24]/75 sm:text-lg">
+            {L("ए एन फिश वर्ल्ड चालवणारी माणसे.", "The people who run AN Fish World.", "ए एन फिश वर्ल्ड चलाने वाले लोग।")}
+          </p>
         </div>
 
-        <h2
-          className={`text-balance text-[1.75rem] sm:text-4xl lg:text-5xl font-bold text-[#071A24] tracking-[-0.04em] leading-[1.02] ${
-            isMarathi ? "font-marathi-display" : "font-latin-display"
-          }`}
-        >
-          {isMarathi ? "ताजेपणाच्या पाठीशी उभी असलेली विश्वासू माणसे." : "The People Who Guard Your Freshness."}
-        </h2>
-
-        <p
-          className={`text-base sm:text-xl text-[#071A24]/70 leading-relaxed ${
-            isMarathi ? "font-marathi-body" : "font-sans"
-          }`}
-        >
-          {isMarathi
-            ? "पहाटेच्या बंदरावर उभे राहणाऱ्या खरेदीदारांपासून ते दालनातील कुशल कटिंग तज्ज्ञांपर्यंत — एका ध्येयाने काम करणारी टीम."
-            : "From dawn dock selectors bidding before sunrise to counter artisans slicing with surgical precision."}
-        </p>
-      </div>
-
-      {/* Team Cards Grid (Alethia Reference Style with Hover Expansion) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
-        {TEAM_MEMBERS.map((m) => (
-          <div
-            key={m.id}
-            className="group rounded-3xl overflow-hidden bg-white ring-1 ring-[#071A24]/8 hover:ring-[#0A9AD9]/50 shadow-[0_24px_48px_-34px_rgba(7,26,36,0.7)] transition-all duration-300 flex flex-col justify-between"
-          >
-            {/* Portrait Image */}
-            <div className="relative aspect-[4/3] w-full sm:aspect-[3/4] overflow-hidden bg-[#E9F7FF]">
-              <Image
-                src={m.image}
-                alt={m.nameEn}
-                fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 300px"
-                className="object-cover object-[50%_20%] group-hover:scale-105 transition-transform duration-500"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-
-              <div className="absolute top-4 left-4">
-                <span className="px-3 py-1 rounded-full bg-white/90 backdrop-blur-md text-[#071A24] text-[0.8125rem] font-mono-accent font-bold uppercase tracking-wider shadow-xs">
-                  {isMarathi ? m.badgeMr : m.badgeEn}
-                </span>
-              </div>
-
-              <div className="absolute bottom-4 left-4 right-4 text-white">
-                <h3
-                  className={`text-xl font-bold leading-tight ${
-                    isMarathi ? "font-marathi-display" : "font-latin-display"
-                  }`}
-                >
-                  {isMarathi ? m.nameMr : m.nameEn}
-                </h3>
-                <p className="text-[0.8125rem] text-[#6EC6F0] font-mono-accent font-medium mt-0.5">
-                  {isMarathi ? m.roleMr : m.roleEn}
-                </p>
-              </div>
-            </div>
-
-            {/* Bio on Card Bottom */}
-            <div className="p-5 flex-grow flex flex-col justify-between bg-white">
-              <p
-                className={`text-[0.9375rem] text-[#071A24]/75 leading-relaxed ${
-                  isMarathi ? "font-marathi-body" : "font-sans"
-                }`}
-              >
-                {isMarathi ? m.bioMr : m.bioEn}
-              </p>
-            </div>
-          </div>
-        ))}
+        {/* flex, not grid: an incomplete last row stays centred */}
+        <ul className="mt-9 flex flex-wrap justify-center gap-3 sm:mt-12 sm:gap-6">
+          {PLACEHOLDERS.MANAGEMENT.map((m) => {
+            const name = L(m.nameMr, m.nameEn, m.nameMr);
+            return (
+              <li key={m.id} className="group flex w-[calc(50%-0.375rem)] flex-col overflow-hidden rounded-2xl bg-white shadow-[0_24px_48px_-34px_rgba(7,26,36,0.7)] ring-1 ring-[#071A24]/8 sm:w-[calc(33.333%-1rem)] sm:rounded-3xl lg:w-[calc(25%-1.125rem)]">
+                <div className="relative aspect-[4/5] overflow-hidden bg-gradient-to-b from-[#E9F7FF] to-[#CBE7F6]">
+                  {m.photo ? (
+                    <Image src={m.photo} alt={name} fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 290px" className="object-cover object-[50%_20%] transition-transform duration-500 motion-safe:group-hover:scale-[1.03]" />
+                  ) : (
+                    <Silhouette />
+                  )}
+                </div>
+                <div className="flex-1 p-3.5 text-center sm:p-5">
+                  <h3 className="font-marathi-display text-[1.0625rem] font-extrabold !leading-snug text-[#071A24] sm:text-xl">{name}</h3>
+                  <p className="mt-1 text-[0.875rem] font-semibold leading-snug text-[#0A6E9C] sm:text-[0.9375rem]">{L(m.roleMr, m.roleEn, m.roleHi)}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );

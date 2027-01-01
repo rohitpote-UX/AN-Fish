@@ -43,9 +43,9 @@ export default async function OurStoryPage({
     <article data-section="our-story-page" className="pb-16">
       <StoryHero />
       <TrustStatement />
+      <TeamSection />
       <PrinciplesList />
       <PhotoMarqueeStack />
-      <TeamSection />
       <CommunityPartners />
       <CareersCtaBand />
     </article>
