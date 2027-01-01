@@ -94,7 +94,7 @@ function PayDialog({ id, total, paid, onClose }: { id: number; total: number; pa
   const [err, setErr] = useState("");
   const seg = (on: boolean) => `!min-h-0 h-12 rounded-xl text-sm font-extrabold ring-1 ${on ? "bg-emerald-50 text-emerald-800 ring-2 ring-emerald-600" : "bg-white ring-[#172B3A]/12"}`;
   return (
-    <div className="fixed inset-0 z-[70] grid place-items-center bg-black/50 p-3" onClick={onClose}>
+    <div className="fixed inset-0 z-[70] grid place-items-center bg-black/50 px-3 pb-[calc(0.75rem+var(--sab))] pt-[calc(0.75rem+var(--sat))]" onClick={onClose}>
       <div className="w-full max-w-sm rounded-[26px] bg-white p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between"><h3 className="text-lg font-extrabold">{tr("ऑर्डर #")}{id}{" "}{tr("— पैसे मिळाले")}</h3><button onClick={onClose} aria-label="Close" className="grid size-10 place-items-center rounded-full bg-[#F3F1EC]"><X className="size-5" /></button></div>
         <div className="grid grid-cols-3 gap-2">{(["cod", "upi", "cash"] as const).map((m) => <button key={m} onClick={() => setMode(m)} className={seg(mode === m)}>{m === "cod" ? tr("डिलिव्हरीवर रोख") : m === "upi" ? "UPI" : tr("दुकानात रोख")}</button>)}</div>
@@ -119,8 +119,8 @@ export function KhajurProductDialog({ p, onClose }: { p: KProductRow | null; onC
   const inp = "h-12 w-full rounded-xl border border-[#172B3A]/12 bg-white px-3.5 text-base outline-none focus:border-[#B7791F] focus:ring-4 focus:ring-[#B7791F]/15";
   const l = "mb-1.5 block text-xs font-semibold text-[#7A8794]";
   return (
-    <div className="fixed inset-0 z-[70] grid place-items-center bg-black/50 p-3" onClick={onClose}>
-      <form action={action} className="max-h-[94vh] w-full max-w-xl overflow-y-auto rounded-[26px] bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-[70] grid place-items-center bg-black/50 px-3 pb-[calc(0.75rem+var(--sab))] pt-[calc(0.75rem+var(--sat))]" onClick={onClose}>
+      <form action={action} className="max-h-[calc(94dvh-var(--sat)-var(--sab))] w-full max-w-xl overflow-y-auto rounded-[26px] bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between border-b border-[#172B3A]/8 pb-4"><h2 className="text-xl font-extrabold">{p ? tr("बदला · {0}", p.nameMr) : tr("🌴 नवीन खजूर जोडा")}</h2><button type="button" onClick={onClose} aria-label="Close" className="grid size-11 place-items-center rounded-full bg-[#F3F1EC]"><X className="size-5" /></button></div>
         <div className="mb-4 flex items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}

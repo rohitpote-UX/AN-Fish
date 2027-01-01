@@ -59,8 +59,8 @@ function PaymentModal({ bill, onPaid, onClose }: { bill: BillData; onPaid: (b: B
   const field = "h-16 w-full rounded-2xl border border-[#172B3A]/12 bg-white px-5 text-2xl font-extrabold tabular-nums outline-none focus:border-[#0EA5A0] focus:ring-2 focus:ring-[#0EA5A0]/20";
 
   return (
-    <div className="fixed inset-0 z-[70] grid place-items-center bg-black/50 p-3 print:hidden" onClick={onClose}>
-      <div className="max-h-[96vh] w-full max-w-lg overflow-y-auto rounded-[28px] bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-[70] grid place-items-center bg-black/50 px-3 pb-[calc(0.75rem+var(--sab))] pt-[calc(0.75rem+var(--sat))] print:hidden" onClick={onClose}>
+      <div className="max-h-[calc(96dvh-var(--sat)-var(--sab))] w-full max-w-lg overflow-y-auto rounded-[28px] bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-[#172B3A]/10 pb-4">
           <h2 className="text-2xl font-extrabold tabular-nums">{inr(due)}{" "}{tr("वसूल करा")}</h2>
           <button onClick={onClose} aria-label="Close" className="grid size-12 place-items-center rounded-full bg-[#F3F1EC] hover:bg-[#E8E4DC]"><X className="size-5" /></button>
@@ -139,8 +139,8 @@ export function ReceiptDialog({ bill, settings, onClose, primary, canCollect = f
   const [reprint, setReprint] = useState(false);
   return (
     <>
-      <div className="fixed inset-0 z-[60] grid place-items-center bg-black/60 p-4 print:hidden" onClick={onClose}>
-        <div className="flex max-h-[96vh] w-full max-w-md flex-col overflow-hidden rounded-2xl bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <div className="fixed inset-0 z-[60] grid place-items-center bg-black/60 px-4 pb-[calc(0.75rem+var(--sab))] pt-[calc(0.75rem+var(--sat))] print:hidden" onClick={onClose}>
+        <div className="flex max-h-[calc(96dvh-var(--sat)-var(--sab))] w-full max-w-md flex-col overflow-hidden rounded-2xl bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
           <div className="flex items-center justify-between border-b border-[#172B3A]/10 px-5 py-3">
             <h2 className="text-lg font-bold">{tr("बिल क्र.")}{" "}{cur.billNo} · {inr(cur.total)}</h2>
             <button onClick={onClose} aria-label="Close" className="grid size-10 place-items-center rounded-lg hover:bg-[#172B3A]/5"><X className="size-5" /></button>

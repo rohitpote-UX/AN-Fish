@@ -55,7 +55,7 @@ export function CommandPalette({ pages }: { pages: PalettePage[] }) {
   return (
     <AnimatePresence>
       {open && (
-        <motion.div className="fixed inset-0 z-[80] flex items-start justify-center bg-[#071D2B]/50 p-4 pt-[12vh] backdrop-blur-sm print:hidden"
+        <motion.div className="fixed inset-0 z-[80] flex items-start justify-center bg-[#071D2B]/50 p-4 pt-[calc(12vh+var(--sat))] backdrop-blur-sm print:hidden"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)}>
           <motion.div role="dialog" aria-label={tr("शोधा")} onClick={(e) => e.stopPropagation()}
             initial={{ y: -12, scale: 0.98 }} animate={{ y: 0, scale: 1 }} exit={{ y: -8, scale: 0.98 }} transition={{ duration: 0.16 }}

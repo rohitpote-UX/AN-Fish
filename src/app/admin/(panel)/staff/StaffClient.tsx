@@ -23,8 +23,8 @@ export function Avatar({ id, name, size = 44 }: { id: number; name: string; size
 /** A centred dialog used by the staff screens. */
 function Modal({ title, onClose, children, wide = false }: { title: React.ReactNode; onClose: () => void; children: React.ReactNode; wide?: boolean }) {
   return (
-    <div className="fixed inset-0 z-[70] grid place-items-center bg-black/50 p-3" onClick={onClose}>
-      <div className={`max-h-[94vh] w-full overflow-y-auto rounded-[26px] bg-white p-5 shadow-2xl sm:p-6 ${wide ? "max-w-2xl" : "max-w-lg"}`} onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-[70] grid place-items-center bg-black/50 px-3 pb-[calc(0.75rem+var(--sab))] pt-[calc(0.75rem+var(--sat))]" onClick={onClose}>
+      <div className={`max-h-[calc(94dvh-var(--sat)-var(--sab))] w-full overflow-y-auto rounded-[26px] bg-white p-5 shadow-2xl sm:p-6 ${wide ? "max-w-2xl" : "max-w-lg"}`} onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between gap-3 border-b border-[#172B3A]/8 pb-4">
           <div className="min-w-0 flex-1">{title}</div>
           <button type="button" onClick={onClose} aria-label="Close" className="grid size-11 shrink-0 place-items-center rounded-full bg-[#F3F1EC] hover:bg-[#E8E4DC]"><X className="size-5" /></button>

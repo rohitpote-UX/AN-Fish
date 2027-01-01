@@ -65,6 +65,16 @@ export function AdminShell({ groups, tabs, roleLabel, userName, branchLabel, bra
     try { if (localStorage.getItem("anf_sidebar") === "1") setCollapsed(true); } catch { /* ignore */ }
   }, []);
   useEffect(() => { setDrawer(false); setMenu(false); }, [pathname]);
+  // While the phone menu is open only the menu scrolls; the page behind stays where it was.
+  useEffect(() => {
+    if (!drawer) return;
+    const root = document.documentElement, before = root.style.overflow;
+    root.style.overflow = "hidden";
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const close = () => { if (wide.matches) setDrawer(false); }; // phone turned sideways: the menu is hidden there
+    wide.addEventListener("change", close);
+    return () => { root.style.overflow = before; wide.removeEventListener("change", close); };
+  }, [drawer]);
 
   const toggle = () => {
     setCollapsed((v) => {
@@ -82,7 +92,7 @@ export function AdminShell({ groups, tabs, roleLabel, userName, branchLabel, bra
   const pageTitle = groups.flatMap((g) => g.items).find(active)?.label ?? crumbs.at(-1)?.label ?? "";
 
   const nav = (isCollapsed: boolean) => (
-    <div className="relative min-h-0 flex-1"><nav className="h-full space-y-6 overflow-y-auto px-3 pb-12 pt-5">
+    <div className="relative min-h-0 flex-1"><nav className="h-full space-y-6 overflow-y-auto overscroll-contain px-3 pb-12 pt-5">
       {groups.map((g) => (
         <div key={g.title}>
           {!isCollapsed && <p className="mb-2 px-3 text-[11px] font-bold tracking-wide text-white/40">{tr(g.title)}</p>}
@@ -118,7 +128,7 @@ export function AdminShell({ groups, tabs, roleLabel, userName, branchLabel, bra
   return (
     <div className="min-h-screen bg-[#F5F7FA] font-[Baloo_2,sans-serif] text-[#172B3A]">
       {/* Desktop sidebar */}
-      <aside className={`print:hidden fixed inset-y-0 left-0 z-30 hidden flex-col bg-[#071D2B] transition-[width] duration-200 lg:flex ${collapsed ? "w-[76px]" : "w-[256px]"}`}>
+      <aside className={`print:hidden fixed inset-y-0 left-0 z-30 hidden flex-col pb-[var(--sab)] pt-[var(--sat)] bg-[#071D2B] transition-[width] duration-200 lg:flex ${collapsed ? "w-[76px]" : "w-[256px]"}`}>
         <div className="flex h-16 items-center border-b border-white/10 px-4"><Link href={homeHref}><Brand collapsed={collapsed} /></Link></div>
         {nav(collapsed)}
         <button onClick={toggle} className="m-3 flex !min-h-0 h-10 items-center justify-center gap-2 rounded-xl text-sm font-bold text-white/60 hover:bg-white/8 hover:text-white" aria-label="Toggle sidebar">
@@ -127,9 +137,9 @@ export function AdminShell({ groups, tabs, roleLabel, userName, branchLabel, bra
       </aside>
 
       {/* Mobile drawer */}
-      {drawer && <div className="fixed inset-0 z-40 bg-black/50 lg:hidden" onClick={() => setDrawer(false)} />}
-      <aside className={`print:hidden fixed inset-y-0 left-0 z-50 flex w-[280px] flex-col bg-[#071D2B] transition-transform duration-200 lg:hidden ${drawer ? "translate-x-0" : "-translate-x-full"}`}>
-        <div className="flex h-16 items-center justify-between border-b border-white/10 px-4">
+      {drawer && <div className="fixed inset-0 z-40 touch-none bg-black/50 lg:hidden" onClick={() => setDrawer(false)} />}
+      <aside className={`print:hidden fixed inset-y-0 left-0 z-50 flex w-[280px] flex-col pb-[var(--sab)] pt-[var(--sat)] bg-[#071D2B] transition-transform duration-200 lg:hidden ${drawer ? "translate-x-0" : "-translate-x-full"}`}>
+        <div className="flex h-16 shrink-0 touch-none items-center justify-between border-b border-white/10 px-4">
           <Brand collapsed={false} />
           <button onClick={() => setDrawer(false)} aria-label="Close menu" className="grid size-10 place-items-center rounded-lg text-white/70 hover:bg-white/10"><X className="size-5" /></button>
         </div>
@@ -137,7 +147,7 @@ export function AdminShell({ groups, tabs, roleLabel, userName, branchLabel, bra
       </aside>
 
       <div className={`transition-[padding] duration-200 print:!pl-0 ${collapsed ? "lg:pl-[76px]" : "lg:pl-[256px]"}`}>
-        <header className="print:hidden sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-[#172B3A]/8 bg-white/90 px-4 backdrop-blur sm:px-6">
+        <header className="print:hidden sticky top-0 z-20 flex h-[calc(4rem+var(--sat))] items-center pt-[var(--sat)] gap-3 border-b border-[#172B3A]/8 bg-white/90 px-4 backdrop-blur sm:px-6">
           <button onClick={() => setDrawer(true)} aria-label="Open menu" className="grid size-10 place-items-center rounded-lg hover:bg-[#172B3A]/5 lg:hidden"><Menu className="size-5" /></button>
           <ol className="flex min-w-0 items-center gap-1.5 text-sm">
             <li><Link href={homeHref} className="font-semibold text-[#7A8794] hover:text-[#0EA5A0]">{tr("मुख्य पान")}</Link></li>
@@ -180,7 +190,7 @@ export function AdminShell({ groups, tabs, roleLabel, userName, branchLabel, bra
             )}
           </div>
         </header>
-        <main className={`min-w-0 max-w-full px-4 py-6 sm:px-6 print:p-0 ${tabs.length ? "pb-28 lg:pb-6" : ""}`}>
+        <main className={`min-w-0 max-w-full px-4 py-6 sm:px-6 print:p-0 ${tabs.length ? "pb-[calc(7rem+var(--sab))] lg:pb-6" : ""}`}>
           <h1 className="sr-only">{tr(pageTitle)}</h1>
           <div key={path} className="anf-in">{children}</div>
         </main>

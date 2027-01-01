@@ -22,8 +22,8 @@ function NewFishDialog({ branchId, categories, onClose, onAdded }: { branchId: n
   const inp = "h-12 w-full rounded-xl border border-[#172B3A]/12 bg-white px-3.5 text-base outline-none focus:border-[#0EA5A0] focus:ring-4 focus:ring-[#0EA5A0]/15";
   const l = "mb-1.5 block text-xs font-semibold text-[#7A8794]";
   return (
-    <div className="fixed inset-0 z-[70] grid place-items-center bg-black/50 p-3" onClick={onClose}>
-      <form action={action} className="max-h-[94vh] w-full max-w-lg overflow-y-auto rounded-[26px] bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-[70] grid place-items-center bg-black/50 px-3 pb-[calc(0.75rem+var(--sab))] pt-[calc(0.75rem+var(--sat))]" onClick={onClose}>
+      <form action={action} className="max-h-[calc(94dvh-var(--sat)-var(--sab))] w-full max-w-lg overflow-y-auto rounded-[26px] bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="mb-5 flex items-center justify-between gap-3 border-b border-[#172B3A]/8 pb-4">
           <div className="flex items-center gap-3"><span className="grid size-11 place-items-center rounded-2xl bg-[#0EA5A0]/12 text-[#0B7F7B]"><Fish className="size-6" /></span><div><h2 className="text-xl font-extrabold">{tr("नवीन मासा जोडा")}</h2><p className="text-xs text-[#7A8794]">{tr("यादीत नसलेला मासा — लगेच आजच्या स्टॉकमध्ये")}</p></div></div>
           <button type="button" onClick={onClose} aria-label="Close" className="grid size-11 place-items-center rounded-full bg-[#F3F1EC] hover:bg-[#E8E4DC]"><X className="size-5" /></button>

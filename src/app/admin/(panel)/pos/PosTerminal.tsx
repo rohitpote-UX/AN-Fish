@@ -233,7 +233,7 @@ export function PosTerminal({ fish, settings, unpaid, managerTel, stockHref }: {
         {/* Fish picker */}
         <div className="min-w-0">
           {fish.length > 0 && (
-            <div className="sticky top-16 z-10 -mx-4 space-y-3 bg-[#F5F7FA] px-4 pb-3 pt-1 sm:-mx-6 sm:px-6 lg:static lg:mx-0 lg:px-0">
+            <div className="sticky top-[calc(4rem+var(--sat))] z-10 -mx-4 space-y-3 bg-[#F5F7FA] px-4 pb-3 pt-1 sm:-mx-6 sm:px-6 lg:static lg:mx-0 lg:px-0">
               <div className="relative">
                 <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-[#7A8794]" />
                 <input
@@ -303,12 +303,12 @@ export function PosTerminal({ fish, settings, unpaid, managerTel, stockHref }: {
         </div>
 
         {/* Cart: side panel on desktop, slide-up sheet on phones */}
-        <div ref={panelRef} style={panelH ? { height: panelH } : undefined} className={`lg:sticky lg:top-20 lg:block lg:h-[calc(100vh-6rem)] ${cartOpen ? "fixed inset-x-0 bottom-0 top-16 z-40 bg-[#F5F7FA] p-3" : "hidden"}`}>{cartPanel}</div>
+        <div ref={panelRef} style={panelH ? { height: panelH } : undefined} className={`lg:sticky lg:top-20 lg:block lg:h-[calc(100vh-6rem)] ${cartOpen ? "fixed inset-x-0 bottom-0 top-[calc(4rem+var(--sat))] z-40 bg-[#F5F7FA] p-3 pb-[calc(0.75rem+var(--sab))]" : "hidden"}`}>{cartPanel}</div>
       </div>
 
       {/* phone: cart bar */}
       {!cartOpen && cart.length > 0 && (
-        <button onClick={() => setCartOpen(true)} aria-label={tr("बिल पहा ({0})", cart.length)} className="fixed inset-x-3 bottom-3 z-30 flex h-16 items-center justify-between rounded-2xl bg-[#071D2B] px-5 text-white shadow-2xl lg:hidden">
+        <button onClick={() => setCartOpen(true)} aria-label={tr("बिल पहा ({0})", cart.length)} className="fixed inset-x-3 bottom-[calc(0.75rem+var(--sab))] z-30 flex h-16 items-center justify-between rounded-2xl bg-[#071D2B] px-5 text-white shadow-2xl lg:hidden">
           <span className="flex items-center gap-2 font-bold"><ShoppingCart className="size-5" />{" "}{tr("बिल (")}{cart.length}) · <span className="text-xl font-extrabold tabular-nums">{inr(total)}</span></span>
           <span className="rounded-xl bg-[#0EA5A0] px-4 py-2 text-base font-extrabold">{tr("पहा")}</span>
         </button>
@@ -316,8 +316,8 @@ export function PosTerminal({ fish, settings, unpaid, managerTel, stockHref }: {
 
       {/* Weight dialog */}
       {dlg && f && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/55 p-3" onClick={() => setDlg(null)}>
-          <div className="max-h-[96vh] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/55 px-3 pb-[calc(0.75rem+var(--sab))] pt-[calc(0.75rem+var(--sat))]" onClick={() => setDlg(null)}>
+          <div className="max-h-[calc(96dvh-var(--sat)-var(--sab))] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="text-xl font-extrabold">{tr(f.nameMr)}</h3>

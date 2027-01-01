@@ -40,7 +40,7 @@ export default async function AdminLoginPage() {
   if (await getSession()) redirect(await adminHref("/"));
 
   return (
-    <main className="relative grid min-h-screen place-items-center overflow-hidden bg-[#071C2C] px-4 py-10 font-[Baloo_2,sans-serif]">
+    <main className="relative grid min-h-screen place-items-center overflow-hidden bg-[#071C2C] px-4 pb-[calc(2.5rem+var(--sab))] pt-[calc(2.5rem+var(--sat))] font-[Baloo_2,sans-serif]">
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_0%,rgba(13,148,136,0.35),transparent_70%)]" />
       <SeaArt />
       <div className="relative w-full max-w-[420px]">
