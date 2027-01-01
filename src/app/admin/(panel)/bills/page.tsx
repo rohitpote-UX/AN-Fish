@@ -1,3 +1,4 @@
+import { getTr } from "@/lib/adminLang";
 import Link from "next/link";
 import { Banknote, Clock, IndianRupee, Receipt, Smartphone } from "lucide-react";
 import { adminHref, requireAnySession, todayIST } from "@/lib/adminAuth";
@@ -10,6 +11,7 @@ import { db } from "@/lib/db";
 import type { RowDataPacket } from "mysql2";
 
 export default async function BillsPage({ searchParams }: { searchParams: Promise<{ day?: string; branch?: string }> }) {
+  const tr = await getTr();
   const s = await requireAnySession();
   const sp = await searchParams;
   const isCounter = s.role === "counter";
@@ -42,29 +44,29 @@ export default async function BillsPage({ searchParams }: { searchParams: Promis
       <div className="space-y-5 print:hidden">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold">{isCounter ? "आजची बिले" : "बिले"}</h1>
-          <p className="text-sm text-[#7A8794]">{day.split("-").reverse().join("/")} · काउंटरवर बनवलेली बिले. जुने बिल पुन्हा प्रिंट करता येते.</p>
+          <h1 className="text-2xl font-extrabold">{isCounter ? tr("आजची बिले") : tr("बिले")}</h1>
+          <p className="text-sm text-[#7A8794]">{day.split("-").reverse().join("/")}{" "}{tr("· काउंटरवर बनवलेली बिले. जुने बिल पुन्हा प्रिंट करता येते.")}</p>
         </div>
         {!isCounter && (
           <form action={base} className="flex items-center gap-2">
             {branchFilter && <input type="hidden" name="branch" value={branchFilter} />}
             <input type="date" name="day" defaultValue={day} max={today} className="h-11 rounded-xl border border-[#172B3A]/15 bg-white px-3 font-semibold" />
-            <button className="h-11 rounded-xl bg-[#071D2B] px-4 text-sm font-bold text-white">पहा</button>
+            <button className="h-11 rounded-xl bg-[#071D2B] px-4 text-sm font-bold text-white">{tr("पहा")}</button>
           </form>
         )}
       </div>
       {isHead && (
         <div className="flex flex-wrap gap-2">
-          <Link href={`${base}?day=${day}`} className={`rounded-full px-3.5 py-2 text-sm font-bold ${!branchFilter ? "bg-[#071D2B] text-white" : "bg-white ring-1 ring-[#172B3A]/12"}`}>सर्व शाखा</Link>
-          {branches.map((b) => <Link key={b.id} href={`${base}?day=${day}&branch=${b.id}`} className={`rounded-full px-3.5 py-2 text-sm font-bold ${branchFilter === b.id ? "bg-[#071D2B] text-white" : "bg-white ring-1 ring-[#172B3A]/12"}`}>{String(b.name).replace(/^ए एन फिश वर्ल्ड\s*—\s*/, "")}</Link>)}
+          <Link href={`${base}?day=${day}`} className={`rounded-full px-3.5 py-2 text-sm font-bold ${!branchFilter ? "bg-[#071D2B] text-white" : "bg-white ring-1 ring-[#172B3A]/12"}`}>{tr("सर्व शाखा")}</Link>
+          {branches.map((b) => <Link key={b.id} href={`${base}?day=${day}&branch=${b.id}`} className={`rounded-full px-3.5 py-2 text-sm font-bold ${branchFilter === b.id ? "bg-[#071D2B] text-white" : "bg-white ring-1 ring-[#172B3A]/12"}`}>{tr(String(b.name).replace(/^ए एन फिश वर्ल्ड\s*—\s*/, ""))}</Link>)}
         </div>
       )}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5 [&>*:last-child]:col-span-2 md:[&>*:last-child]:col-span-1">
-        {stat(Receipt, "बिले", String(live.length), "#071D2B", bills.length > live.length ? `${bills.length - live.length} रद्द` : undefined)}
-        {stat(IndianRupee, "एकूण विक्री", fmtInr(sum()), "#0EA5A0")}
-        {stat(Banknote, "रोख", fmtInr(cashT), "#16A36A")}
-        {stat(Smartphone, "UPI / इतर", fmtInr(upiT), "#3B82C4")}
-        {stat(Clock, "पैसे बाकी", fmtInr(unpaidT), "#D97706", unpaidT > 0 ? `${live.filter((x) => !x.paid).length} बिले` : "सर्व पैसे मिळाले", unpaidT > 0)}
+        {stat(Receipt, tr("बिले"), String(live.length), "#071D2B", bills.length > live.length ? tr("{0} रद्द", bills.length - live.length) : undefined)}
+        {stat(IndianRupee, tr("एकूण विक्री"), fmtInr(sum()), "#0EA5A0")}
+        {stat(Banknote, tr("रोख"), fmtInr(cashT), "#16A36A")}
+        {stat(Smartphone, tr("UPI / इतर"), fmtInr(upiT), "#3B82C4")}
+        {stat(Clock, tr("पैसे बाकी"), fmtInr(unpaidT), "#D97706", unpaidT > 0 ? tr("{0} बिले", live.filter((x) => !x.paid).length) : tr("सर्व पैसे मिळाले"), unpaidT > 0)}
       </div>
       </div>
       <BillsList bills={bills} settings={settings} canVoid={!isCounter} showBranch={isHead && !branchFilter} canCollect={!isHead} />

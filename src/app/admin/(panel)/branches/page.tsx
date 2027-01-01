@@ -1,3 +1,4 @@
+import { getTr } from "@/lib/adminLang";
 import Link from "next/link";
 import { shortBranch } from "@/lib/branchName";
 import { ChevronRight, Plus, Store } from "lucide-react";
@@ -7,6 +8,7 @@ import { showFishOrders } from "@/lib/siteSettings";
 import { adminHref, requireSuper, todayIST } from "@/lib/adminAuth";
 
 export default async function BranchesPage() {
+  const tr = await getTr();
   const s = await requireSuper();
   const [branches] = await db().query<RowDataPacket[]>(
     `SELECT b.id, b.name, b.address, b.is_active,
@@ -26,16 +28,16 @@ export default async function BranchesPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold">सर्व शाखा</h1>
-          <p className="text-sm text-[#071C2C]/60">एकूण {branches.length} शाखा · आजची तारीख {todayIST()}</p>
+          <h1 className="text-2xl font-extrabold">{tr("सर्व शाखा")}</h1>
+          <p className="text-sm text-[#071C2C]/60">{tr("एकूण")}{" "}{branches.length}{" "}{tr("शाखा · आजची तारीख")}{" "}{todayIST()}</p>
         </div>
         {s.role === "abnexa" && (
           <Link href={await adminHref("/branches/new")} className="flex h-12 items-center gap-2 rounded-xl bg-[#0EA5A0] px-5 font-bold text-white hover:bg-[#071C2C]">
-            <Plus className="size-5" /> नवीन शाखा
+            <Plus className="size-5" />{" "}{tr("नवीन शाखा")}
           </Link>
         )}
       </div>
-      {branches.length === 0 && <p className="rounded-2xl bg-white p-8 text-center text-[#071C2C]/60">अजून शाखा नाही. Abnexa ला शाखा तयार करायला सांगा.</p>}
+      {branches.length === 0 && <p className="rounded-2xl bg-white p-8 text-center text-[#071C2C]/60">{tr("अजून शाखा नाही. Abnexa ला शाखा तयार करायला सांगा.")}</p>}
       <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 [&>li]:min-w-0">
         {await Promise.all(
           branches.map(async (b) => (
@@ -43,9 +45,9 @@ export default async function BranchesPage() {
               <Link href={await adminHref(`/branches/${b.id}`)} className="flex min-w-0 items-center gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#071C2C]/10 transition hover:ring-[#0EA5A0]">
                 <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#0EA5A0]/12 text-[#0EA5A0]"><Store className="size-6" /></span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-extrabold">{shortBranch(b.name)}</span>
+                  <span className="block truncate font-extrabold">{tr(shortBranch(b.name))}</span>
                   <span className="mt-0.5 block text-sm text-[#071C2C]/60">
-                    {b.is_active ? "सुरू" : "बंद"} · आज {b.available_fish} प्रकार उपलब्ध · {Number(b.total_kg).toFixed(1)} kg
+                    {b.is_active ? tr("सुरू") : tr("बंद")}{" "}{tr("· आज")}{" "}{b.available_fish}{" "}{tr("प्रकार उपलब्ध ·")}{" "}{Number(b.total_kg).toFixed(1)} kg
                   </span>
                 </span>
                 <ChevronRight className="size-5 shrink-0 text-[#071C2C]/35" />
@@ -54,10 +56,10 @@ export default async function BranchesPage() {
               {ordersOn && (
               <div className="mt-2 flex items-center justify-between rounded-xl bg-white px-4 py-2.5 text-sm ring-1 ring-[#071C2C]/10">
                 <span className="font-semibold text-[#071C2C]/70">
-                  आजचे ऑर्डर्स: <b className="text-[#071C2C]">{b.orders_today}</b>
-                  {Number(b.orders_new) > 0 && <span className="ml-2 rounded-full bg-amber-400 px-2 py-0.5 text-xs font-extrabold text-[#071C2C]">{b.orders_new} नवीन</span>}
+                  {tr("आजचे ऑर्डर्स:")}{" "}<b className="text-[#071C2C]">{b.orders_today}</b>
+                  {Number(b.orders_new) > 0 && <span className="ml-2 rounded-full bg-amber-400 px-2 py-0.5 text-xs font-extrabold text-[#071C2C]">{b.orders_new}{" "}{tr("नवीन")}</span>}
                 </span>
-                <Link href={`${ordersBase}?branch=${b.id}`} className="!min-h-0 font-bold text-[#0EA5A0] hover:underline">ऑर्डर्स पहा →</Link>
+                <Link href={`${ordersBase}?branch=${b.id}`} className="!min-h-0 font-bold text-[#0EA5A0] hover:underline">{tr("ऑर्डर्स पहा →")}</Link>
               </div>
               )}
             </li>

@@ -1,5 +1,6 @@
 "use server";
 
+import { getTr } from "@/lib/adminLang";
 import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -26,22 +27,23 @@ const Create = z.object({
 });
 
 export async function createBranchAction(_p: FormState, form: FormData): Promise<FormState> {
+  const tr = await getTr();
   await requireAbnexa();
   const p = Create.safeParse(Object.fromEntries(form));
   if (!p.success) {
     const f = p.error.issues[0]?.path[0];
     const msg: Record<string, string> = {
-      name: "शाखेचे नाव किमान ३ अक्षरे असावे",
-      slug: "स्लग फक्त इंग्रजी लहान अक्षरे, आकडे आणि '-' (उदा. karad-hq)",
-      whatsapp: "WhatsApp नंबर देशकोडासह, फक्त आकडे (उदा. 919876543210)",
-      loginId: "लॉगिन आयडी (मोबाईल/ईमेल) किमान ५ अक्षरे",
-      password: "पासवर्ड किमान ८ अक्षरे असावा",
+      name: tr("शाखेचे नाव किमान ३ अक्षरे असावे"),
+      slug: tr("स्लग फक्त इंग्रजी लहान अक्षरे, आकडे आणि '-' (उदा. karad-hq)"),
+      whatsapp: tr("WhatsApp नंबर देशकोडासह, फक्त आकडे (उदा. 919876543210)"),
+      loginId: tr("लॉगिन आयडी (मोबाईल/ईमेल) किमान ५ अक्षरे"),
+      password: tr("पासवर्ड किमान ८ अक्षरे असावा"),
     };
-    return { error: msg[String(f)] ?? "कृपया माहिती तपासा" };
+    return { error: msg[String(f)] ?? tr("कृपया माहिती तपासा") };
   }
   const d = p.data;
   const loc = readLatLng(d.lat, d.lng);
-  if (loc === "bad") return { error: "नकाशावरील लोकेशन चुकीचे आहे, पिन पुन्हा लावा" };
+  if (loc === "bad") return { error: tr("नकाशावरील लोकेशन चुकीचे आहे, पिन पुन्हा लावा") };
 
   await widenOpenTime(d.openTime);
   const conn = await db().getConnection();
@@ -61,7 +63,7 @@ export async function createBranchAction(_p: FormState, form: FormData): Promise
   } catch (e) {
     await conn.rollback();
     const code = (e as { code?: string }).code;
-    return { error: code === "ER_DUP_ENTRY" ? "हा स्लग किंवा लॉगिन आयडी आधीच वापरात आहे" : "शाखा तयार होऊ शकली नाही" };
+    return { error: code === "ER_DUP_ENTRY" ? tr("हा स्लग किंवा लॉगिन आयडी आधीच वापरात आहे") : tr("शाखा तयार होऊ शकली नाही") };
   } finally {
     conn.release();
   }
@@ -70,11 +72,12 @@ export async function createBranchAction(_p: FormState, form: FormData): Promise
 }
 
 export async function resetPasswordAction(branchId: number, _p: FormState, form: FormData): Promise<FormState> {
+  const tr = await getTr();
   await requireSuper();
   const pw = String(form.get("password") || "");
-  if (pw.length < 8 || pw.length > 100) return { error: "पासवर्ड किमान ८ अक्षरे असावा" };
+  if (pw.length < 8 || pw.length > 100) return { error: tr("पासवर्ड किमान ८ अक्षरे असावा") };
   await db().query("UPDATE users SET password_hash=? WHERE branch_id=? AND role='branch_admin'", [await bcrypt.hash(pw, 12), branchId]);
-  return { ok: "नवीन पासवर्ड सेव्ह झाला" };
+  return { ok: tr("नवीन पासवर्ड सेव्ह झाला") };
 }
 
 /** While a branch is closed nobody of that branch can log in (checked at login and in getSession). Each user's own on/off switch is not touched. */
@@ -94,9 +97,10 @@ const Pay = z.object({
 
 /** A second payment for the same month is added to the first one. */
 export async function recordPaymentAction(branchId: number, _p: FormState, form: FormData): Promise<FormState> {
+  const tr = await getTr();
   const s = await requireAbnexa();
   const p = Pay.safeParse(Object.fromEntries(form));
-  if (!p.success) return { error: "महिना, रक्कम आणि तारीख तपासा" };
+  if (!p.success) return { error: tr("महिना, रक्कम आणि तारीख तपासा") };
   const d = p.data;
   await db().query(
     `INSERT INTO branch_payments (branch_id, month, amount, month_fee, paid_on, method, note, created_by) SELECT id, ?, ?, monthly_fee, ?, ?, ?, ? FROM branches WHERE id=?
@@ -108,7 +112,7 @@ export async function recordPaymentAction(branchId: number, _p: FormState, form:
   const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
   const total = Number(r[0]?.amount ?? 0), left = r[0]?.month_fee == null ? 0 : Number(r[0].month_fee) - total;
   revalidatePath("/admin", "layout");
-  return { ok: `${d.month}: ${inr(d.amount)} नोंदवले · एकूण ${inr(total)}${left > 0 ? ` · बाकी ${inr(left)}` : " · पूर्ण जमा"}` };
+  return { ok: tr("{0}: {1} नोंदवले · एकूण {2}{3}", d.month, inr(d.amount), inr(total), left > 0 ? tr(" · बाकी {0}", inr(left)) : tr(" · पूर्ण जमा")) };
 }
 
 export async function deletePaymentAction(paymentId: number) {
@@ -118,10 +122,11 @@ export async function deletePaymentAction(paymentId: number) {
 }
 
 export async function setFeeAction(branchId: number, _p: FormState, form: FormData): Promise<FormState> {
+  const tr = await getTr();
   await requireAbnexa();
   const fee = Number(form.get("fee"));
-  if (!Number.isFinite(fee) || fee < 0 || fee > 10000000) return { error: "रक्कम चुकीची आहे" };
+  if (!Number.isFinite(fee) || fee < 0 || fee > 10000000) return { error: tr("रक्कम चुकीची आहे") };
   await db().query("UPDATE branches SET monthly_fee=? WHERE id=?", [fee, branchId]);
   revalidatePath("/admin", "layout");
-  return { ok: "मासिक फी सेव्ह झाली" };
+  return { ok: tr("मासिक फी सेव्ह झाली") };
 }

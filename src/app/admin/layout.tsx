@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "@/app/globals.css";
+import { LangProvider } from "@/components/admin/Lang";
+import { getAdminLang, getAdminNames } from "@/lib/adminLang";
 
 export const metadata: Metadata = {
   title: "AN Fish World — Admin",
@@ -11,9 +13,10 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#071D2B", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
-export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
+export default async function AdminRootLayout({ children }: { children: React.ReactNode }) {
+  const lang = await getAdminLang();
   return (
-    <html lang="mr">
+    <html lang={lang}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -22,7 +25,7 @@ export default function AdminRootLayout({ children }: { children: React.ReactNod
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen bg-[#F4F7F5] text-[#071C2C] antialiased">{children}</body>
+      <body className="min-h-screen bg-[#F4F7F5] text-[#071C2C] antialiased"><LangProvider lang={lang} names={await getAdminNames()}>{children}</LangProvider></body>
     </html>
   );
 }

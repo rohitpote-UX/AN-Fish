@@ -1,3 +1,4 @@
+import { getTr } from "@/lib/adminLang";
 import Link from "next/link";
 import { Wallet } from "lucide-react";
 import { EmptyState } from "@/components/admin/EmptyState";
@@ -10,6 +11,7 @@ import { DeleteExpense, ExpenseForm } from "./ExpenseForm";
 import { EXPENSE_CATEGORIES, PAY_MODES } from "./categories";
 
 export default async function ExpensesPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const tr = await getTr();
   const s = await requireSession();
   const sp = await searchParams;
   const isHead = s.role === "abnexa" || s.role === "super_admin";
@@ -40,60 +42,60 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
   return (
     <div className="mx-auto max-w-6xl space-y-5">
       <div>
-        <h1 className="text-2xl font-extrabold">खर्च (Expenses)</h1>
-        <p className="text-sm text-[#7A8794]">वाहतूक, बर्फ-पॅकिंग, कर्मचारी, वीज, भाडे, देखभाल. शाखेनुसार खर्च नोंदवा; मुख्य कार्यालय सामायिक खर्चही नोंदवू शकते.</p>
+        <h1 className="text-2xl font-extrabold">{tr("खर्च (Expenses)")}</h1>
+        <p className="text-sm text-[#7A8794]">{tr("वाहतूक, बर्फ-पॅकिंग, कर्मचारी, वीज, भाडे, देखभाल. शाखेनुसार खर्च नोंदवा; मुख्य कार्यालय सामायिक खर्चही नोंदवू शकते.")}</p>
       </div>
       <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#172B3A]/8">
-        <h2 className="mb-4 text-lg font-bold">नवीन खर्च</h2>
+        <h2 className="mb-4 text-lg font-bold">{tr("नवीन खर्च")}</h2>
         <ExpenseForm branches={branches.map((b) => ({ id: b.id, name: short(b.name) }))} isHead={isHead} today={todayIST()} />
       </section>
 
       <section className="space-y-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#172B3A]/8">
         <div className="flex flex-wrap items-center gap-2">
-          {PRESETS.map((p) => <Link key={p.id} href={q({ range: p.id, from: null, to: null })} className={chip(range.preset === p.id)}>{p.label}</Link>)}
+          {PRESETS.map((p) => <Link key={p.id} href={q({ range: p.id, from: null, to: null })} className={chip(range.preset === p.id)}>{tr(p.label)}</Link>)}
           <form action={base} className="ml-auto flex flex-wrap items-center gap-2">
             {branchFilter && <input type="hidden" name="branch" value={branchFilter} />}
-            <input type="date" name="from" defaultValue={range.from} className="h-10 rounded-lg border border-[#172B3A]/15 px-3 text-sm font-semibold" /><span className="text-[#7A8794]">ते</span>
+            <input type="date" name="from" defaultValue={range.from} className="h-10 rounded-lg border border-[#172B3A]/15 px-3 text-sm font-semibold" /><span className="text-[#7A8794]">{tr("ते")}</span>
             <input type="date" name="to" defaultValue={range.to} className="h-10 rounded-lg border border-[#172B3A]/15 px-3 text-sm font-semibold" />
-            <button className="h-10 rounded-lg bg-[#071D2B] px-4 text-sm font-bold text-white">पहा</button>
+            <button className="h-10 rounded-lg bg-[#071D2B] px-4 text-sm font-bold text-white">{tr("पहा")}</button>
           </form>
         </div>
         {isHead && (
           <div className="flex flex-wrap items-center gap-2 border-t border-[#172B3A]/8 pt-3">
-            <span className="mr-1 text-xs font-semibold text-[#7A8794]">शाखा:</span>
-            <Link href={q({ branch: null })} className={chip(!branchFilter)}>सर्व</Link>
-            {branches.map((b) => <Link key={b.id} href={q({ branch: String(b.id) })} className={chip(branchFilter === b.id)}>{short(b.name)}</Link>)}
+            <span className="mr-1 text-xs font-semibold text-[#7A8794]">{tr("शाखा:")}</span>
+            <Link href={q({ branch: null })} className={chip(!branchFilter)}>{tr("सर्व")}</Link>
+            {branches.map((b) => <Link key={b.id} href={q({ branch: String(b.id) })} className={chip(branchFilter === b.id)}>{tr(short(b.name))}</Link>)}
           </div>
         )}
       </section>
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#172B3A]/8">
-          <p className="text-xs font-semibold text-[#7A8794]">एकूण खर्च ({range.from === range.to ? range.from : `${range.from} ते ${range.to}`})</p>
+          <p className="text-xs font-semibold text-[#7A8794]">{tr("एकूण खर्च (")}{range.from === range.to ? range.from : tr("{0} ते {1}", range.from, range.to)})</p>
           <p className="mt-1 text-3xl font-extrabold tabular-nums text-[#DC5252]">{fmtInr(total)}</p>
-          <p className="mt-1 text-xs text-[#7A8794]">{rows.length} नोंदी</p>
+          <p className="mt-1 text-xs text-[#7A8794]">{rows.length}{" "}{tr("नोंदी")}</p>
         </div>
         <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#172B3A]/8 lg:col-span-2">
-          <p className="mb-3 text-sm font-extrabold">प्रकारानुसार</p>
-          {byCat.length ? <HBars items={byCat} format={fmtInr} color="#DC5252" /> : <p className="py-4 text-center text-sm text-[#7A8794]">या कालावधीत खर्च नाही.</p>}
+          <p className="mb-3 text-sm font-extrabold">{tr("प्रकारानुसार")}</p>
+          {byCat.length ? <HBars items={byCat} format={fmtInr} color="#DC5252" /> : <p className="py-4 text-center text-sm text-[#7A8794]">{tr("या कालावधीत खर्च नाही.")}</p>}
         </div>
       </div>
 
       <section className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-[#172B3A]/8">
-        {rows.length === 0 ? <EmptyState icon={Wallet} title="खर्चाची नोंद नाही" text="वरच्या फॉर्ममधून खर्च नोंदवा." /> : (
+        {rows.length === 0 ? <EmptyState icon={Wallet} title={tr("खर्चाची नोंद नाही")} text={tr("वरच्या फॉर्ममधून खर्च नोंदवा.")} /> : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead><tr className="bg-[#F5F7FA] text-xs font-semibold text-[#7A8794]"><th className="px-4 py-3">तारीख</th><th>शाखा</th><th>प्रकार</th><th className="px-3 text-right">रक्कम</th><th className="px-3">पेमेंट</th><th>टीप</th><th>नोंद करणारा</th><th /></tr></thead>
+              <thead><tr className="bg-[#F5F7FA] text-xs font-semibold text-[#7A8794]"><th className="px-4 py-3">{tr("तारीख")}</th><th>{tr("शाखा")}</th><th>{tr("प्रकार")}</th><th className="px-3 text-right">{tr("रक्कम")}</th><th className="px-3">{tr("पेमेंट")}</th><th>{tr("टीप")}</th><th>{tr("नोंद करणारा")}</th><th /></tr></thead>
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id} className="border-t border-[#172B3A]/8">
                     <td className="px-4 py-2.5 font-bold">{String(r.day).slice(0, 10)}</td>
-                    <td>{r.branch ? short(r.branch) : <span className="font-semibold text-[#7A8794]">कंपनी (सामायिक)</span>}</td>
-                    <td>{EXPENSE_CATEGORIES[r.category as keyof typeof EXPENSE_CATEGORIES]}</td>
+                    <td>{r.branch ? tr(short(r.branch)) : <span className="font-semibold text-[#7A8794]">{tr("कंपनी (सामायिक)")}</span>}</td>
+                    <td>{tr(EXPENSE_CATEGORIES[r.category as keyof typeof EXPENSE_CATEGORIES])}</td>
                     <td className="px-3 text-right font-bold tabular-nums">{fmtInr(Number(r.amount))}</td>
-                    <td className="px-3">{PAY_MODES[r.payment_mode as keyof typeof PAY_MODES]}</td>
-                    <td className="max-w-[220px] truncate">{r.note ?? "—"}</td>
-                    <td className="text-[#7A8794]">{r.by_name ?? "—"}</td>
+                    <td className="px-3">{tr(PAY_MODES[r.payment_mode as keyof typeof PAY_MODES])}</td>
+                    <td className="max-w-[220px] truncate">{tr(r.note ?? "—")}</td>
+                    <td className="text-[#7A8794]">{tr(r.by_name ?? "—")}</td>
                     <td className="px-3"><DeleteExpense id={r.id} /></td>
                   </tr>
                 ))}

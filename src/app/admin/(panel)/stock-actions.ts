@@ -1,5 +1,6 @@
 "use server";
 
+import { getTr } from "@/lib/adminLang";
 import { revalidatePath } from "next/cache";
 import type { RowDataPacket } from "mysql2";
 import { z } from "zod";
@@ -19,8 +20,9 @@ const Row = z.object({
 export type SaveState = { ok?: boolean; error?: string; at?: string };
 
 export async function saveStockAction(branchId: number, _p: SaveState, form: FormData): Promise<SaveState> {
+  const tr = await getTr();
   const s = await requireSession();
-  if (!canAccessBranch(s, branchId)) return { error: "या शाखेला परवानगी नाही" };
+  if (!canAccessBranch(s, branchId)) return { error: tr("या शाखेला परवानगी नाही") };
 
   const rows = [];
   for (const id of form.getAll("fishId").map(String)) {
@@ -32,7 +34,7 @@ export async function saveStockAction(branchId: number, _p: SaveState, form: For
       closing: String(form.get(`closing_${id}`) ?? ""),
       soldOut: form.get(`soldOut_${id}`) === "on",
     });
-    if (!parsed.success) return { error: "कृपया योग्य आकडे टाका (० किंवा जास्त)" };
+    if (!parsed.success) return { error: tr("कृपया योग्य आकडे टाका (० किंवा जास्त)") };
     rows.push(parsed.data);
   }
 
@@ -58,11 +60,11 @@ export async function saveStockAction(branchId: number, _p: SaveState, form: For
       const max = r.opening + r.added + Number(prev.get(r.fishId)?.transfer_kg ?? 0) - (waste.get(r.fishId) ?? 0);
       if (r.closing !== "" && r.closing > max + 1e-9) {
         await conn.rollback();
-        return { error: `${nameOf.get(r.fishId)}: क्लोजिंग स्टॉक (${r.closing} kg) सुरुवात + आवक ± हस्तांतरण − वाया गेलेला माल (${max.toFixed(2)} kg) पेक्षा जास्त असू शकत नाही` };
+        return { error: tr("{0}: क्लोजिंग स्टॉक ({1} kg) सुरुवात + आवक ± हस्तांतरण − वाया गेलेला माल ({2} kg) पेक्षा जास्त असू शकत नाही", nameOf.get(r.fishId), r.closing, max.toFixed(2)) };
       }
       if (r.opening + r.added + Number(prev.get(r.fishId)?.transfer_kg ?? 0) < -1e-9) {
         await conn.rollback();
-        return { error: `${nameOf.get(r.fishId)}: दुसऱ्या शाखेला पाठवलेला माल वजा केल्यावर स्टॉक शून्यापेक्षा कमी होतो. सुरुवात / आवक तपासा.` };
+        return { error: tr("{0}: दुसऱ्या शाखेला पाठवलेला माल वजा केल्यावर स्टॉक शून्यापेक्षा कमी होतो. सुरुवात / आवक तपासा.", nameOf.get(r.fishId)) };
       }
     }
 
@@ -92,7 +94,7 @@ export async function saveStockAction(branchId: number, _p: SaveState, form: For
     await conn.commit();
   } catch {
     await conn.rollback();
-    return { error: "सेव्ह होऊ शकले नाही, पुन्हा प्रयत्न करा" };
+    return { error: tr("सेव्ह होऊ शकले नाही, पुन्हा प्रयत्न करा") };
   } finally {
     conn.release();
   }
@@ -113,10 +115,11 @@ const NewFish = z.object({
 export type NewFishState = { ok?: string; error?: string; fishId?: number };
 
 export async function addFishToStockAction(branchId: number, _p: NewFishState, form: FormData): Promise<NewFishState> {
+  const tr = await getTr();
   const s = await requireSession();
-  if (!canAccessBranch(s, branchId)) return { error: "या शाखेला परवानगी नाही" };
+  if (!canAccessBranch(s, branchId)) return { error: tr("या शाखेला परवानगी नाही") };
   const p = NewFish.safeParse({ nameMr: form.get("nameMr"), nameEn: form.get("nameEn"), category: form.get("category"), price: form.get("price") || 0, kg: form.get("kg") || 0 });
-  if (!p.success) return { error: "मराठी व English नाव (किमान २ अक्षरे), प्रकार, भाव आणि वजन तपासा" };
+  if (!p.success) return { error: tr("मराठी व English नाव (किमान २ अक्षरे), प्रकार, भाव आणि वजन तपासा") };
   const d = p.data;
   const photo = form.get("image");
   const hasPhoto = photo instanceof File && photo.size > 0;
@@ -127,10 +130,10 @@ export async function addFishToStockAction(branchId: number, _p: NewFishState, f
   try {
     await conn.beginTransaction();
     const [cat] = await conn.query<RowDataPacket[]>("SELECT slug FROM categories WHERE slug=?", [d.category]);
-    if (!cat[0]) { await conn.rollback(); return { error: "प्रकार सापडला नाही" }; }
+    if (!cat[0]) { await conn.rollback(); return { error: tr("प्रकार सापडला नाही") }; }
     const [dup] = await conn.query<RowDataPacket[]>("SELECT id, is_active FROM fish_items WHERE name_mr=? OR LOWER(name_en)=LOWER(?) LIMIT 1", [d.nameMr, d.nameEn]);
     let fishId: number;
-    if (dup[0]?.is_active) { await conn.rollback(); return { error: "हा मासा आधीच यादीत आहे. खालच्या यादीत «शोधा» मध्ये नाव टाका." }; }
+    if (dup[0]?.is_active) { await conn.rollback(); return { error: tr("हा मासा आधीच यादीत आहे. खालच्या यादीत «शोधा» मध्ये नाव टाका.") }; }
     if (dup[0]) {
       fishId = Number(dup[0].id); // was hidden earlier: bring it back instead of creating a duplicate
       await conn.query("UPDATE fish_items SET is_active=1, category=? WHERE id=?", [d.category, fishId]);
@@ -154,12 +157,12 @@ export async function addFishToStockAction(branchId: number, _p: NewFishState, f
     created = { id: fishId, name: d.nameMr };
   } catch {
     await conn.rollback();
-    return { error: "मासा जोडता आला नाही, पुन्हा प्रयत्न करा" };
+    return { error: tr("मासा जोडता आला नाही, पुन्हा प्रयत्न करा") };
   } finally {
     conn.release();
   }
-  if (!created) return { error: "मासा जोडता आला नाही, पुन्हा प्रयत्न करा" };
+  if (!created) return { error: tr("मासा जोडता आला नाही, पुन्हा प्रयत्न करा") };
   if (hasPhoto) await storeFishImage(created.id, photo as File, s.uid);
   revalidatePath("/", "layout");
-  return { ok: `${created.name} जोडला`, fishId: created.id };
+  return { ok: tr("{0} जोडला", created.name), fishId: created.id };
 }

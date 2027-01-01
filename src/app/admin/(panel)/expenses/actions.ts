@@ -1,5 +1,6 @@
 "use server";
 
+import { getTr } from "@/lib/adminLang";
 import { revalidatePath } from "next/cache";
 import type { RowDataPacket } from "mysql2";
 import { z } from "zod";
@@ -18,18 +19,19 @@ const Schema = z.object({
 });
 
 export async function createExpenseAction(_p: XState, form: FormData): Promise<XState> {
+  const tr = await getTr();
   const s = await requireSession();
   const isHead = s.role === "abnexa" || s.role === "super_admin";
   const p = Schema.safeParse({ ...Object.fromEntries(form), branch: isHead ? String(form.get("branch") ?? "") : String(s.branchId ?? "") });
-  if (!p.success) return { error: "तारीख, प्रकार आणि रक्कम (० पेक्षा जास्त) तपासा" };
+  if (!p.success) return { error: tr("तारीख, प्रकार आणि रक्कम (० पेक्षा जास्त) तपासा") };
   const d = p.data;
-  if (d.day > todayIST()) return { error: "भविष्यातील तारीख चालणार नाही" };
+  if (d.day > todayIST()) return { error: tr("भविष्यातील तारीख चालणार नाही") };
   const branchId = /^\d+$/.test(d.branch) ? Number(d.branch) : null;
-  if (branchId === null && !isHead) return { error: "शाखा निवडा" };
-  if (branchId !== null && !canAccessBranch(s, branchId)) return { error: "या शाखेला परवानगी नाही" };
+  if (branchId === null && !isHead) return { error: tr("शाखा निवडा") };
+  if (branchId !== null && !canAccessBranch(s, branchId)) return { error: tr("या शाखेला परवानगी नाही") };
   await db().query("INSERT INTO expenses (branch_id, day, category, amount, payment_mode, note, created_by) VALUES (?,?,?,?,?,?,?)", [branchId, d.day, d.category, d.amount, d.mode, d.note || null, s.uid]);
   revalidatePath("/admin", "layout");
-  return { ok: "खर्च नोंदवला" };
+  return { ok: tr("खर्च नोंदवला") };
 }
 
 /** Soft delete: the row stays in the database for audit. */

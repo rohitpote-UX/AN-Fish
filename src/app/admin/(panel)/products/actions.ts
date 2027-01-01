@@ -1,5 +1,6 @@
 "use server";
 
+import { getTr } from "@/lib/adminLang";
 import { revalidatePath } from "next/cache";
 import type { RowDataPacket } from "mysql2";
 import { z } from "zod";
@@ -28,25 +29,27 @@ async function uniqueSlug(base: string) {
 }
 
 export async function createProductAction(_p: PState, form: FormData): Promise<PState> {
+  const tr = await getTr();
   await requireSuper();
   const p = Product.safeParse(Object.fromEntries(form));
-  if (!p.success) return { error: "मराठी व इंग्रजी नाव, कॅटेगरी तपासा (फोटो लिंक / किंवा https:// ने सुरू होणारी असावी)" };
+  if (!p.success) return { error: tr("मराठी व इंग्रजी नाव, कॅटेगरी तपासा (फोटो लिंक / किंवा https:// ने सुरू होणारी असावी)") };
   const [cat] = await db().query<RowDataPacket[]>("SELECT id FROM categories WHERE slug=?", [p.data.category]);
-  if (!cat[0]) return { error: "कॅटेगरी सापडली नाही" };
+  if (!cat[0]) return { error: tr("कॅटेगरी सापडली नाही") };
   const slug = await uniqueSlug(slugify(p.data.nameEn));
   const [mx] = await db().query<RowDataPacket[]>("SELECT COALESCE(MAX(sort_order),0)+1 AS n FROM fish_items");
   await db().query("INSERT INTO fish_items (slug, name_mr, name_en, category, image_url, sort_order) VALUES (?,?,?,?,?,?)", [slug, p.data.nameMr, p.data.nameEn, p.data.category, p.data.imageUrl || null, mx[0].n]);
   revalidatePath("/admin", "layout");
-  return { ok: "नवीन उत्पादन जोडले. आता शाखांच्या स्टॉक स्क्रीनवर दिसेल." };
+  return { ok: tr("नवीन उत्पादन जोडले. आता शाखांच्या स्टॉक स्क्रीनवर दिसेल.") };
 }
 
 export async function updateProductAction(id: number, _p: PState, form: FormData): Promise<PState> {
+  const tr = await getTr();
   await requireSuper();
   const p = Product.safeParse(Object.fromEntries(form));
-  if (!p.success) return { error: "नाव, कॅटेगरी आणि फोटो लिंक तपासा" };
+  if (!p.success) return { error: tr("नाव, कॅटेगरी आणि फोटो लिंक तपासा") };
   await db().query("UPDATE fish_items SET name_mr=?, name_en=?, category=?, image_url=? WHERE id=?", [p.data.nameMr, p.data.nameEn, p.data.category, p.data.imageUrl || null, id]);
   revalidatePath("/admin", "layout");
-  return { ok: "सेव्ह झाले" };
+  return { ok: tr("सेव्ह झाले") };
 }
 
 export async function toggleProductAction(id: number) {
@@ -56,24 +59,26 @@ export async function toggleProductAction(id: number) {
 }
 
 export async function createCategoryAction(_p: PState, form: FormData): Promise<PState> {
+  const tr = await getTr();
   await requireSuper();
   const nameMr = String(form.get("nameMr") || "").trim(), nameEn = String(form.get("nameEn") || "").trim();
   const slug = slugify(nameEn);
-  if (nameMr.length < 2 || nameEn.length < 2 || !slug) return { error: "मराठी व इंग्रजी नाव टाका" };
+  if (nameMr.length < 2 || nameEn.length < 2 || !slug) return { error: tr("मराठी व इंग्रजी नाव टाका") };
   try {
     await db().query("INSERT INTO categories (slug, name_mr, name_en, sort_order) SELECT ?,?,?, COALESCE(MAX(sort_order),0)+1 FROM categories", [slug, nameMr, nameEn]);
   } catch {
-    return { error: "ही कॅटेगरी आधीच आहे" };
+    return { error: tr("ही कॅटेगरी आधीच आहे") };
   }
   revalidatePath("/admin", "layout");
-  return { ok: "कॅटेगरी जोडली" };
+  return { ok: tr("कॅटेगरी जोडली") };
 }
 
 /** Head office switch: show / hide today's fish prices on the public website. */
 export async function setFishPricesAction(show: boolean): Promise<PState> {
+  const tr = await getTr();
   await requireSuper();
   const { setSiteSetting } = await import("@/lib/siteSettings");
   await setSiteSetting("show_fish_prices", show ? "1" : "0");
   revalidatePath("/", "layout");
-  return { ok: show ? "वेबसाइटवर आजचे भाव दिसतील" : "वेबसाइटवरून भाव लपवले" };
+  return { ok: show ? tr("वेबसाइटवर आजचे भाव दिसतील") : tr("वेबसाइटवरून भाव लपवले") };
 }

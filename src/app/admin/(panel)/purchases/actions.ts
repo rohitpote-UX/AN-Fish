@@ -1,5 +1,6 @@
 "use server";
 
+import { getTr } from "@/lib/adminLang";
 import { revalidatePath } from "next/cache";
 import type { ResultSetHeader, RowDataPacket } from "mysql2";
 import { z } from "zod";
@@ -25,18 +26,19 @@ const Payload = z.object({
  * (new arrivals), and every change is written to the stock ledger.
  */
 export async function createPurchaseAction(input: z.input<typeof Payload>): Promise<PurchaseResult> {
+  const tr = await getTr();
   const s = await requireSession();
   const p = Payload.safeParse(input);
-  if (!p.success) return { ok: false, error: "माशाचे प्रमाण (kg) आणि खरेदी भाव तपासा" };
+  if (!p.success) return { ok: false, error: tr("माशाचे प्रमाण (kg) आणि खरेदी भाव तपासा") };
   const d = p.data;
   const isHead = s.role === "abnexa" || s.role === "super_admin";
   const branchId = isHead ? d.branchId ?? 0 : s.branchId ?? 0;
-  if (!branchId || !canAccessBranch(s, branchId)) return { ok: false, error: "शाखा निवडा" };
+  if (!branchId || !canAccessBranch(s, branchId)) return { ok: false, error: tr("शाखा निवडा") };
 
   const day = todayIST();
   const itemsTotal = d.lines.reduce((a, l) => a + Math.round(l.qty * l.rate * 100) / 100, 0);
   const total = itemsTotal + d.transport + d.other;
-  if (d.paid > total + 0.001) return { ok: false, error: "दिलेली रक्कम एकूण रकमेपेक्षा जास्त असू शकत नाही" };
+  if (d.paid > total + 0.001) return { ok: false, error: tr("दिलेली रक्कम एकूण रकमेपेक्षा जास्त असू शकत नाही") };
 
   const conn = await db().getConnection();
   try {
@@ -51,7 +53,7 @@ export async function createPurchaseAction(input: z.input<typeof Payload>): Prom
     }
     for (const [fishId, qty] of perFish) {
       const [st] = await conn.query<RowDataPacket[]>("SELECT added_kg, closing_kg FROM stock_days WHERE branch_id=? AND fish_id=? AND day=? FOR UPDATE", [branchId, fishId, day]);
-      if (st[0]?.closing_kg !== undefined && st[0]?.closing_kg !== null) { await conn.rollback(); return { ok: false, error: "या माशाचे आजचे क्लोजिंग आधीच भरले आहे. आवक आता जोडता येणार नाही." }; }
+      if (st[0]?.closing_kg !== undefined && st[0]?.closing_kg !== null) { await conn.rollback(); return { ok: false, error: tr("या माशाचे आजचे क्लोजिंग आधीच भरले आहे. आवक आता जोडता येणार नाही.") }; }
       const before = st[0] ? Number(st[0].added_kg) : 0;
       if (st[0]) await conn.query("UPDATE stock_days SET added_kg=added_kg+?, updated_by=? WHERE branch_id=? AND fish_id=? AND day=?", [qty, s.uid, branchId, fishId, day]);
       else {
@@ -65,7 +67,7 @@ export async function createPurchaseAction(input: z.input<typeof Payload>): Prom
     return { ok: true, id: ins.insertId };
   } catch {
     await conn.rollback();
-    return { ok: false, error: "खरेदी सेव्ह होऊ शकली नाही" };
+    return { ok: false, error: tr("खरेदी सेव्ह होऊ शकली नाही") };
   } finally {
     conn.release();
   }
@@ -73,16 +75,17 @@ export async function createPurchaseAction(input: z.input<typeof Payload>): Prom
 
 /** Cancel a purchase made today. The kg are taken back out of stock, but never below what is already sold or wasted. */
 export async function cancelPurchaseAction(id: number): Promise<{ ok: boolean; error?: string }> {
+  const tr = await getTr();
   const s = await requireSession();
   const conn = await db().getConnection();
   try {
     await conn.beginTransaction();
     const [pr] = await conn.query<RowDataPacket[]>("SELECT * FROM purchases WHERE id=? FOR UPDATE", [id]);
     const pu = pr[0];
-    if (!pu || !canAccessBranch(s, pu.branch_id)) { await conn.rollback(); return { ok: false, error: "खरेदी सापडली नाही" }; }
-    if (pu.status !== "received") { await conn.rollback(); return { ok: false, error: "ही खरेदी आधीच रद्द आहे" }; }
+    if (!pu || !canAccessBranch(s, pu.branch_id)) { await conn.rollback(); return { ok: false, error: tr("खरेदी सापडली नाही") }; }
+    if (pu.status !== "received") { await conn.rollback(); return { ok: false, error: tr("ही खरेदी आधीच रद्द आहे") }; }
     const day = todayIST();
-    if (String(pu.day).slice(0, 10) !== day) { await conn.rollback(); return { ok: false, error: "फक्त आजची खरेदी रद्द करता येते" }; }
+    if (String(pu.day).slice(0, 10) !== day) { await conn.rollback(); return { ok: false, error: tr("फक्त आजची खरेदी रद्द करता येते") }; }
     const [items] = await conn.query<RowDataPacket[]>("SELECT fish_id, SUM(qty_kg) AS q FROM purchase_items WHERE purchase_id=? GROUP BY fish_id", [id]);
     for (const it of items) {
       const [st] = await conn.query<RowDataPacket[]>(
@@ -93,7 +96,7 @@ export async function cancelPurchaseAction(id: number): Promise<{ ok: boolean; e
       const row = st[0];
       const q = Number(it.q);
       const left = row ? Number(row.opening_kg) + Number(row.added_kg) + Number(row.transfer_kg) - Number(row.wastage) - Number(row.billed) : 0;
-      if (!row || row.closing_kg !== null || left < q - 1e-9) { await conn.rollback(); return { ok: false, error: "यातला माल आधीच विकला गेला आहे (किंवा क्लोजिंग भरले आहे), म्हणून खरेदी रद्द करता येत नाही." }; }
+      if (!row || row.closing_kg !== null || left < q - 1e-9) { await conn.rollback(); return { ok: false, error: tr("यातला माल आधीच विकला गेला आहे (किंवा क्लोजिंग भरले आहे), म्हणून खरेदी रद्द करता येत नाही.") }; }
       await conn.query("UPDATE stock_days SET added_kg=added_kg-?, updated_by=? WHERE branch_id=? AND fish_id=? AND day=?", [q, s.uid, pu.branch_id, it.fish_id, day]);
       await conn.query("INSERT INTO stock_movements (branch_id, fish_id, day, kind, prev_value, new_value, reason, created_by) VALUES (?,?,?,'arrival',?,?,?,?)", [pu.branch_id, it.fish_id, day, Number(row.added_kg), Number(row.added_kg) - q, `खरेदी #${id} रद्द`, s.uid]);
     }
@@ -103,7 +106,7 @@ export async function cancelPurchaseAction(id: number): Promise<{ ok: boolean; e
     return { ok: true };
   } catch {
     await conn.rollback();
-    return { ok: false, error: "रद्द करता आले नाही" };
+    return { ok: false, error: tr("रद्द करता आले नाही") };
   } finally {
     conn.release();
   }

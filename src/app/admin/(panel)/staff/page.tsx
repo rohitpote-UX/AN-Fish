@@ -1,10 +1,11 @@
+import { getAdminLang, getTr } from "@/lib/adminLang";
 import Link from "next/link";
 import type { RowDataPacket } from "mysql2";
 import { CalendarCheck, CalendarDays, ChevronLeft, ChevronRight, HandCoins, IndianRupee, Phone, Users, Wallet } from "lucide-react";
 import { db } from "@/lib/db";
 import { adminHref, requireSession, todayIST } from "@/lib/adminAuth";
 import { fmtInr } from "@/lib/dateRange";
-import { monthMr, slipText } from "@/lib/staffSlip";
+import { monthName, slipText } from "@/lib/staffSlip";
 import { AttendanceGrid } from "./AttendanceGrid";
 import { AddStaffButton, AttendanceButtons, Avatar, DeletePayment, EditStaff, MarkAllPresent, PayStaff, SlipButton } from "./StaffClient";
 
@@ -18,6 +19,8 @@ const KIND: Record<string, { t: string; cls: string }> = { salary: { t: "पग�
 const MODE: Record<string, string> = { cash: "रोख", upi: "UPI", bank: "बँक" };
 
 export default async function StaffPage({ searchParams }: { searchParams: Promise<{ branch?: string; day?: string; month?: string }> }) {
+  const tr = await getTr();
+  const lang = await getAdminLang();
   const s = await requireSession();
   const sp = await searchParams;
   const isHead = s.role === "abnexa" || s.role === "super_admin";
@@ -26,7 +29,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
   const [branches] = await db().query<RowDataPacket[]>(isHead ? "SELECT id, name FROM branches WHERE is_active=1 ORDER BY id" : "SELECT id, name FROM branches WHERE id=?", isHead ? [] : [s.branchId ?? 0]);
   const chosen = isHead && /^\d+$/.test(sp.branch ?? "") ? Number(sp.branch) : null;
   const b = branches.find((x) => x.id === chosen) ?? branches[0];
-  if (!b) return <p className="p-10 text-center text-[#7A8794]">शाखा सापडली नाही.</p>;
+  if (!b) return <p className="p-10 text-center text-[#7A8794]">{tr("शाखा सापडली नाही.")}</p>;
   const short = (n: string) => String(n).replace(/^ए एन फिश वर्ल्ड\s*—\s*/, "");
   const branchName = short(String(b.name));
 
@@ -84,40 +87,40 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
       {/* header */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-2xl font-extrabold">कर्मचारी आणि पगार</h1>
-          <p className="text-sm text-[#7A8794]">{branchName} · हजेरी, पगार, उचल — सगळे एकाच ठिकाणी</p>
+          <h1 className="text-2xl font-extrabold">{tr("कर्मचारी आणि पगार")}</h1>
+          <p className="text-sm text-[#7A8794]">{tr(branchName)}{" "}{tr("· हजेरी, पगार, उचल — सगळे एकाच ठिकाणी")}</p>
         </div>
         <AddStaffButton branchId={b.id} branches={isHead ? branches.map((x) => ({ id: x.id, name: short(String(x.name)) })) : undefined} />
       </div>
-      {isHead && branches.length > 1 && <div className="flex flex-wrap gap-2">{branches.map((x) => <Link key={x.id} href={`${base}?branch=${x.id}`} className={`rounded-full px-3.5 py-2 text-sm font-bold ${x.id === b.id ? "bg-[#071D2B] text-white" : "bg-white ring-1 ring-[#172B3A]/12"}`}>{short(String(x.name))}</Link>)}</div>}
+      {isHead && branches.length > 1 && <div className="flex flex-wrap gap-2">{branches.map((x) => <Link key={x.id} href={`${base}?branch=${x.id}`} className={`rounded-full px-3.5 py-2 text-sm font-bold ${x.id === b.id ? "bg-[#071D2B] text-white" : "bg-white ring-1 ring-[#172B3A]/12"}`}>{tr(short(String(x.name)))}</Link>)}</div>}
 
       {/* KPIs */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {kpi(Users, day === today ? "आज हजर" : `${day} ला हजर`, `${presentToday} / ${active.length}`, unmarked ? `${unmarked} जणांची हजेरी बाकी` : "सर्वांची हजेरी झाली", "#0EA5A0")}
-        {kpi(IndianRupee, "या महिन्यात कमावलेला पगार", fmtInr(totalEarned), `${monthMr(month)} · हजेरीनुसार अंदाजे`, "#3B82C4")}
-        {kpi(Wallet, "या महिन्यात दिलेले", fmtInr(givenMonth), "पगार + उचल + बोनस", "#16A36A")}
-        {kpi(HandCoins, "एकूण उचल बाकी", fmtInr(totalAdv), "परत यायची रक्कम", totalAdv > 0 ? "#DC5252" : "#7A8794")}
+        {kpi(Users, day === today ? tr("आज हजर") : tr("{0} ला हजर", day), `${presentToday} / ${active.length}`, unmarked ? tr("{0} जणांची हजेरी बाकी", unmarked) : tr("सर्वांची हजेरी झाली"), "#0EA5A0")}
+        {kpi(IndianRupee, tr("या महिन्यात कमावलेला पगार"), fmtInr(totalEarned), tr("{0} · हजेरीनुसार अंदाजे", monthName(month, lang)), "#3B82C4")}
+        {kpi(Wallet, tr("या महिन्यात दिलेले"), fmtInr(givenMonth), tr("पगार + उचल + बोनस"), "#16A36A")}
+        {kpi(HandCoins, tr("एकूण उचल बाकी"), fmtInr(totalAdv), tr("परत यायची रक्कम"), totalAdv > 0 ? "#DC5252" : "#7A8794")}
       </div>
 
       {/* attendance */}
       <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-[#172B3A]/8">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="flex items-center gap-2 text-lg font-bold"><CalendarCheck className="size-5 text-[#0EA5A0]" /> हजेरी <span className="text-sm font-semibold text-[#7A8794]">· {day.split("-").reverse().join("/")}</span></h2>
+          <h2 className="flex items-center gap-2 text-lg font-bold"><CalendarCheck className="size-5 text-[#0EA5A0]" />{" "}{tr("हजेरी")}{" "}<span className="text-sm font-semibold text-[#7A8794]">· {day.split("-").reverse().join("/")}</span></h2>
           <div className="flex flex-wrap items-center gap-2">
             {active.length > 0 && <MarkAllPresent branchId={b.id} day={day} pending={unmarked} />}
             <form action={base} className="flex items-center gap-2">
               {isHead && <input type="hidden" name="branch" value={b.id} />}
               <input type="date" name="day" defaultValue={day} max={today} className="h-10 rounded-xl border border-[#172B3A]/15 px-3 text-sm font-semibold" />
-              <button className="h-10 rounded-xl bg-[#071D2B] px-4 text-sm font-bold text-white">पहा</button>
+              <button className="h-10 rounded-xl bg-[#071D2B] px-4 text-sm font-bold text-white">{tr("पहा")}</button>
             </form>
           </div>
         </div>
-        {active.length === 0 ? <p className="py-10 text-center text-[#7A8794]">अजून कर्मचारी नाहीत. वर «नवीन कर्मचारी» दाबा.</p> : (
+        {active.length === 0 ? <p className="py-10 text-center text-[#7A8794]">{tr("अजून कर्मचारी नाहीत. वर «नवीन कर्मचारी» दाबा.")}</p> : (
           <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 [&>*]:min-w-0">
             {active.map((x) => (
               <li key={x.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-[#F7F9FA] p-3 ring-1 ring-[#172B3A]/6">
                 <Avatar id={x.id} name={x.name} size={40} />
-                <div className="min-w-[110px] flex-1"><p className="font-extrabold leading-tight">{x.name}</p><p className="text-xs text-[#7A8794]">{x.job_title ?? "—"}</p></div>
+                <div className="min-w-[110px] flex-1"><p className="font-extrabold leading-tight">{tr(x.name)}</p><p className="text-xs text-[#7A8794]">{tr(x.job_title ?? "—")}</p></div>
                 <div className="w-full sm:w-[300px]"><AttendanceButtons key={`${x.id}-${day}-${dayMap.get(x.id) ?? ""}`} staffId={x.id} day={day} current={dayMap.get(x.id) ?? null} /></div>
               </li>
             ))}
@@ -128,12 +131,12 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
       {/* month register */}
       <section id="register" className="scroll-mt-20 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-[#172B3A]/8">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="flex items-center gap-2 text-lg font-bold"><CalendarDays className="size-5 text-[#0EA5A0]" /> महिन्याचे हजेरी पत्रक</h2>
+          <h2 className="flex items-center gap-2 text-lg font-bold"><CalendarDays className="size-5 text-[#0EA5A0]" />{" "}{tr("महिन्याचे हजेरी पत्रक")}</h2>
           <div className="flex items-center gap-1 rounded-2xl bg-[#F5F7FA] p-1">
-            <Link href={regHref(shiftMonth(regMonth, -1))} aria-label="मागील महिना" className="grid size-10 place-items-center rounded-xl hover:bg-white"><ChevronLeft className="size-5" /></Link>
-            <span className="min-w-[150px] text-center font-extrabold">{monthMr(regMonth)}</span>
+            <Link href={regHref(shiftMonth(regMonth, -1))} aria-label={tr("मागील महिना")} className="grid size-10 place-items-center rounded-xl hover:bg-white"><ChevronLeft className="size-5" /></Link>
+            <span className="min-w-[150px] text-center font-extrabold">{monthName(regMonth, lang)}</span>
             {regMonth < today.slice(0, 7)
-              ? <Link href={regHref(shiftMonth(regMonth, 1))} aria-label="पुढील महिना" className="grid size-10 place-items-center rounded-xl hover:bg-white"><ChevronRight className="size-5" /></Link>
+              ? <Link href={regHref(shiftMonth(regMonth, 1))} aria-label={tr("पुढील महिना")} className="grid size-10 place-items-center rounded-xl hover:bg-white"><ChevronRight className="size-5" /></Link>
               : <span className="grid size-10 place-items-center text-[#172B3A]/20"><ChevronRight className="size-5" /></span>}
           </div>
         </div>
@@ -142,7 +145,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
 
       {/* salary cards */}
       <section>
-        <h2 className="mb-3 text-lg font-bold">पगार खाते — {monthMr(month)}</h2>
+        <h2 className="mb-3 text-lg font-bold">{tr("पगार खाते —")}{" "}{monthName(month, lang)}</h2>
         {active.length === 0 ? null : (
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 [&>*]:min-w-0">
             {active.map((x) => {
@@ -158,55 +161,55 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
                   <div className="flex items-start gap-3">
                     <Avatar id={x.id} name={x.name} size={52} />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-lg font-extrabold">{x.name}</p>
+                      <p className="truncate text-lg font-extrabold">{tr(x.name)}</p>
                       <p className="flex flex-wrap items-center gap-x-2 text-sm text-[#7A8794]">
-                        <span>{x.job_title ?? "—"}</span>
+                        <span>{tr(x.job_title ?? "—")}</span>
                         {x.phone && <a href={`tel:${x.phone}`} className="!min-h-0 flex items-center gap-1 hover:text-[#0EA5A0]"><Phone className="size-3.5" />{x.phone}</a>}
                       </p>
-                      <p className="mt-1 text-xs font-bold text-[#172B3A]/70">मासिक पगार {salary > 0 ? fmtInr(salary) : "—"}</p>
+                      <p className="mt-1 text-xs font-bold text-[#172B3A]/70">{tr("मासिक पगार")}{" "}{salary > 0 ? fmtInr(salary) : "—"}</p>
                     </div>
-                    <EditStaff id={x.id} name={x.name} phone={x.phone ?? ""} title={x.job_title ?? ""} salary={salary} joined={x.joined ?? ""} active />
+                    <EditStaff id={x.id} name={x.name} phone={x.phone ?? ""} title={tr(x.job_title ?? "")} salary={salary} joined={x.joined ?? ""} active />
                   </div>
 
                   {/* attendance strip */}
                   <div className="mt-4">
-                    <div className="flex h-2.5 overflow-hidden rounded-full bg-[#172B3A]/6" title={`${marked} / ${daysInMonth} दिवस`}>
+                    <div className="flex h-2.5 overflow-hidden rounded-full bg-[#172B3A]/6" title={tr("{0} / {1} दिवस", marked, daysInMonth)}>
                       {counts.map(([k, n]) => n > 0 && <div key={k} style={{ width: `${(n / daysInMonth) * 100}%`, background: ST[k].bar }} />)}
                     </div>
                     <div className="mt-2 flex flex-wrap gap-1.5">
-                      {counts.map(([k, n]) => <span key={k} className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${n ? ST[k].cls : "bg-[#172B3A]/5 text-[#172B3A]/40"}`}>{ST[k].t} {n}</span>)}
+                      {counts.map(([k, n]) => <span key={k} className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${n ? ST[k].cls : "bg-[#172B3A]/5 text-[#172B3A]/40"}`}>{tr(ST[k].t)} {n}</span>)}
                     </div>
                   </div>
 
                   {/* money */}
                   <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-                    <div className="rounded-2xl bg-[#F3F6F8] px-2 py-2.5"><p className="text-[11px] font-bold text-[#7A8794]">कमावलेला</p><p className="font-extrabold tabular-nums">{salary > 0 ? fmtInr(earned) : "—"}</p></div>
-                    <div className="rounded-2xl bg-[#16A36A]/8 px-2 py-2.5"><p className="text-[11px] font-bold text-[#16A36A]">दिलेला पगार</p><p className="font-extrabold tabular-nums text-[#16A36A]">{fmtInr(paid)}</p></div>
-                    <div className={`rounded-2xl px-2 py-2.5 ${out > 0 ? "bg-[#DC5252]/8" : "bg-[#F3F6F8]"}`}><p className={`text-[11px] font-bold ${out > 0 ? "text-[#DC5252]" : "text-[#7A8794]"}`}>उचल बाकी</p><p className={`font-extrabold tabular-nums ${out > 0 ? "text-[#DC5252]" : ""}`}>{fmtInr(out)}</p></div>
+                    <div className="rounded-2xl bg-[#F3F6F8] px-2 py-2.5"><p className="text-[11px] font-bold text-[#7A8794]">{tr("कमावलेला")}</p><p className="font-extrabold tabular-nums">{salary > 0 ? fmtInr(earned) : "—"}</p></div>
+                    <div className="rounded-2xl bg-[#16A36A]/8 px-2 py-2.5"><p className="text-[11px] font-bold text-[#16A36A]">{tr("दिलेला पगार")}</p><p className="font-extrabold tabular-nums text-[#16A36A]">{fmtInr(paid)}</p></div>
+                    <div className={`rounded-2xl px-2 py-2.5 ${out > 0 ? "bg-[#DC5252]/8" : "bg-[#F3F6F8]"}`}><p className={`text-[11px] font-bold ${out > 0 ? "text-[#DC5252]" : "text-[#7A8794]"}`}>{tr("उचल बाकी")}</p><p className={`font-extrabold tabular-nums ${out > 0 ? "text-[#DC5252]" : ""}`}>{fmtInr(out)}</p></div>
                   </div>
 
                   <div className="mt-3 flex items-center justify-between rounded-2xl bg-[#071D2B] px-4 py-3 text-white">
-                    <span className="text-sm font-bold text-white/70">देणे बाकी{out > 0 && due > 0 ? " (उचल कपातीआधी)" : ""}</span>
+                    <span className="text-sm font-bold text-white/70">{tr("देणे बाकी")}{out > 0 && due > 0 ? tr(" (उचल कपातीआधी)") : ""}</span>
                     <span className="text-2xl font-extrabold tabular-nums">{fmtInr(due)}</span>
                   </div>
 
                   <div className="mt-3 flex flex-wrap gap-2">
                     <PayStaff staffId={x.id} name={x.name} phone={x.phone} branch={branchName} month={month} today={today} earned={earned} settled={paid} advanceOut={out} initialKind="salary" />
                     <PayStaff staffId={x.id} name={x.name} phone={x.phone} branch={branchName} month={month} today={today} earned={earned} settled={paid} advanceOut={out} initialKind="advance" variant="soft" />
-                    <Link href={`${base}/${x.id}`} className="flex !min-h-0 h-11 items-center gap-1 rounded-xl px-3 text-sm font-bold text-[#0B7F7B] hover:bg-[#0EA5A0]/8">खाते <ChevronRight className="size-4" /></Link>
+                    <Link href={`${base}/${x.id}`} className="flex !min-h-0 h-11 items-center gap-1 rounded-xl px-3 text-sm font-bold text-[#0B7F7B] hover:bg-[#0EA5A0]/8">{tr("खाते")}{" "}<ChevronRight className="size-4" /></Link>
                   </div>
                 </article>
               );
             })}
           </div>
         )}
-        <p className="mt-3 text-xs text-[#7A8794]">«कमावलेला» = मासिक पगार ÷ {daysInMonth} दिवस × (हजर + अर्धा दिवस × ०.५). पगार / उचल दिल्यावर ती रक्कम आपोआप «खर्च» आणि «रोख बंद करणे» मध्ये जाते.</p>
+        <p className="mt-3 text-xs text-[#7A8794]">{tr("«कमावलेला» = मासिक पगार ÷")}{" "}{daysInMonth}{" "}{tr("दिवस × (हजर + अर्धा दिवस × ०.५). पगार / उचल दिल्यावर ती रक्कम आपोआप «खर्च» आणि «रोख बंद करणे» मध्ये जाते.")}</p>
       </section>
 
       {/* history */}
       <section className="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-[#172B3A]/8">
-        <div className="flex items-center justify-between px-5 pt-5"><h2 className="text-lg font-bold">पगार / उचल — कधी किती दिले</h2><span className="text-xs font-semibold text-[#7A8794]">शेवटच्या 60 नोंदी</span></div>
-        {history.length === 0 ? <p className="p-10 text-center text-[#7A8794]">अजून पगार किंवा उचल दिलेली नाही.</p> : (
+        <div className="flex items-center justify-between px-5 pt-5"><h2 className="text-lg font-bold">{tr("पगार / उचल — कधी किती दिले")}</h2><span className="text-xs font-semibold text-[#7A8794]">{tr("शेवटच्या 60 नोंदी")}</span></div>
+        {history.length === 0 ? <p className="p-10 text-center text-[#7A8794]">{tr("अजून पगार किंवा उचल दिलेली नाही.")}</p> : (
           <ul className="mt-3 divide-y divide-[#172B3A]/6">
             {history.map((h) => {
               const text = slipText({ name: h.name, kind: h.kind, amount: Number(h.amount), recovered: Number(h.advance_recovered), forMonth: h.for_month, day: h.day, mode: h.payment_mode, branch: branchName });
@@ -214,13 +217,13 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
                 <li key={h.id} className="flex flex-wrap items-center gap-3 px-5 py-3 hover:bg-[#F7F9FA]">
                   <Avatar id={h.staff_id} name={h.name} size={38} />
                   <div className="min-w-[140px] flex-1">
-                    <Link href={`${base}/${h.staff_id}`} className="!min-h-0 font-extrabold hover:text-[#0EA5A0]">{h.name}</Link>
-                    <p className="text-xs text-[#7A8794]">{h.day.split("-").reverse().join("/")} · {MODE[h.payment_mode]}{h.for_month ? ` · ${monthMr(h.for_month)}` : ""}{h.note ? ` · ${h.note}` : ""}</p>
+                    <Link href={`${base}/${h.staff_id}`} className="!min-h-0 font-extrabold hover:text-[#0EA5A0]">{tr(h.name)}</Link>
+                    <p className="text-xs text-[#7A8794]">{h.day.split("-").reverse().join("/")} · {tr(MODE[h.payment_mode])}{h.for_month ? ` · ${monthName(h.for_month, lang)}` : ""}{h.note ? ` · ${h.note}` : ""}</p>
                   </div>
-                  <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${KIND[h.kind].cls}`}>{KIND[h.kind].t}</span>
+                  <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${KIND[h.kind].cls}`}>{tr(KIND[h.kind].t)}</span>
                   <div className="w-28 text-right">
                     <p className="text-lg font-extrabold tabular-nums">{fmtInr(Number(h.amount))}</p>
-                    {Number(h.advance_recovered) > 0 && <p className="text-[11px] font-semibold text-[#7A8794]">+ उचल कपात {fmtInr(Number(h.advance_recovered))}</p>}
+                    {Number(h.advance_recovered) > 0 && <p className="text-[11px] font-semibold text-[#7A8794]">{tr("+ उचल कपात")}{" "}{fmtInr(Number(h.advance_recovered))}</p>}
                   </div>
                   <div className="flex"><SlipButton phone={h.phone} text={text} /><DeletePayment id={h.id} /></div>
                 </li>
@@ -232,14 +235,14 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
 
       {gone.length > 0 && (
         <details className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-[#172B3A]/8">
-          <summary className="cursor-pointer font-extrabold text-[#7A8794]">कामावरून काढलेले ({gone.length})</summary>
+          <summary className="cursor-pointer font-extrabold text-[#7A8794]">{tr("कामावरून काढलेले (")}{gone.length})</summary>
           <ul className="mt-3 divide-y divide-[#172B3A]/6">
             {gone.map((x) => (
               <li key={x.id} className="flex items-center gap-3 py-3">
                 <Avatar id={x.id} name={x.name} size={36} />
-                <div className="flex-1"><p className="font-bold">{x.name}</p><p className="text-xs text-[#7A8794]">{x.job_title ?? "—"}{advOut(x.id) > 0 ? ` · उचल बाकी ${fmtInr(advOut(x.id))}` : ""}</p></div>
-                <Link href={`${base}/${x.id}`} className="!min-h-0 text-sm font-bold text-[#0B7F7B]">खाते</Link>
-                <EditStaff id={x.id} name={x.name} phone={x.phone ?? ""} title={x.job_title ?? ""} salary={Number(x.monthly_salary)} joined={x.joined ?? ""} active={false} />
+                <div className="flex-1"><p className="font-bold">{tr(x.name)}</p><p className="text-xs text-[#7A8794]">{tr(x.job_title ?? "—")}{advOut(x.id) > 0 ? tr(" · उचल बाकी {0}", fmtInr(advOut(x.id))) : ""}</p></div>
+                <Link href={`${base}/${x.id}`} className="!min-h-0 text-sm font-bold text-[#0B7F7B]">{tr("खाते")}</Link>
+                <EditStaff id={x.id} name={x.name} phone={x.phone ?? ""} title={tr(x.job_title ?? "")} salary={Number(x.monthly_salary)} joined={x.joined ?? ""} active={false} />
               </li>
             ))}
           </ul>

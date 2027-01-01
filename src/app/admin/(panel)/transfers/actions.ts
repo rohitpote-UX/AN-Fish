@@ -1,5 +1,6 @@
 "use server";
 
+import { getTr } from "@/lib/adminLang";
 import { revalidatePath } from "next/cache";
 import type { PoolConnection, ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { z } from "zod";
@@ -38,8 +39,9 @@ async function lockRow(conn: PoolConnection, branchId: number, fishId: number, d
 
 /** Add kg to a branch's stock for today (creating the row with the last known price if needed). */
 async function addToBranch(conn: PoolConnection, branchId: number, fishId: number, day: string, qty: number, reason: string, uid: number, fallbackPrice: number) {
+  const tr = await getTr();
   const row = await lockRow(conn, branchId, fishId, day);
-  if (row?.closed) return `${row.name}: आजचे क्लोजिंग आधीच भरले आहे. आधी स्टॉक स्क्रीनवर क्लोजिंग रिकामे करा.`;
+  if (row?.closed) return tr("{0}: आजचे क्लोजिंग आधीच भरले आहे. आधी स्टॉक स्क्रीनवर क्लोजिंग रिकामे करा.", row.name);
   if (row) {
     await conn.query("UPDATE stock_days SET transfer_kg=transfer_kg+?, updated_by=? WHERE branch_id=? AND fish_id=? AND day=?", [qty, uid, branchId, fishId, day]);
   } else {
@@ -57,30 +59,31 @@ async function addToBranch(conn: PoolConnection, branchId: number, fishId: numbe
  * and transferred fish is never counted as a sale or a purchase.
  */
 export async function createTransferAction(input: z.input<typeof Payload>): Promise<TransferResult> {
+  const tr = await getTr();
   const s = await requireSession();
   const p = Payload.safeParse(input);
-  if (!p.success) return { ok: false, error: "मासा आणि प्रमाण (kg) तपासा" };
+  if (!p.success) return { ok: false, error: tr("मासा आणि प्रमाण (kg) तपासा") };
   const d = p.data;
   const isHead = s.role === "abnexa" || s.role === "super_admin";
   const from = isHead ? d.fromBranchId ?? 0 : s.branchId ?? 0;
-  if (!from || !canAccessBranch(s, from)) return { ok: false, error: "पाठवणारी शाखा निवडा" };
-  if (d.toBranchId === from) return { ok: false, error: "त्याच शाखेला माल पाठवता येत नाही" };
+  if (!from || !canAccessBranch(s, from)) return { ok: false, error: tr("पाठवणारी शाखा निवडा") };
+  if (d.toBranchId === from) return { ok: false, error: tr("त्याच शाखेला माल पाठवता येत नाही") };
 
   const day = todayIST();
   const conn = await db().getConnection();
   try {
     await conn.beginTransaction();
     const [tb] = await conn.query<RowDataPacket[]>("SELECT id, name FROM branches WHERE id=? AND is_active=1", [d.toBranchId]);
-    if (!tb[0]) { await conn.rollback(); return { ok: false, error: "मिळणारी शाखा सापडली नाही" }; }
+    if (!tb[0]) { await conn.rollback(); return { ok: false, error: tr("मिळणारी शाखा सापडली नाही") }; }
     const want = new Map<number, number>();
     for (const l of d.lines) want.set(l.fishId, Math.round(((want.get(l.fishId) ?? 0) + l.qty) * 100) / 100);
 
     const [ins] = await conn.query<ResultSetHeader>("INSERT INTO stock_transfers (from_branch_id, to_branch_id, sent_day, note, created_by) VALUES (?,?,?,?,?)", [from, d.toBranchId, day, d.note || null, s.uid]);
     for (const [fishId, qty] of want) {
       const row = await lockRow(conn, from, fishId, day);
-      if (!row) { await conn.rollback(); return { ok: false, error: "या माशाचा आजचा स्टॉक या शाखेत नाही" }; }
-      if (row.closed) { await conn.rollback(); return { ok: false, error: `${row.name}: आजचे क्लोजिंग आधीच भरले आहे` }; }
-      if (qty > row.left + 1e-9) { await conn.rollback(); return { ok: false, error: `${row.name}: फक्त ${Math.max(0, row.left).toFixed(2)} kg शिल्लक आहे` }; }
+      if (!row) { await conn.rollback(); return { ok: false, error: tr("या माशाचा आजचा स्टॉक या शाखेत नाही") }; }
+      if (row.closed) { await conn.rollback(); return { ok: false, error: tr("{0}: आजचे क्लोजिंग आधीच भरले आहे", row.name) }; }
+      if (qty > row.left + 1e-9) { await conn.rollback(); return { ok: false, error: tr("{0}: फक्त {1} kg शिल्लक आहे", row.name, Math.max(0, row.left).toFixed(2)) }; }
       await conn.query("INSERT INTO stock_transfer_items (transfer_id, fish_id, qty_kg) VALUES (?,?,?)", [ins.insertId, fishId, qty]);
       await conn.query("UPDATE stock_days SET transfer_kg=transfer_kg-?, updated_by=? WHERE branch_id=? AND fish_id=? AND day=?", [qty, s.uid, from, fishId, day]);
       await conn.query("INSERT INTO stock_movements (branch_id, fish_id, day, kind, prev_value, new_value, reason, created_by) VALUES (?,?,?,'transfer_out',?,?,?,?)",
@@ -91,7 +94,7 @@ export async function createTransferAction(input: z.input<typeof Payload>): Prom
     return { ok: true, id: ins.insertId };
   } catch {
     await conn.rollback();
-    return { ok: false, error: "माल पाठवता आला नाही, पुन्हा प्रयत्न करा" };
+    return { ok: false, error: tr("माल पाठवता आला नाही, पुन्हा प्रयत्न करा") };
   } finally {
     conn.release();
   }
@@ -110,14 +113,15 @@ async function loadTransfer(conn: PoolConnection, id: number) {
 
 /** Receiving branch confirms the fish arrived: it is added to that branch's stock for today. */
 export async function receiveTransferAction(id: number): Promise<{ ok: boolean; error?: string }> {
+  const tr = await getTr();
   const s = await requireSession();
   const day = todayIST();
   const conn = await db().getConnection();
   try {
     await conn.beginTransaction();
     const x = await loadTransfer(conn, id);
-    if (!x || !canAccessBranch(s, x.t.to_branch_id)) { await conn.rollback(); return { ok: false, error: "हस्तांतरण सापडले नाही" }; }
-    if (x.t.status !== "in_transit") { await conn.rollback(); return { ok: false, error: "हे हस्तांतरण आधीच पूर्ण / रद्द झाले आहे" }; }
+    if (!x || !canAccessBranch(s, x.t.to_branch_id)) { await conn.rollback(); return { ok: false, error: tr("हस्तांतरण सापडले नाही") }; }
+    if (x.t.status !== "in_transit") { await conn.rollback(); return { ok: false, error: tr("हे हस्तांतरण आधीच पूर्ण / रद्द झाले आहे") }; }
     for (const it of x.items) {
       const err = await addToBranch(conn, x.t.to_branch_id, it.fish_id, day, Number(it.qty_kg), `हस्तांतरण #${id} ← ${short(x.t.from_name)}`, s.uid, Number(it.price ?? 0));
       if (err) { await conn.rollback(); return { ok: false, error: err }; }
@@ -128,7 +132,7 @@ export async function receiveTransferAction(id: number): Promise<{ ok: boolean; 
     return { ok: true };
   } catch {
     await conn.rollback();
-    return { ok: false, error: "माल मिळाल्याची नोंद होऊ शकली नाही" };
+    return { ok: false, error: tr("माल मिळाल्याची नोंद होऊ शकली नाही") };
   } finally {
     conn.release();
   }
@@ -136,14 +140,15 @@ export async function receiveTransferAction(id: number): Promise<{ ok: boolean; 
 
 /** Cancel a transfer still on the way: the kg go back into the sending branch's stock for today. */
 export async function cancelTransferAction(id: number): Promise<{ ok: boolean; error?: string }> {
+  const tr = await getTr();
   const s = await requireSession();
   const day = todayIST();
   const conn = await db().getConnection();
   try {
     await conn.beginTransaction();
     const x = await loadTransfer(conn, id);
-    if (!x || !canAccessBranch(s, x.t.from_branch_id)) { await conn.rollback(); return { ok: false, error: "हस्तांतरण सापडले नाही" }; }
-    if (x.t.status !== "in_transit") { await conn.rollback(); return { ok: false, error: "मिळालेले / रद्द झालेले हस्तांतरण रद्द करता येत नाही" }; }
+    if (!x || !canAccessBranch(s, x.t.from_branch_id)) { await conn.rollback(); return { ok: false, error: tr("हस्तांतरण सापडले नाही") }; }
+    if (x.t.status !== "in_transit") { await conn.rollback(); return { ok: false, error: tr("मिळालेले / रद्द झालेले हस्तांतरण रद्द करता येत नाही") }; }
     for (const it of x.items) {
       const err = await addToBranch(conn, x.t.from_branch_id, it.fish_id, day, Number(it.qty_kg), `हस्तांतरण #${id} रद्द (माल परत)`, s.uid, Number(it.price ?? 0));
       if (err) { await conn.rollback(); return { ok: false, error: err }; }
@@ -154,7 +159,7 @@ export async function cancelTransferAction(id: number): Promise<{ ok: boolean; e
     return { ok: true };
   } catch {
     await conn.rollback();
-    return { ok: false, error: "रद्द करता आले नाही" };
+    return { ok: false, error: tr("रद्द करता आले नाही") };
   } finally {
     conn.release();
   }

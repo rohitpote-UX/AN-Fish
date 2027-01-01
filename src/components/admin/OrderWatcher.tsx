@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/admin/Lang";
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { newOrderCount } from "@/app/admin/(panel)/shell-actions";
@@ -23,6 +24,7 @@ function chime() {
 
 /** Polls for new orders every 25 s; rings, pops a toast and refreshes the page when the count goes up. */
 export function OrderWatcher({ initial }: { initial: number }) {
+  const tr = useTr();
   const router = useRouter();
   const last = useRef(initial);
   useEffect(() => {
@@ -32,8 +34,8 @@ export function OrderWatcher({ initial }: { initial: number }) {
         const n = await newOrderCount();
         if (n > last.current) {
           chime();
-          toast(`🔔 ${n - last.current} नवीन ऑर्डर आली!`, "info");
-          if ("Notification" in window && Notification.permission === "granted" && document.visibilityState !== "visible") new Notification("AN Fish World", { body: "नवीन ऑर्डर आली" });
+          toast(tr("🔔 {0} नवीन ऑर्डर आली!", n - last.current), "info");
+          if ("Notification" in window && Notification.permission === "granted" && document.visibilityState !== "visible") new Notification("AN Fish World", { body: tr("नवीन ऑर्डर आली") });
           router.refresh();
         }
         last.current = n;
@@ -41,6 +43,6 @@ export function OrderWatcher({ initial }: { initial: number }) {
     };
     const id = setInterval(tick, 25000);
     return () => clearInterval(id);
-  }, [router]);
+  }, [router, tr]);
   return null;
 }

@@ -1,5 +1,6 @@
 "use server";
 
+import { getTr } from "@/lib/adminLang";
 import { revalidatePath } from "next/cache";
 import type { RowDataPacket } from "mysql2";
 import { db } from "@/lib/db";
@@ -23,8 +24,9 @@ export async function setOrderStatusAction(orderId: number, status: OrderStatus)
 
 /** Abnexa switch: show / hide the fish orders section for every admin login. Khajur orders are not affected. */
 export async function setOrdersSectionAction(show: boolean): Promise<{ ok: string }> {
+  const tr = await getTr();
   await requireAbnexa();
   await setSiteSetting("show_fish_orders", show === true ? "1" : "0");
   revalidatePath("/admin", "layout");
-  return { ok: show ? "ऑर्डर्स विभाग सुरू केला" : "ऑर्डर्स विभाग लपवला" };
+  return { ok: show ? tr("ऑर्डर्स विभाग सुरू केला") : tr("ऑर्डर्स विभाग लपवला") };
 }

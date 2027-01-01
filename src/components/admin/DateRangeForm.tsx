@@ -1,11 +1,13 @@
 "use client";
 
+import { useTr } from "@/components/admin/Lang";
 import { useRef } from "react";
 
 /** From/to date pickers that apply by themselves — no «पहा» button to press. */
 export function DateRangeForm({ action, from, to, max, hidden = {} }: {
   action: string; from: string; to: string; max?: string; hidden?: Record<string, string | number>;
 }) {
+  const tr = useTr();
   const ref = useRef<HTMLFormElement>(null);
   const go = () => {
     const f = ref.current; if (!f) return;
@@ -16,10 +18,10 @@ export function DateRangeForm({ action, from, to, max, hidden = {} }: {
   return (
     <form ref={ref} action={action} className="flex w-full items-center gap-2 md:ml-auto md:w-auto">
       {Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
-      <input type="date" name="from" defaultValue={from} max={max} onChange={go} aria-label="पासून" className={cls} />
-      <span className="text-[#7A8794]">ते</span>
-      <input type="date" name="to" defaultValue={to} max={max} onChange={go} aria-label="पर्यंत" className={cls} />
-      <button className="sr-only">पहा</button>
+      <input type="date" name="from" defaultValue={from} max={max} onChange={go} aria-label={tr("पासून")} className={cls} />
+      <span className="text-[#7A8794]">{tr("ते")}</span>
+      <input type="date" name="to" defaultValue={to} max={max} onChange={go} aria-label={tr("पर्यंत")} className={cls} />
+      <button className="sr-only">{tr("पहा")}</button>
     </form>
   );
 }

@@ -1,5 +1,6 @@
 "use server";
 
+import { getTr } from "@/lib/adminLang";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
@@ -19,14 +20,15 @@ const Schema = z.object({
 });
 
 export async function updateBranchAction(branchId: number, _p: EState, form: FormData): Promise<EState> {
+  const tr = await getTr();
   await requireSuper();
   const p = Schema.safeParse(Object.fromEntries(form));
-  if (!p.success) return { error: "नाव (किमान ३ अक्षरे) आणि WhatsApp नंबर (देशकोडासह, फक्त आकडे) तपासा" };
+  if (!p.success) return { error: tr("नाव (किमान ३ अक्षरे) आणि WhatsApp नंबर (देशकोडासह, फक्त आकडे) तपासा") };
   const loc = readLatLng(p.data.lat, p.data.lng);
-  if (loc === "bad") return { error: "नकाशावरील लोकेशन चुकीचे आहे, पिन पुन्हा लावा" };
+  if (loc === "bad") return { error: tr("नकाशावरील लोकेशन चुकीचे आहे, पिन पुन्हा लावा") };
   await widenOpenTime(p.data.openTime);
   await db().query("UPDATE branches SET name=?, address=?, whatsapp=?, open_time=?, lat=?, lng=? WHERE id=?", [p.data.name, p.data.address || null, p.data.whatsapp, p.data.openTime || null, loc?.lat ?? null, loc?.lng ?? null, branchId]);
   revalidatePath("/admin", "layout");
   revalidatePath("/", "layout"); // the public website shows this store's name, address, timings and pin
-  return { ok: "शाखेची माहिती सेव्ह झाली" };
+  return { ok: tr("शाखेची माहिती सेव्ह झाली") };
 }

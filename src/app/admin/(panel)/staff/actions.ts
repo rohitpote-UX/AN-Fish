@@ -1,5 +1,6 @@
 "use server";
 
+import { getTr } from "@/lib/adminLang";
 import { revalidatePath } from "next/cache";
 import type { RowDataPacket } from "mysql2";
 import { z } from "zod";
@@ -18,14 +19,15 @@ const Schema = z.object({
 });
 
 export async function createStaffAction(_p: StState, form: FormData): Promise<StState> {
+  const tr = await getTr();
   const s = await requireSession();
   const isHead = s.role === "abnexa" || s.role === "super_admin";
   const p = Schema.safeParse({ ...Object.fromEntries(form), branchId: isHead ? form.get("branchId") : s.branchId, salary: form.get("salary") || 0 });
-  if (!p.success) return { error: "नाव (किमान २ अक्षरे), पगार आणि तारीख तपासा" };
-  if (!canAccessBranch(s, p.data.branchId)) return { error: "या शाखेला परवानगी नाही" };
+  if (!p.success) return { error: tr("नाव (किमान २ अक्षरे), पगार आणि तारीख तपासा") };
+  if (!canAccessBranch(s, p.data.branchId)) return { error: tr("या शाखेला परवानगी नाही") };
   await db().query("INSERT INTO staff (branch_id, name, phone, job_title, monthly_salary, joined_on) VALUES (?,?,?,?,?,?)", [p.data.branchId, p.data.name, p.data.phone || null, p.data.title || null, p.data.salary, p.data.joined || null]);
   revalidatePath("/admin", "layout");
-  return { ok: "कर्मचारी जोडला" };
+  return { ok: tr("कर्मचारी जोडला") };
 }
 
 async function ownStaff(staffId: number) {
@@ -35,13 +37,14 @@ async function ownStaff(staffId: number) {
 }
 
 export async function updateStaffAction(staffId: number, _p: StState, form: FormData): Promise<StState> {
+  const tr = await getTr();
   const s = await ownStaff(staffId);
-  if (!s) return { error: "परवानगी नाही" };
+  if (!s) return { error: tr("परवानगी नाही") };
   const p = Schema.omit({ branchId: true }).safeParse({ ...Object.fromEntries(form), salary: form.get("salary") || 0 });
-  if (!p.success) return { error: "नाव, पगार आणि तारीख तपासा" };
+  if (!p.success) return { error: tr("नाव, पगार आणि तारीख तपासा") };
   await db().query("UPDATE staff SET name=?, phone=?, job_title=?, monthly_salary=?, joined_on=? WHERE id=?", [p.data.name, p.data.phone || null, p.data.title || null, p.data.salary, p.data.joined || null, staffId]);
   revalidatePath("/admin", "layout");
-  return { ok: "सेव्ह झाले" };
+  return { ok: tr("सेव्ह झाले") };
 }
 
 export async function toggleStaffAction(staffId: number) {
@@ -82,21 +85,22 @@ async function advanceOutstanding(staffId: number): Promise<number> {
 }
 
 export async function payStaffAction(staffId: number, _p: StState, form: FormData): Promise<StState> {
+  const tr = await getTr();
   const s = await ownStaff(staffId);
-  if (!s) return { error: "परवानगी नाही" };
+  if (!s) return { error: tr("परवानगी नाही") };
   const p = PaySchema.safeParse({ ...Object.fromEntries(form), recovered: form.get("recovered") || 0, amount: form.get("amount") || 0 });
-  if (!p.success) return { error: "प्रकार, रक्कम, तारीख आणि पद्धत तपासा" };
+  if (!p.success) return { error: tr("प्रकार, रक्कम, तारीख आणि पद्धत तपासा") };
   const d = p.data;
-  if (d.day > todayIST()) return { error: "भविष्यातील तारीख चालणार नाही" };
-  if (d.kind === "salary" && !d.forMonth) return { error: "कोणत्या महिन्याचा पगार ते निवडा" };
-  if (d.kind !== "salary" && d.recovered > 0) return { error: "उचल कपात फक्त पगारात करता येते" };
-  if (d.amount + d.recovered <= 0) return { error: "रक्कम ० पेक्षा जास्त असावी" };
-  if (d.kind !== "salary" && d.amount <= 0) return { error: "रक्कम ० पेक्षा जास्त असावी" };
+  if (d.day > todayIST()) return { error: tr("भविष्यातील तारीख चालणार नाही") };
+  if (d.kind === "salary" && !d.forMonth) return { error: tr("कोणत्या महिन्याचा पगार ते निवडा") };
+  if (d.kind !== "salary" && d.recovered > 0) return { error: tr("उचल कपात फक्त पगारात करता येते") };
+  if (d.amount + d.recovered <= 0) return { error: tr("रक्कम ० पेक्षा जास्त असावी") };
+  if (d.kind !== "salary" && d.amount <= 0) return { error: tr("रक्कम ० पेक्षा जास्त असावी") };
 
   const [st] = await db().query<RowDataPacket[]>("SELECT branch_id, name FROM staff WHERE id=?", [staffId]);
   if (d.recovered > 0) {
     const out = await advanceOutstanding(staffId);
-    if (d.recovered > out + 0.001) return { error: `उचल बाकी फक्त ₹${out.toLocaleString("en-IN")} आहे; त्यापेक्षा जास्त कपात करता येणार नाही` };
+    if (d.recovered > out + 0.001) return { error: tr("उचल बाकी फक्त ₹{0} आहे; त्यापेक्षा जास्त कपात करता येणार नाही", out.toLocaleString("en-IN")) };
   }
 
   const conn = await db().getConnection();
@@ -116,12 +120,12 @@ export async function payStaffAction(staffId: number, _p: StState, form: FormDat
     await conn.commit();
   } catch {
     await conn.rollback();
-    return { error: "सेव्ह होऊ शकले नाही" };
+    return { error: tr("सेव्ह होऊ शकले नाही") };
   } finally {
     conn.release();
   }
   revalidatePath("/admin", "layout");
-  return { ok: `${KIND_MR[d.kind]} नोंदवला` };
+  return { ok: tr("{0} नोंदवला", KIND_MR[d.kind]) };
 }
 
 /** Soft delete: the payment and its linked expense are hidden, nothing is erased. */

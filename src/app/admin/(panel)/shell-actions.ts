@@ -1,5 +1,6 @@
 "use server";
 
+import { getTr } from "@/lib/adminLang";
 import type { RowDataPacket } from "mysql2";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/session";
@@ -27,6 +28,7 @@ export type Hit = { kind: "fish" | "bill" | "customer" | "order"; title: string;
 
 /** Ctrl+K search: fish, bills (by number), customers (name / mobile) and orders (#id) — limited to the user's branch. */
 export async function quickSearch(q: string): Promise<Hit[]> {
+  const tr = await getTr();
   const s = await getSession();
   const term = String(q ?? "").trim().slice(0, 60);
   if (!s || term.length < 2) return [];
@@ -47,7 +49,7 @@ export async function quickSearch(q: string): Promise<Hit[]> {
      ORDER BY b.id DESC LIMIT 5`,
     [like, like, like, ...(own ? [bid] : []), ...(isCounter ? [todayIST()] : [])]);
   const billsBase = await adminHref("/bills");
-  for (const b of bills) hits.push({ kind: "bill", title: `बिल ${b.bill_no}`, sub: `${String(b.d).split("-").reverse().join("/")} · ₹${Number(b.total).toLocaleString("en-IN")}${b.customer_name ? ` · ${b.customer_name}` : ""}${own ? "" : ` · ${shortBranch(b.branch)}`}`, href: `${billsBase}?day=${b.d}` });
+  for (const b of bills) hits.push({ kind: "bill", title: tr("बिल {0}", b.bill_no), sub: `${String(b.d).split("-").reverse().join("/")} · ₹${Number(b.total).toLocaleString("en-IN")}${b.customer_name ? ` · ${b.customer_name}` : ""}${own ? "" : ` · ${shortBranch(b.branch)}`}`, href: `${billsBase}?day=${b.d}` });
 
   if (!isCounter) {
     const [cust] = await db().query<RowDataPacket[]>(
@@ -57,13 +59,13 @@ export async function quickSearch(q: string): Promise<Hit[]> {
        ) x WHERE (customer_phone LIKE ? OR customer_name LIKE ?) ${own ? "AND branch_id=?" : ""} GROUP BY customer_phone LIMIT 5`,
       [like, like, ...(own ? [bid] : [])]);
     const custBase = await adminHref("/customers");
-    for (const c of cust) hits.push({ kind: "customer", title: String(c.name || c.phone), sub: `${c.phone} · ${c.n} वेळा`, href: `${custBase}?q=${encodeURIComponent(String(c.phone))}` });
+    for (const c of cust) hits.push({ kind: "customer", title: String(c.name || c.phone), sub: tr("{0} · {1} वेळा", c.phone, c.n), href: `${custBase}?q=${encodeURIComponent(String(c.phone))}` });
 
     const idq = term.replace(/^#/, "");
     if (/^\d{1,9}$/.test(idq) && (await showFishOrders())) {
       const [ords] = await db().query<RowDataPacket[]>(`SELECT id, customer_name, total FROM orders WHERE id=? ${own ? "AND branch_id=?" : ""}`, [Number(idq), ...(own ? [bid] : [])]);
       const ordBase = await adminHref("/orders");
-      for (const o of ords) hits.push({ kind: "order", title: `ऑर्डर #${o.id}`, sub: `${o.customer_name ?? ""} · ₹${Number(o.total).toLocaleString("en-IN")}`, href: `${ordBase}/${o.id}` });
+      for (const o of ords) hits.push({ kind: "order", title: tr("ऑर्डर #{0}", o.id), sub: `${o.customer_name ?? ""} · ₹${Number(o.total).toLocaleString("en-IN")}`, href: `${ordBase}/${o.id}` });
     }
   }
   return hits;

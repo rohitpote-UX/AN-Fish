@@ -1,3 +1,4 @@
+import { getTr } from "@/lib/adminLang";
 import Link from "next/link";
 import { shortBranch } from "@/lib/branchName";
 import { FilterSheet } from "@/components/admin/FilterSheet";
@@ -20,16 +21,17 @@ const ST: Record<string, { t: string; color: string; cls: string }> = {
   cancelled: { t: "रद्द", color: "#DC5252", cls: "bg-red-100 text-red-700" },
 };
 
-function Delta({ cur, prev, goodWhenUp = true }: { cur: number; prev: number; goodWhenUp?: boolean }) {
-  if (prev === 0 && cur === 0) return <span className="rounded-full bg-[#172B3A]/5 px-2 py-0.5 text-[11px] font-semibold text-[#7A8794]">अजून नोंद नाही</span>;
-  if (prev === 0) return <span className="text-xs font-bold text-[#16A36A]">नवीन</span>;
+async function Delta({ cur, prev, goodWhenUp = true }: { cur: number; prev: number; goodWhenUp?: boolean }) {
+  const tr = await getTr();
+  if (prev === 0 && cur === 0) return <span className="rounded-full bg-[#172B3A]/5 px-2 py-0.5 text-[11px] font-semibold text-[#7A8794]">{tr("अजून नोंद नाही")}</span>;
+  if (prev === 0) return <span className="text-xs font-bold text-[#16A36A]">{tr("नवीन")}</span>;
   const pct = ((cur - prev) / prev) * 100;
   const up = pct >= 0;
   const good = up === goodWhenUp;
   const Icon = up ? ArrowUpRight : ArrowDownRight;
   return (
     <span className={`inline-flex items-center gap-0.5 text-xs font-bold ${good ? "text-[#16A36A]" : "text-[#DC5252]"}`}>
-      <Icon className="size-3.5" />{Math.abs(pct).toFixed(0)}% <span className="font-semibold text-[#7A8794]">मागील कालावधीपेक्षा</span>
+      <Icon className="size-3.5" />{Math.abs(pct).toFixed(0)}% <span className="font-semibold text-[#7A8794]">{tr("मागील कालावधीपेक्षा")}</span>
     </span>
   );
 }
@@ -65,6 +67,7 @@ function Card({ title, sub, children, className = "" }: { title: string; sub?: s
  * locked to their own branch (`fixedBranchId`), served from `basePath`.
  */
 export async function HeadDashboard({ sp, fixedBranchId, basePath = "/" }: { sp: Record<string, string | undefined>; fixedBranchId?: number; basePath?: string }) {
+  const tr = await getTr();
   const range = parseRange(sp, "7d");
   const branchId = fixedBranchId ?? (/^\d+$/.test(sp.branch ?? "") ? Number(sp.branch) : null);
   const [d, [branches], hrefs, ordersOn] = await Promise.all([
@@ -93,22 +96,22 @@ export async function HeadDashboard({ sp, fixedBranchId, basePath = "/" }: { sp:
     <div className="mx-auto max-w-[1400px] space-y-5">
       <div className="flex items-end justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-2xl font-extrabold">डॅशबोर्ड</h1>
-          <p className="text-sm text-[#7A8794]">{range.from === range.to ? range.from : `${range.from} ते ${range.to}`} · {branchId ? short(String(branches.find((b) => b.id === branchId)?.name ?? "")) : "सर्व शाखा"}</p>
+          <h1 className="text-2xl font-extrabold">{tr("डॅशबोर्ड")}</h1>
+          <p className="text-sm text-[#7A8794]">{range.from === range.to ? range.from : tr("{0} ते {1}", range.from, range.to)} · {branchId ? tr(short(String(branches.find((b) => b.id === branchId)?.name ?? ""))) : tr("सर्व शाखा")}</p>
         </div>
-        <Link href={`${reports}?type=daywise`} className="flex h-11 shrink-0 items-center gap-2 rounded-xl bg-[#071D2B] px-4 text-sm font-bold text-white hover:bg-[#0EA5A0]">सर्व रिपोर्ट्स →</Link>
+        <Link href={`${reports}?type=daywise`} className="flex h-11 shrink-0 items-center gap-2 rounded-xl bg-[#071D2B] px-4 text-sm font-bold text-white hover:bg-[#0EA5A0]">{tr("सर्व रिपोर्ट्स →")}</Link>
       </div>
 
-      <FilterSheet summary={`फिल्टर: ${PRESETS.find((p) => p.id === range.preset)?.label ?? `${range.from} ते ${range.to}`} · ${branchId ? short(String(branches.find((b) => b.id === branchId)?.name ?? "")) : "सर्व शाखा"}`}>
+      <FilterSheet summary={tr("फिल्टर: {0} · {1}", PRESETS.find((p) => p.id === range.preset)?.label ?? tr("{0} ते {1}", range.from, range.to), branchId ? short(String(branches.find((b) => b.id === branchId)?.name ?? "")) : tr("सर्व शाखा"))}>
         <div className="flex flex-wrap items-center gap-2">
-          {PRESETS.map((p) => <Link key={p.id} href={q({ range: p.id, from: null, to: null })} className={chip(range.preset === p.id)}>{p.label}</Link>)}
+          {PRESETS.map((p) => <Link key={p.id} href={q({ range: p.id, from: null, to: null })} className={chip(range.preset === p.id)}>{tr(p.label)}</Link>)}
           <DateRangeForm action={home} from={range.from} to={range.to} max={todayIST()} hidden={branchId && !fixedBranchId ? { branch: branchId } : {}} />
         </div>
         {!fixedBranchId && (
           <div className="flex flex-wrap items-center gap-2 border-t border-[#172B3A]/8 pt-3">
-            <span className="mr-1 text-xs font-semibold text-[#7A8794]">शाखा:</span>
-            <Link href={q({ branch: null })} className={chip(!branchId)}>सर्व शाखा</Link>
-            {branches.map((b) => <Link key={b.id} href={q({ branch: String(b.id) })} className={chip(branchId === b.id)}>{short(String(b.name))}</Link>)}
+            <span className="mr-1 text-xs font-semibold text-[#7A8794]">{tr("शाखा:")}</span>
+            <Link href={q({ branch: null })} className={chip(!branchId)}>{tr("सर्व शाखा")}</Link>
+            {branches.map((b) => <Link key={b.id} href={q({ branch: String(b.id) })} className={chip(branchId === b.id)}>{tr(short(String(b.name)))}</Link>)}
           </div>
         )}
       </FilterSheet>
@@ -117,68 +120,68 @@ export async function HeadDashboard({ sp, fixedBranchId, basePath = "/" }: { sp:
         <div className="flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4">
           <AlertTriangle className="mt-0.5 size-5 shrink-0 text-amber-600" />
           <div className="text-sm">
-            <p className="font-extrabold text-amber-900">आज स्टॉक न भरलेल्या शाखा</p>
-            <p className="mt-0.5 font-semibold text-amber-800">{missing.map((b) => b.name).join(", ")}</p>
+            <p className="font-extrabold text-amber-900">{tr("आज स्टॉक न भरलेल्या शाखा")}</p>
+            <p className="mt-0.5 font-semibold text-amber-800">{missing.map((b) => tr(b.name)).join(", ")}</p>
           </div>
         </div>
       )}
 
       <div className={`anf-stagger grid grid-cols-1 gap-4 sm:grid-cols-2 ${ordersOn ? "xl:grid-cols-4" : "xl:grid-cols-5"}`}>
-        <Kpi href={rq} icon={IndianRupee} label="विक्री रक्कम" value={fmtInr(cur.sales)} tone="#0EA5A0" spark={d.trend.map((t) => t.value)}><Delta cur={cur.sales} prev={prev.sales} /></Kpi>
-        <Kpi href={`${reports}?type=fishwise&from=${range.from}&to=${range.to}`} icon={Scale} label="विक्री (kg)" value={fmtKg(cur.soldKg)} tone="#3B82C4"><Delta cur={cur.soldKg} prev={prev.soldKg} /></Kpi>
+        <Kpi href={rq} icon={IndianRupee} label={tr("विक्री रक्कम")} value={fmtInr(cur.sales)} tone="#0EA5A0" spark={d.trend.map((t) => t.value)}><Delta cur={cur.sales} prev={prev.sales} /></Kpi>
+        <Kpi href={`${reports}?type=fishwise&from=${range.from}&to=${range.to}`} icon={Scale} label={tr("विक्री (kg)")} value={fmtKg(cur.soldKg)} tone="#3B82C4"><Delta cur={cur.soldKg} prev={prev.soldKg} /></Kpi>
         {ordersOn && <>
-        <Kpi href={orders} icon={ClipboardList} label="ऑर्डर्स" value={String(cur.orders)} tone="#7C5CD6"><Delta cur={cur.orders} prev={prev.orders} /></Kpi>
-        <Kpi href={orders} icon={Hourglass} label="प्रलंबित ऑर्डर्स" value={String(cur.pending)} tone="#E9A23B"><span className="text-xs font-semibold text-[#7A8794]">नवीन + कन्फर्म + तयार</span></Kpi>
-        <Kpi href={orders} icon={CheckCircle2} label="पूर्ण ऑर्डर्स" value={String(cur.completed)} tone="#16A36A"><span className="text-xs font-semibold text-[#7A8794]">रद्द: {cur.cancelled}</span></Kpi>
+        <Kpi href={orders} icon={ClipboardList} label={tr("ऑर्डर्स")} value={String(cur.orders)} tone="#7C5CD6"><Delta cur={cur.orders} prev={prev.orders} /></Kpi>
+        <Kpi href={orders} icon={Hourglass} label={tr("प्रलंबित ऑर्डर्स")} value={String(cur.pending)} tone="#E9A23B"><span className="text-xs font-semibold text-[#7A8794]">{tr("नवीन + कन्फर्म + तयार")}</span></Kpi>
+        <Kpi href={orders} icon={CheckCircle2} label={tr("पूर्ण ऑर्डर्स")} value={String(cur.completed)} tone="#16A36A"><span className="text-xs font-semibold text-[#7A8794]">{tr("रद्द:")}{" "}{cur.cancelled}</span></Kpi>
         </>}
-        <Kpi href={`${reports}?type=stockday&from=${range.from}&to=${range.to}`} icon={Truck} label="नवीन आवक" value={fmtKg(cur.addedKg)} tone="#0EA5A0"><Delta cur={cur.addedKg} prev={prev.addedKg} /></Kpi>
-        <Kpi href={wastage} icon={Trash2} label="वाया गेलेला माल" value={fmtKg(cur.wastageKg)} tone="#DC5252">
-          <span className="text-xs font-semibold text-[#7A8794]">आवकेच्या {wastePct.toFixed(1)}%</span>
+        <Kpi href={`${reports}?type=stockday&from=${range.from}&to=${range.to}`} icon={Truck} label={tr("नवीन आवक")} value={fmtKg(cur.addedKg)} tone="#0EA5A0"><Delta cur={cur.addedKg} prev={prev.addedKg} /></Kpi>
+        <Kpi href={wastage} icon={Trash2} label={tr("वाया गेलेला माल")} value={fmtKg(cur.wastageKg)} tone="#DC5252">
+          <span className="text-xs font-semibold text-[#7A8794]">{tr("आवकेच्या")}{" "}{wastePct.toFixed(1)}%</span>
         </Kpi>
-        <Kpi href={`${reports}?type=stockday&range=today`} icon={PackageCheck} label="आज उपलब्ध स्टॉक" value={fmtKg(d.availableKgToday)} tone="#16A36A"><span className="text-xs font-semibold text-[#7A8794]">आत्ता, निवडलेल्या कालावधीपासून स्वतंत्र</span></Kpi>
+        <Kpi href={`${reports}?type=stockday&range=today`} icon={PackageCheck} label={tr("आज उपलब्ध स्टॉक")} value={fmtKg(d.availableKgToday)} tone="#16A36A"><span className="text-xs font-semibold text-[#7A8794]">{tr("आत्ता, निवडलेल्या कालावधीपासून स्वतंत्र")}</span></Kpi>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card title="विक्रीचा कल (रोज)" sub="बिलांवरून (किंवा क्लोजिंगवरून) रोजची विक्री रक्कम" className={ordersOn ? "lg:col-span-2" : "lg:col-span-3"}>{d.trend.some((t) => t.value > 0) ? <TrendChart data={d.trend} format={fmtInr} /> : <ChartEmpty text="विक्री सुरू झाली की इथे रोजचा आलेख दिसेल" />}</Card>
+        <Card title={tr("विक्रीचा कल (रोज)")} sub={tr("बिलांवरून (किंवा क्लोजिंगवरून) रोजची विक्री रक्कम")} className={ordersOn ? "lg:col-span-2" : "lg:col-span-3"}>{d.trend.some((t) => t.value > 0) ? <TrendChart data={d.trend} format={fmtInr} /> : <ChartEmpty text={tr("विक्री सुरू झाली की इथे रोजचा आलेख दिसेल")} />}</Card>
         {ordersOn && (
-        <Card title="ऑर्डर्सची स्थिती" sub="निवडलेल्या कालावधीतील">
-          {Object.values(d.statuses).some((v) => Number(v) > 0) ? <Donut items={Object.entries(ST).map(([k, v]) => ({ label: v.t, value: d.statuses[k] ?? 0, color: v.color }))} /> : <ChartEmpty text="ऑर्डर आल्यावर इथे दिसेल" />}
+        <Card title={tr("ऑर्डर्सची स्थिती")} sub={tr("निवडलेल्या कालावधीतील")}>
+          {Object.values(d.statuses).some((v) => Number(v) > 0) ? <Donut items={Object.entries(ST).map(([k, v]) => ({ label: v.t, value: d.statuses[k] ?? 0, color: v.color }))} /> : <ChartEmpty text={tr("ऑर्डर आल्यावर इथे दिसेल")} />}
         </Card>
         )}
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
         {!branchId && (
-          <Card title="शाखानुसार विक्री" sub="कोणती शाखा पुढे आहे">
-            {d.byBranch.some((b) => b.value > 0) ? <HBars items={d.byBranch} format={fmtInr} /> : <ChartEmpty compact text="विक्री नोंद झाल्यावर इथे दिसेल" />}
+          <Card title={tr("शाखानुसार विक्री")} sub={tr("कोणती शाखा पुढे आहे")}>
+            {d.byBranch.some((b) => b.value > 0) ? <HBars items={d.byBranch} format={fmtInr} /> : <ChartEmpty compact text={tr("विक्री नोंद झाल्यावर इथे दिसेल")} />}
           </Card>
         )}
-        <Card title="सर्वाधिक विकला जाणारा मासा" sub="किलोनुसार">
-          {d.topFish.length ? <HBars items={d.topFish} format={fmtKg} color="#3B82C4" /> : <ChartEmpty compact text="विक्री नोंद झाल्यावर इथे दिसेल" />}
+        <Card title={tr("सर्वाधिक विकला जाणारा मासा")} sub={tr("किलोनुसार")}>
+          {d.topFish.length ? <HBars items={d.topFish} format={fmtKg} color="#3B82C4" /> : <ChartEmpty compact text={tr("विक्री नोंद झाल्यावर इथे दिसेल")} />}
         </Card>
-        <Card title="रोख / UPI विभागणी" sub="काउंटर बिलांवरून, आपोआप">
+        <Card title={tr("रोख / UPI विभागणी")} sub={tr("काउंटर बिलांवरून, आपोआप")}>
           {d.payments.cash + d.payments.upi + d.payments.other > 0 ? (
             <div className="space-y-4">
-              <Donut items={[{ label: "रोख", value: Math.round(d.payments.cash), color: "#16A36A" }, { label: "UPI", value: Math.round(d.payments.upi), color: "#3B82C4" }, { label: "इतर", value: Math.round(d.payments.other), color: "#E9A23B" }].filter((x) => x.value > 0)} format={fmtInr} />
+              <Donut items={[{ label: tr("रोख"), value: Math.round(d.payments.cash), color: "#16A36A" }, { label: "UPI", value: Math.round(d.payments.upi), color: "#3B82C4" }, { label: tr("इतर"), value: Math.round(d.payments.other), color: "#E9A23B" }].filter((x) => x.value > 0)} format={fmtInr} />
             </div>
-          ) : <ChartEmpty compact text="काउंटर बिल झाल्यावर इथे दिसेल" />}
+          ) : <ChartEmpty compact text={tr("काउंटर बिल झाल्यावर इथे दिसेल")} />}
         </Card>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-5">
         {!branchId && (
-          <Card title="आजची स्थिती (शाखानुसार)" sub={`स्टॉक भरला का, किती प्रकार उपलब्ध${ordersOn ? ", ऑर्डर्स" : ""}`} className={ordersOn ? "lg:col-span-3" : "lg:col-span-5"}>
+          <Card title={tr("आजची स्थिती (शाखानुसार)")} sub={tr("स्टॉक भरला का, किती प्रकार उपलब्ध{0}", ordersOn ? tr(", ऑर्डर्स") : "")} className={ordersOn ? "lg:col-span-3" : "lg:col-span-5"}>
             <div className="-mx-2 overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead><tr className="text-xs font-semibold text-[#7A8794]"><th className="px-2 py-2">शाखा</th><th>स्टॉक</th><th>उपलब्ध</th><th>कमी / संपले</th>{ordersOn && <th>आजचे ऑर्डर्स</th>}</tr></thead>
+                <thead><tr className="text-xs font-semibold text-[#7A8794]"><th className="px-2 py-2">{tr("शाखा")}</th><th>{tr("स्टॉक")}</th><th>{tr("उपलब्ध")}</th><th>{tr("कमी / संपले")}</th>{ordersOn && <th>{tr("आजचे ऑर्डर्स")}</th>}</tr></thead>
                 <tbody>
                   {d.branchesToday.map((b) => (
                     <tr key={b.id} className="border-t border-[#172B3A]/8">
-                      <td className="px-2 py-2.5 font-bold"><Link href={`${branchesHref}/${b.id}`} className="hover:text-[#0EA5A0]">{shortBranch(b.name)}</Link></td>
-                      <td>{b.entered > 0 ? <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-700">भरला</span> : <span className="rounded-full bg-red-100 px-2.5 py-1 text-xs font-bold text-red-700">बाकी</span>}</td>
-                      <td className="tabular-nums">{b.available} प्रकार</td>
-                      <td>{b.lowCount > 0 ? <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800">{b.lowCount} मासे</span> : <span className="text-[#7A8794]">—</span>}</td>
-                      {ordersOn && <td className="tabular-nums">{b.ordersToday}{b.newOrders > 0 && <span className="ml-2 rounded-full bg-amber-400 px-2 py-0.5 text-xs font-extrabold">{b.newOrders} नवीन</span>}</td>}
+                      <td className="px-2 py-2.5 font-bold"><Link href={`${branchesHref}/${b.id}`} className="hover:text-[#0EA5A0]">{tr(shortBranch(b.name))}</Link></td>
+                      <td>{b.entered > 0 ? <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-700">{tr("भरला")}</span> : <span className="rounded-full bg-red-100 px-2.5 py-1 text-xs font-bold text-red-700">{tr("बाकी")}</span>}</td>
+                      <td className="tabular-nums">{b.available}{" "}{tr("प्रकार")}</td>
+                      <td>{b.lowCount > 0 ? <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800">{b.lowCount}{" "}{tr("मासे")}</span> : <span className="text-[#7A8794]">—</span>}</td>
+                      {ordersOn && <td className="tabular-nums">{b.ordersToday}{b.newOrders > 0 && <span className="ml-2 rounded-full bg-amber-400 px-2 py-0.5 text-xs font-extrabold">{b.newOrders}{" "}{tr("नवीन")}</span>}</td>}
                     </tr>
                   ))}
                 </tbody>
@@ -187,16 +190,16 @@ export async function HeadDashboard({ sp, fixedBranchId, basePath = "/" }: { sp:
           </Card>
         )}
         {ordersOn && (
-        <Card title="अलीकडील ऑर्डर्स" className={branchId ? "lg:col-span-5" : "lg:col-span-2"}>
-          {d.recent.length === 0 ? <ChartEmpty compact text="अजून ऑर्डर नाही" /> : (
+        <Card title={tr("अलीकडील ऑर्डर्स")} className={branchId ? "lg:col-span-5" : "lg:col-span-2"}>
+          {d.recent.length === 0 ? <ChartEmpty compact text={tr("अजून ऑर्डर नाही")} /> : (
             <ul className="divide-y divide-[#172B3A]/8">
               {d.recent.map((o) => (
                 <li key={o.id} className="flex items-center justify-between gap-3 py-2.5">
                   <div className="min-w-0">
                     <Link href={`${ordersHref}/${o.id}`} className="!min-h-0 block truncate text-sm font-bold hover:text-[#0EA5A0]">#{o.id} · {o.customer}</Link>
-                    <p className="truncate text-xs text-[#7A8794]">{o.branch} · {o.at.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false })}</p>
+                    <p className="truncate text-xs text-[#7A8794]">{tr(o.branch)} · {o.at.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false })}</p>
                   </div>
-                  <div className="text-right"><p className="text-sm font-extrabold tabular-nums">{fmtInr(o.total)}</p><span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${ST[o.status]?.cls}`}>{ST[o.status]?.t}</span></div>
+                  <div className="text-right"><p className="text-sm font-extrabold tabular-nums">{fmtInr(o.total)}</p><span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${ST[o.status]?.cls}`}>{tr(ST[o.status]?.t)}</span></div>
                 </li>
               ))}
             </ul>
@@ -204,29 +207,30 @@ export async function HeadDashboard({ sp, fixedBranchId, basePath = "/" }: { sp:
         </Card>
         )}
       </div>
-      <p className="text-xs text-[#7A8794]">टीप: काउंटर बिलिंग वापरणाऱ्या दिवसाची विक्री बिलांवरून (सूट वजा, रद्द बिले वगळून); बाकी दिवसांची सुरुवात + आवक − वाया गेले − क्लोजिंग वरून. सर्व आकडे प्रत्यक्ष नोंदींवरून.</p>
+      <p className="text-xs text-[#7A8794]">{tr("टीप: काउंटर बिलिंग वापरणाऱ्या दिवसाची विक्री बिलांवरून (सूट वजा, रद्द बिले वगळून); बाकी दिवसांची सुरुवात + आवक − वाया गेले − क्लोजिंग वरून. सर्व आकडे प्रत्यक्ष नोंदींवरून.")}</p>
     </div>
   );
 }
 
 /** Compact "today" summary for a branch admin, shown above the stock sheet. */
 export async function BranchStrip({ branchId }: { branchId: number }) {
+  const tr = await getTr();
   const t = todayIST();
   const d = await getDashboard({ from: t, to: t, preset: "today" }, branchId);
   const [orders, reports, wastage, ordersOn] = await Promise.all([adminHref("/orders"), adminHref("/reports"), adminHref("/wastage"), showFishOrders()]);
   const items = [
-    { href: `${reports}?type=daywise&range=today`, label: "आजची विक्री", value: fmtInr(d.cur.sales), tone: "#0EA5A0", Icon: IndianRupee },
-    { href: `${reports}?type=daywise&range=today`, label: "रोख", value: fmtInr(d.payments.cash), tone: "#16A36A", Icon: IndianRupee },
-    { href: `${reports}?type=daywise&range=today`, label: "UPI / इतर", value: fmtInr(d.payments.upi + d.payments.other), tone: "#3B82C4", Icon: IndianRupee },
-    ...(ordersOn ? [{ href: orders, label: "नवीन ऑर्डर्स", value: String(d.cur.pending), tone: "#E9A23B", Icon: ClipboardList }] : []),
-    { href: wastage, label: "वाया गेले", value: fmtKg(d.cur.wastageKg), tone: "#DC5252", Icon: Trash2 },
-    { href: `${reports}?type=stockday&range=today`, label: "उपलब्ध स्टॉक", value: fmtKg(d.availableKgToday), tone: "#16A36A", Icon: PackageCheck },
+    { href: `${reports}?type=daywise&range=today`, label: tr("आजची विक्री"), value: fmtInr(d.cur.sales), tone: "#0EA5A0", Icon: IndianRupee },
+    { href: `${reports}?type=daywise&range=today`, label: tr("रोख"), value: fmtInr(d.payments.cash), tone: "#16A36A", Icon: IndianRupee },
+    { href: `${reports}?type=daywise&range=today`, label: tr("UPI / इतर"), value: fmtInr(d.payments.upi + d.payments.other), tone: "#3B82C4", Icon: IndianRupee },
+    ...(ordersOn ? [{ href: orders, label: tr("नवीन ऑर्डर्स"), value: String(d.cur.pending), tone: "#E9A23B", Icon: ClipboardList }] : []),
+    { href: wastage, label: tr("वाया गेले"), value: fmtKg(d.cur.wastageKg), tone: "#DC5252", Icon: Trash2 },
+    { href: `${reports}?type=stockday&range=today`, label: tr("उपलब्ध स्टॉक"), value: fmtKg(d.availableKgToday), tone: "#16A36A", Icon: PackageCheck },
   ];
   return (
     <div className={`anf-stagger grid grid-cols-2 gap-3 ${ordersOn ? "lg:grid-cols-6" : "lg:grid-cols-5"}`}>
       {items.map((i) => (
         <Link key={i.label} href={i.href} className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#172B3A]/8 transition hover:ring-[#0EA5A0]/50">
-          <div className="flex items-center justify-between"><p className="text-xs font-semibold text-[#7A8794]">{i.label}</p><i.Icon className="size-4" style={{ color: i.tone }} /></div>
+          <div className="flex items-center justify-between"><p className="text-xs font-semibold text-[#7A8794]">{tr(i.label)}</p><i.Icon className="size-4" style={{ color: i.tone }} /></div>
           <p className="mt-1.5 text-xl font-extrabold tabular-nums"><CountUp text={i.value} /></p>
         </Link>
       ))}

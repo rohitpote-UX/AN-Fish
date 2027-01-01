@@ -1,5 +1,6 @@
 "use server";
 
+import { getTr } from "@/lib/adminLang";
 import { revalidatePath } from "next/cache";
 import type { ResultSetHeader, RowDataPacket } from "mysql2";
 import { z } from "zod";
@@ -24,12 +25,13 @@ const Product = z.object({
 });
 
 export async function saveKhajurProductAction(id: number | null, _p: KState, form: FormData): Promise<KState> {
+  const tr = await getTr();
   await requireSuper();
   const p = Product.safeParse({
     nameMr: form.get("nameMr"), nameEn: form.get("nameEn"), origin: form.get("origin") || undefined, description: form.get("description") || undefined,
     unit: form.get("unit"), price: form.get("price") || 0, mrp: String(form.get("mrp") ?? ""), stock: String(form.get("stock") ?? ""),
   });
-  if (!p.success) return { error: "नाव (मराठी व English), पॅक / वजन आणि भाव तपासा" };
+  if (!p.success) return { error: tr("नाव (मराठी व English), पॅक / वजन आणि भाव तपासा") };
   const d = p.data;
   const photo = form.get("image");
   const hasPhoto = photo instanceof File && photo.size > 0;
@@ -52,7 +54,7 @@ export async function saveKhajurProductAction(id: number | null, _p: KState, for
     await db().query("UPDATE khajur_products SET image_url=? WHERE id=?", [`/api/khajur-image/${pid}-${Date.now().toString(36)}`, pid]);
   }
   done();
-  return { ok: id ? "सेव्ह झाले" : "नवीन खजूर जोडला — वेबसाइटवर लगेच दिसेल" };
+  return { ok: id ? tr("सेव्ह झाले") : tr("नवीन खजूर जोडला — वेबसाइटवर लगेच दिसेल") };
 }
 
 export async function toggleKhajurProductAction(id: number) {
@@ -68,15 +70,16 @@ const Settings = z.object({
   deliveryNote: z.string().trim().max(200).optional(),
 });
 export async function saveKhajurSettingsAction(_p: KState, form: FormData): Promise<KState> {
+  const tr = await getTr();
   await requireSuper();
   const p = Settings.safeParse({ whatsapp: form.get("whatsapp"), deliveryCharge: form.get("deliveryCharge") || 0, freeAbove: String(form.get("freeAbove") ?? ""), deliveryNote: form.get("deliveryNote") || undefined });
-  if (!p.success) return { error: "WhatsApp नंबर आणि डिलिव्हरी चार्ज तपासा" };
+  if (!p.success) return { error: tr("WhatsApp नंबर आणि डिलिव्हरी चार्ज तपासा") };
   let wa = p.data.whatsapp.replace(/\D/g, "");
   if (wa.length === 10) wa = `91${wa}`;
   await db().query("UPDATE khajur_settings SET whatsapp=?, delivery_charge=?, free_above=?, delivery_note=?, is_open=? WHERE id=1",
     [wa, p.data.deliveryCharge, p.data.freeAbove === "" ? null : p.data.freeAbove, p.data.deliveryNote || null, form.get("isOpen") === "on" ? 1 : 0]);
   done();
-  return { ok: "सेटिंग्ज सेव्ह झाल्या" };
+  return { ok: tr("सेटिंग्ज सेव्ह झाल्या") };
 }
 
 /* ------------------------------------------------------------------ orders */
@@ -85,13 +88,14 @@ const FLOW: Record<KhajurStatus, KhajurStatus[]> = {
 };
 
 export async function setKhajurStatusAction(id: number, to: KhajurStatus, reason?: string): Promise<{ ok: boolean; error?: string }> {
+  const tr = await getTr();
   await requireSuper();
   const conn = await db().getConnection();
   try {
     await conn.beginTransaction();
     const [r] = await conn.query<RowDataPacket[]>("SELECT status FROM khajur_orders WHERE id=? FOR UPDATE", [id]);
     const from = r[0]?.status as KhajurStatus | undefined;
-    if (!from || !FLOW[from].includes(to)) { await conn.rollback(); return { ok: false, error: "ही स्थिती आता बदलता येत नाही" }; }
+    if (!from || !FLOW[from].includes(to)) { await conn.rollback(); return { ok: false, error: tr("ही स्थिती आता बदलता येत नाही") }; }
     if (to === "cancelled") {
       // stock that was held for this order goes back
       const [items] = await conn.query<RowDataPacket[]>("SELECT product_id, qty FROM khajur_order_items WHERE order_id=?", [id]);
@@ -103,7 +107,7 @@ export async function setKhajurStatusAction(id: number, to: KhajurStatus, reason
     await conn.commit();
   } catch {
     await conn.rollback();
-    return { ok: false, error: "बदल सेव्ह झाला नाही" };
+    return { ok: false, error: tr("बदल सेव्ह झाला नाही") };
   } finally {
     conn.release();
   }
@@ -112,11 +116,12 @@ export async function setKhajurStatusAction(id: number, to: KhajurStatus, reason
 }
 
 export async function markKhajurPaidAction(id: number, mode: "cod" | "upi" | "cash", amount: number): Promise<{ ok: boolean; error?: string }> {
+  const tr = await getTr();
   await requireSuper();
-  if (!["cod", "upi", "cash"].includes(mode) || !Number.isFinite(amount) || amount < 0) return { ok: false, error: "रक्कम तपासा" };
+  if (!["cod", "upi", "cash"].includes(mode) || !Number.isFinite(amount) || amount < 0) return { ok: false, error: tr("रक्कम तपासा") };
   const [r] = await db().query<RowDataPacket[]>("SELECT total, status FROM khajur_orders WHERE id=?", [id]);
-  if (!r[0] || r[0].status === "cancelled") return { ok: false, error: "ऑर्डर सापडली नाही / रद्द आहे" };
-  if (amount > Number(r[0].total) + 0.01) return { ok: false, error: "ऑर्डरच्या रकमेपेक्षा जास्त" };
+  if (!r[0] || r[0].status === "cancelled") return { ok: false, error: tr("ऑर्डर सापडली नाही / रद्द आहे") };
+  if (amount > Number(r[0].total) + 0.01) return { ok: false, error: tr("ऑर्डरच्या रकमेपेक्षा जास्त") };
   await db().query("UPDATE khajur_orders SET payment_mode=?, paid_amount=?, paid_at=IF(?>0, NOW(), NULL) WHERE id=?", [mode, amount, amount, id]);
   done();
   return { ok: true };

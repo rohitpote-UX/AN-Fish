@@ -1,5 +1,6 @@
 "use server";
 
+import { getTr } from "@/lib/adminLang";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
@@ -17,26 +18,28 @@ const Supplier = z.object({
 });
 
 export async function createSupplierAction(_p: SupState, form: FormData): Promise<SupState> {
+  const tr = await getTr();
   await requireSession();
   const p = Supplier.safeParse({ ...Object.fromEntries(form), opening: form.get("opening") || 0 });
-  if (!p.success) return { error: "पुरवठादाराचे नाव (किमान २ अक्षरे) आणि आकडे तपासा" };
+  if (!p.success) return { error: tr("पुरवठादाराचे नाव (किमान २ अक्षरे) आणि आकडे तपासा") };
   const d = p.data;
   await db().query("INSERT INTO suppliers (name, phone, address, supplier_type, payment_terms, opening_balance) VALUES (?,?,?,?,?,?)", [d.name, d.phone || null, d.address || null, d.type || null, d.terms || null, d.opening]);
   revalidatePath("/admin", "layout");
-  return { ok: "पुरवठादार जोडला" };
+  return { ok: tr("पुरवठादार जोडला") };
 }
 
 const Pay = z.object({ amount: z.coerce.number().gt(0).max(100_000_000), mode: z.enum(["cash", "upi", "bank", "other"]), note: z.string().trim().max(200).optional() });
 
 export async function paySupplierAction(supplierId: number, _p: SupState, form: FormData): Promise<SupState> {
+  const tr = await getTr();
   const s = await requireSession();
   const p = Pay.safeParse(Object.fromEntries(form));
-  if (!p.success) return { error: "रक्कम आणि पेमेंट पद्धत तपासा" };
+  if (!p.success) return { error: tr("रक्कम आणि पेमेंट पद्धत तपासा") };
   const branchId = s.role === "branch_admin" ? s.branchId : null;
-  if (branchId !== null && !canAccessBranch(s, branchId)) return { error: "परवानगी नाही" };
+  if (branchId !== null && !canAccessBranch(s, branchId)) return { error: tr("परवानगी नाही") };
   await db().query("INSERT INTO supplier_payments (supplier_id, branch_id, day, amount, payment_mode, note, created_by) VALUES (?,?,?,?,?,?,?)", [supplierId, branchId, todayIST(), p.data.amount, p.data.mode, p.data.note || null, s.uid]);
   revalidatePath("/admin", "layout");
-  return { ok: "पेमेंट नोंदवले" };
+  return { ok: tr("पेमेंट नोंदवले") };
 }
 
 export async function toggleSupplierAction(id: number) {

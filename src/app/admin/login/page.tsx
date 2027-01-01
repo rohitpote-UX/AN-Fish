@@ -1,3 +1,5 @@
+import { LangSwitch } from "@/components/admin/Lang";
+import { getTr } from "@/lib/adminLang";
 import Image from "next/image";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
@@ -34,6 +36,7 @@ function SeaArt() {
 }
 
 export default async function AdminLoginPage() {
+  const tr = await getTr();
   if (await getSession()) redirect(await adminHref("/"));
 
   return (
@@ -46,16 +49,19 @@ export default async function AdminLoginPage() {
             <Image src="/brand/an-fish-logo-badge.webp" alt="AN Fish World" width={80} height={80} priority className="size-full object-contain p-1" />
           </span>
           <h1 className="mt-4 text-2xl font-extrabold">AN FISH WORLD</h1>
-          <p className="mt-1 text-sm font-medium text-[#5EEAD4]">शाखा व्यवस्थापन पॅनेल</p>
+          <p className="mt-1 text-sm font-medium text-[#5EEAD4]">{tr("शाखा व्यवस्थापन पॅनेल")}</p>
         </div>
 
         <div className="rounded-3xl bg-white p-6 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.6)] sm:p-8">
-          <h2 className="text-xl font-extrabold text-[#071C2C]">लॉगिन</h2>
-          <p className="mt-1 text-sm text-[#071C2C]/60">तुमच्या शाखेचा आयडी आणि पासवर्ड टाका.</p>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-xl font-extrabold text-[#071C2C]">{tr("लॉगिन")}</h2>
+            <LangSwitch />
+          </div>
+          <p className="mt-1 text-sm text-[#071C2C]/60">{tr("तुमच्या शाखेचा आयडी आणि पासवर्ड टाका.")}</p>
           <LoginForm />
         </div>
 
-        <p className="mt-5 text-center text-sm text-white/70">पासवर्ड विसरलात? <a href="https://abnexa.in" target="_blank" rel="noopener noreferrer" className="font-bold text-[#5EEAD4] underline-offset-4 hover:underline">Abnexa ला संपर्क करा</a></p>
+        <p className="mt-5 text-center text-sm text-white/70">{tr("पासवर्ड विसरलात?")}{" "}<a href="https://abnexa.in" target="_blank" rel="noopener noreferrer" className="font-bold text-[#5EEAD4] underline-offset-4 hover:underline">{tr("Abnexa ला संपर्क करा")}</a></p>
         <p className="mt-3 text-center text-xs text-white/40">Powered by Abnexa · abnexa.in</p>
       </div>
     </main>

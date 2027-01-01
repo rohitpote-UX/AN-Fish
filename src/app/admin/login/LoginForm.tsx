@@ -1,17 +1,19 @@
 "use client";
 
+import { useTr } from "@/components/admin/Lang";
 import { useActionState, useState } from "react";
 import { Eye, EyeOff, Loader2, Lock, User } from "lucide-react";
 import { loginAction, type LoginState } from "./actions";
 
 export function LoginForm() {
+  const tr = useTr();
   const [state, action, pending] = useActionState<LoginState, FormData>(loginAction, {});
   const [show, setShow] = useState(false);
 
   return (
     <form action={action} className="mt-7 space-y-4" noValidate>
       <label className="block">
-        <span className="mb-1.5 block text-sm font-semibold text-[#071C2C]">मोबाईल नंबर / ईमेल</span>
+        <span className="mb-1.5 block text-sm font-semibold text-[#071C2C]">{tr("मोबाईल नंबर / ईमेल")}</span>
         <span className="relative block">
           <User className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-[#071C2C]/45" />
           <input
@@ -27,7 +29,7 @@ export function LoginForm() {
       </label>
 
       <label className="block">
-        <span className="mb-1.5 block text-sm font-semibold text-[#071C2C]">पासवर्ड</span>
+        <span className="mb-1.5 block text-sm font-semibold text-[#071C2C]">{tr("पासवर्ड")}</span>
         <span className="relative block">
           <Lock className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-[#071C2C]/45" />
           <input
@@ -41,7 +43,7 @@ export function LoginForm() {
           <button
             type="button"
             onClick={() => setShow((v) => !v)}
-            aria-label={show ? "पासवर्ड लपवा" : "पासवर्ड दाखवा"}
+            aria-label={show ? tr("पासवर्ड लपवा") : tr("पासवर्ड दाखवा")}
             className="absolute right-1.5 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-lg text-[#071C2C]/55 hover:bg-[#071C2C]/5"
           >
             {show ? <EyeOff className="size-[18px]" /> : <Eye className="size-[18px]" />}
@@ -52,9 +54,9 @@ export function LoginForm() {
       <div className="flex items-center justify-between gap-3 pt-1">
         <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#071C2C]/75">
           <input type="checkbox" name="remember" defaultChecked className="size-4.5 rounded accent-[#0EA5A0]" />
-          मला लक्षात ठेवा
+          {tr("मला लक्षात ठेवा")}
         </label>
-        <span className="text-xs text-[#071C2C]/50">३० दिवस</span>
+        <span className="text-xs text-[#071C2C]/50">{tr("३० दिवस")}</span>
       </div>
 
       {state.error && (
@@ -69,7 +71,7 @@ export function LoginForm() {
         className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#071C2C] text-base font-bold text-white transition hover:bg-[#0EA5A0] disabled:opacity-70"
       >
         {pending ? <Loader2 className="size-5 animate-spin" /> : null}
-        {pending ? "तपासत आहे…" : "लॉगिन करा"}
+        {pending ? tr("तपासत आहे…") : tr("लॉगिन करा")}
       </button>
     </form>
   );

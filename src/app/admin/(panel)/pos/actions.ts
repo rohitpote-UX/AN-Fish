@@ -1,5 +1,6 @@
 "use server";
 
+import { getTr } from "@/lib/adminLang";
 import { revalidatePath } from "next/cache";
 import type { ResultSetHeader, RowDataPacket } from "mysql2";
 import { z } from "zod";
@@ -23,12 +24,13 @@ export type BillResult = { ok: true; bill: BillData } | { ok: false; error: stri
 
 /** Creates a counter bill. Prices and stock are always read from the database, never trusted from the browser. */
 export async function createBillAction(input: z.input<typeof Payload>): Promise<BillResult> {
+  const tr = await getTr();
   const s = await requireAnySession();
-  if (s.role !== "counter" && s.role !== "branch_admin") return { ok: false, error: "या लॉगिनला बिलिंगची परवानगी नाही" };
+  if (s.role !== "counter" && s.role !== "branch_admin") return { ok: false, error: tr("या लॉगिनला बिलिंगची परवानगी नाही") };
   const branchId = s.branchId ?? 0;
-  if (!branchId) return { ok: false, error: "शाखा सापडली नाही" };
+  if (!branchId) return { ok: false, error: tr("शाखा सापडली नाही") };
   const p = Payload.safeParse(input);
-  if (!p.success) return { ok: false, error: "बिलातील माहिती तपासा (वजन आणि रक्कम)" };
+  if (!p.success) return { ok: false, error: tr("बिलातील माहिती तपासा (वजन आणि रक्कम)") };
   const d = p.data;
   const day = todayIST();
 
@@ -52,10 +54,10 @@ export async function createBillAction(input: z.input<typeof Payload>): Promise<
     for (const l of d.lines) want.set(l.fishId, (want.get(l.fishId) ?? 0) + l.qty);
     for (const [fishId, qty] of want) {
       const r = stock.get(fishId);
-      if (!r || Number(r.price_per_kg) <= 0) { await conn.rollback(); return { ok: false, error: "या माशाचा आजचा भाव / स्टॉक भरलेला नाही" }; }
-      if (r.closing_kg !== null) { await conn.rollback(); return { ok: false, error: `${r.name_mr}: आजचे क्लोजिंग आधीच भरले आहे` }; }
+      if (!r || Number(r.price_per_kg) <= 0) { await conn.rollback(); return { ok: false, error: tr("या माशाचा आजचा भाव / स्टॉक भरलेला नाही") }; }
+      if (r.closing_kg !== null) { await conn.rollback(); return { ok: false, error: tr("{0}: आजचे क्लोजिंग आधीच भरले आहे", r.name_mr) }; }
       const left = Number(r.opening_kg) + Number(r.added_kg) - Number(r.wastage) - Number(r.billed);
-      if (r.sold_out || qty > left + 1e-9) { await conn.rollback(); return { ok: false, error: `${r.name_mr}: फक्त ${Math.max(0, left).toFixed(2)} kg शिल्लक आहे` }; }
+      if (r.sold_out || qty > left + 1e-9) { await conn.rollback(); return { ok: false, error: tr("{0}: फक्त {1} kg शिल्लक आहे", r.name_mr, Math.max(0, left).toFixed(2)) }; }
     }
 
     const items = d.lines.map((l) => {
@@ -64,7 +66,7 @@ export async function createBillAction(input: z.input<typeof Payload>): Promise<
       return { fishId: l.fishId, name: r.name_mr as string, qty: l.qty, rate, amount: Math.round(l.qty * rate), cut: l.cut || null };
     });
     const subtotal = items.reduce((a, i) => a + i.amount, 0);
-    if (d.discount > subtotal) { await conn.rollback(); return { ok: false, error: "सूट बिलाच्या रकमेपेक्षा जास्त असू शकत नाही" }; }
+    if (d.discount > subtotal) { await conn.rollback(); return { ok: false, error: tr("सूट बिलाच्या रकमेपेक्षा जास्त असू शकत नाही") }; }
     const total = subtotal - d.discount;
 
     const [mx] = await conn.query<RowDataPacket[]>("SELECT COALESCE(MAX(bill_no),0) AS n FROM bills WHERE branch_id=? AND bill_day=?", [branchId, day]);
@@ -88,10 +90,10 @@ export async function createBillAction(input: z.input<typeof Payload>): Promise<
     await conn.commit();
     revalidatePath("/admin", "layout");
     const bill = (await loadBills(branchId, day)).find((b) => b.id === ins.insertId);
-    return bill ? { ok: true, bill } : { ok: false, error: "बिल तयार झाले पण दाखवता आले नाही. 'आजची बिले' मध्ये पहा." };
+    return bill ? { ok: true, bill } : { ok: false, error: tr("बिल तयार झाले पण दाखवता आले नाही. 'आजची बिले' मध्ये पहा.") };
   } catch {
     await conn.rollback();
-    return { ok: false, error: "बिल तयार होऊ शकले नाही, पुन्हा प्रयत्न करा" };
+    return { ok: false, error: tr("बिल तयार होऊ शकले नाही, पुन्हा प्रयत्न करा") };
   } finally {
     conn.release();
   }
@@ -102,32 +104,33 @@ export async function createBillAction(input: z.input<typeof Payload>): Promise<
  * cash + upi must equal the bill total exactly (change given back is not stored).
  */
 export async function payBillAction(billId: number, cash: number, upi: number, extraDiscount = 0): Promise<BillResult> {
+  const tr = await getTr();
   const s = await requireAnySession();
-  if (s.role !== "counter" && s.role !== "branch_admin") return { ok: false, error: "या लॉगिनला पेमेंट घेण्याची परवानगी नाही" };
+  if (s.role !== "counter" && s.role !== "branch_admin") return { ok: false, error: tr("या लॉगिनला पेमेंट घेण्याची परवानगी नाही") };
   const c = Math.round(Number(cash) * 100) / 100, u = Math.round(Number(upi) * 100) / 100, x = Math.round(Number(extraDiscount) * 100) / 100;
-  if (![c, u, x].every(Number.isFinite) || c < 0 || u < 0 || x < 0) return { ok: false, error: "रक्कम तपासा" };
+  if (![c, u, x].every(Number.isFinite) || c < 0 || u < 0 || x < 0) return { ok: false, error: tr("रक्कम तपासा") };
   const conn = await db().getConnection();
   try {
     await conn.beginTransaction();
     const [b] = await conn.query<RowDataPacket[]>("SELECT id, branch_id, bill_day, subtotal, discount, total, is_void, paid_at FROM bills WHERE id=? FOR UPDATE", [billId]);
     const bill = b[0];
-    if (!bill || !canAccessBranch(s, bill.branch_id)) { await conn.rollback(); return { ok: false, error: "बिल सापडले नाही" }; }
-    if (bill.is_void) { await conn.rollback(); return { ok: false, error: "हे बिल रद्द आहे" }; }
-    if (bill.paid_at) { await conn.rollback(); return { ok: false, error: "या बिलाचे पैसे आधीच घेतले आहेत" }; }
+    if (!bill || !canAccessBranch(s, bill.branch_id)) { await conn.rollback(); return { ok: false, error: tr("बिल सापडले नाही") }; }
+    if (bill.is_void) { await conn.rollback(); return { ok: false, error: tr("हे बिल रद्द आहे") }; }
+    if (bill.paid_at) { await conn.rollback(); return { ok: false, error: tr("या बिलाचे पैसे आधीच घेतले आहेत") }; }
     // A discount (सवलत) may still be given at the payment step; it is added to the bill's discount.
-    if (x > Number(bill.total) + 0.009) { await conn.rollback(); return { ok: false, error: "सवलत बिलाच्या रकमेपेक्षा जास्त असू शकत नाही" }; }
+    if (x > Number(bill.total) + 0.009) { await conn.rollback(); return { ok: false, error: tr("सवलत बिलाच्या रकमेपेक्षा जास्त असू शकत नाही") }; }
     const total = Math.round((Number(bill.total) - x) * 100) / 100;
-    if (Math.abs(c + u - total) > 0.009) { await conn.rollback(); return { ok: false, error: `रोख + UPI = ₹${total} असायला हवे` }; }
+    if (Math.abs(c + u - total) > 0.009) { await conn.rollback(); return { ok: false, error: tr("रोख + UPI = ₹{0} असायला हवे", total) }; }
     const mode = u === 0 ? "cash" : c === 0 ? "upi" : "split";
     await conn.query("UPDATE bills SET payment_mode=?, cash_amount=?, upi_amount=?, discount=discount+?, total=?, paid_at=NOW(), paid_by=? WHERE id=?", [mode, c, u, x, total, s.uid, billId]);
     await conn.commit();
     revalidatePath("/admin", "layout");
     const day = String(bill.bill_day instanceof Date ? bill.bill_day.toISOString().slice(0, 10) : bill.bill_day).slice(0, 10);
     const data = (await loadBills(bill.branch_id, day)).find((x) => x.id === billId);
-    return data ? { ok: true, bill: data } : { ok: false, error: "पेमेंट नोंदले, पण बिल दाखवता आले नाही" };
+    return data ? { ok: true, bill: data } : { ok: false, error: tr("पेमेंट नोंदले, पण बिल दाखवता आले नाही") };
   } catch {
     await conn.rollback();
-    return { ok: false, error: "पेमेंट नोंदवता आले नाही, पुन्हा प्रयत्न करा" };
+    return { ok: false, error: tr("पेमेंट नोंदवता आले नाही, पुन्हा प्रयत्न करा") };
   } finally {
     conn.release();
   }
@@ -135,17 +138,18 @@ export async function payBillAction(billId: number, cash: number, upi: number, e
 
 /** Cancel a bill (staff only, not counter logins). Stock is restored and the change is logged. */
 export async function voidBillAction(billId: number, reason: string): Promise<{ ok: boolean; error?: string }> {
+  const tr = await getTr();
   const s = await requireAnySession();
-  if (s.role === "counter") return { ok: false, error: "फक्त अ‍ॅडमिन बिल रद्द करू शकतो" };
+  if (s.role === "counter") return { ok: false, error: tr("फक्त अ‍ॅडमिन बिल रद्द करू शकतो") };
   const why = reason.trim().slice(0, 200);
-  if (why.length < 3) return { ok: false, error: "रद्द करण्याचे कारण लिहा" };
+  if (why.length < 3) return { ok: false, error: tr("रद्द करण्याचे कारण लिहा") };
   const conn = await db().getConnection();
   try {
     await conn.beginTransaction();
     const [b] = await conn.query<RowDataPacket[]>("SELECT * FROM bills WHERE id=? FOR UPDATE", [billId]);
     const bill = b[0];
-    if (!bill || !canAccessBranch(s, bill.branch_id)) { await conn.rollback(); return { ok: false, error: "बिल सापडले नाही" }; }
-    if (bill.is_void) { await conn.rollback(); return { ok: false, error: "हे बिल आधीच रद्द आहे" }; }
+    if (!bill || !canAccessBranch(s, bill.branch_id)) { await conn.rollback(); return { ok: false, error: tr("बिल सापडले नाही") }; }
+    if (bill.is_void) { await conn.rollback(); return { ok: false, error: tr("हे बिल आधीच रद्द आहे") }; }
     await conn.query("UPDATE bills SET is_void=1, void_reason=?, voided_by=? WHERE id=?", [why, s.uid, billId]);
     const [items] = await conn.query<RowDataPacket[]>("SELECT fish_id, SUM(qty_kg) AS q FROM bill_items WHERE bill_id=? GROUP BY fish_id", [billId]);
     for (const i of items) {
@@ -165,7 +169,7 @@ export async function voidBillAction(billId: number, reason: string): Promise<{ 
     return { ok: true };
   } catch {
     await conn.rollback();
-    return { ok: false, error: "रद्द करता आले नाही" };
+    return { ok: false, error: tr("रद्द करता आले नाही") };
   } finally {
     conn.release();
   }

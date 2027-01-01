@@ -1,3 +1,4 @@
+import { getTr } from "@/lib/adminLang";
 import { redirect } from "next/navigation";
 import { shortBranch } from "@/lib/branchName";
 import type { RowDataPacket } from "mysql2";
@@ -10,6 +11,7 @@ import { getBranchSettings } from "@/lib/branchSettings";
 import { PosTerminal } from "./PosTerminal";
 
 export default async function PosPage() {
+  const tr = await getTr();
   const s = await requireAnySession();
   // Billing belongs to a single store: counter and branch-admin logins only.
   if ((s.role !== "counter" && s.role !== "branch_admin") || !s.branchId) redirect(await adminHref("/"));
@@ -24,8 +26,8 @@ export default async function PosPage() {
     <div className="mx-auto max-w-[1500px] space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3 print:hidden">
         <div>
-        <h1 className="text-2xl font-extrabold">बिलिंग (काउंटर)</h1>
-        <p className="text-sm text-[#7A8794]">{shortBranch(b[0]?.name)} · मासा निवडा → वजन टाका → बिल बनवा → प्रिंट करा → पैसे घ्या (रोख / UPI)</p>
+        <h1 className="text-2xl font-extrabold">{tr("बिलिंग (काउंटर)")}</h1>
+        <p className="text-sm text-[#7A8794]">{tr(shortBranch(b[0]?.name))}{" "}{tr("· मासा निवडा → वजन टाका → बिल बनवा → प्रिंट करा → पैसे घ्या (रोख / UPI)")}</p>
         </div>
         {b[0] && <PrinterSetup compact sample={sampleBill({ id: b[0].id, slug: b[0].slug, name: String(b[0].name), address: b[0].address, whatsapp: b[0].whatsapp })} opts={optsFrom(settings)} />}
       </div>

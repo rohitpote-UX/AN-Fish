@@ -1,5 +1,6 @@
 "use server";
 
+import { getTr } from "@/lib/adminLang";
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -15,26 +16,28 @@ const Create = z.object({
 });
 
 export async function createCounterAction(branchId: number, _p: CState, form: FormData): Promise<CState> {
+  const tr = await getTr();
   await requireSuper();
   const p = Create.safeParse({ loginId: form.get("loginId"), name: form.get("name") || "Counter", password: form.get("password") });
-  if (!p.success) return { error: "लॉगिन आयडी (किमान ५ अक्षरे) आणि पासवर्ड (किमान ८ अक्षरे) तपासा" };
+  if (!p.success) return { error: tr("लॉगिन आयडी (किमान ५ अक्षरे) आणि पासवर्ड (किमान ८ अक्षरे) तपासा") };
   try {
     await db().query("INSERT INTO users (login_id, name, password_hash, role, branch_id) VALUES (?,?,?,'counter',?)", [
       normalizeLoginId(p.data.loginId), p.data.name, await bcrypt.hash(p.data.password, 12), branchId,
     ]);
   } catch (e) {
-    return { error: (e as { code?: string }).code === "ER_DUP_ENTRY" ? "हा लॉगिन आयडी आधीच वापरात आहे" : "लॉगिन तयार होऊ शकले नाही" };
+    return { error: (e as { code?: string }).code === "ER_DUP_ENTRY" ? tr("हा लॉगिन आयडी आधीच वापरात आहे") : tr("लॉगिन तयार होऊ शकले नाही") };
   }
   revalidatePath("/admin", "layout");
-  return { ok: "काउंटर लॉगिन तयार झाले" };
+  return { ok: tr("काउंटर लॉगिन तयार झाले") };
 }
 
 export async function resetCounterPasswordAction(userId: number, branchId: number, _p: CState, form: FormData): Promise<CState> {
+  const tr = await getTr();
   await requireSuper();
   const pw = String(form.get("password") || "");
-  if (pw.length < 8 || pw.length > 100) return { error: "पासवर्ड किमान ८ अक्षरे असावा" };
+  if (pw.length < 8 || pw.length > 100) return { error: tr("पासवर्ड किमान ८ अक्षरे असावा") };
   await db().query("UPDATE users SET password_hash=? WHERE id=? AND branch_id=? AND role='counter'", [await bcrypt.hash(pw, 12), userId, branchId]);
-  return { ok: "पासवर्ड बदलला" };
+  return { ok: tr("पासवर्ड बदलला") };
 }
 
 export async function toggleCounterAction(userId: number, branchId: number) {

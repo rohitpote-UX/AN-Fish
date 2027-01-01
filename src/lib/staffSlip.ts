@@ -3,6 +3,7 @@ export type Kind = "salary" | "advance" | "bonus";
 export const KIND_LABEL: Record<Kind, string> = { salary: "पगार", advance: "उचल", bonus: "बोनस" };
 export const MODE_LABEL = { cash: "रोख", upi: "UPI", bank: "बँक" } as const;
 export const monthMr = (ym: string) => new Date(`${ym}-01T00:00:00`).toLocaleDateString("mr-IN", { month: "long", year: "numeric" });
+export const monthName = (ym: string, lang: "mr" | "en") => (lang === "mr" ? monthMr(ym) : new Date(`${ym}-01T00:00:00`).toLocaleDateString("en-IN", { month: "long", year: "numeric" }));
 export const waLink = (phone: string, text: string) => {
   const d = phone.replace(/\D/g, "");
   return d.length >= 10 ? `https://wa.me/${d.length === 10 ? `91${d}` : d}?text=${encodeURIComponent(text)}` : null;

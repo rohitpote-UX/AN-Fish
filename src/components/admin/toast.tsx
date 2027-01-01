@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/admin/Lang";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertCircle, CheckCircle2, Info, X } from "lucide-react";
@@ -32,6 +33,7 @@ const STYLE: Record<Kind, { cls: string; Icon: typeof Info }> = {
 };
 
 export function Toaster() {
+  const tr = useTr();
   const [list, setList] = useState<T[]>([]);
   useEffect(() => {
     let n = 0;
@@ -55,7 +57,7 @@ export function Toaster() {
               className={`pointer-events-auto flex max-w-md items-center gap-3 rounded-2xl px-4 py-3 text-sm font-bold shadow-2xl ring-1 ${cls}`}>
               <Icon className={`size-5 shrink-0 ${t.kind === "ok" ? "text-[#4ADE80]" : t.kind === "error" ? "text-[#F87171]" : "text-[#5EEAD4]"}`} />
               <span className="min-w-0 flex-1">{t.msg}</span>
-              <button onClick={() => setList((l) => l.filter((x) => x.id !== t.id))} aria-label="बंद" className="grid size-7 !min-h-0 shrink-0 place-items-center rounded-lg text-white/60 hover:bg-white/10"><X className="size-4" /></button>
+              <button onClick={() => setList((l) => l.filter((x) => x.id !== t.id))} aria-label={tr("बंद")} className="grid size-7 !min-h-0 shrink-0 place-items-center rounded-lg text-white/60 hover:bg-white/10"><X className="size-4" /></button>
             </motion.div>
           );
         })}
