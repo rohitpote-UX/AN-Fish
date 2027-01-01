@@ -21,7 +21,7 @@ export function TrustStatement() {
           </div>
           <figcaption className="relative mx-4 -mt-12 rounded-2xl bg-white p-4 text-center shadow-[0_20px_45px_-25px_rgba(7,26,36,0.6)] ring-1 ring-[#071A24]/6 sm:mx-8 sm:p-5">
             <span className="block font-marathi-display text-xl font-extrabold !leading-tight text-[#071A24]">{L("अमीर नदाफ", "Ameer Nadaf", "अमीर नदाफ")}</span>
-            <span className="mt-1 block text-[0.9375rem] font-semibold text-[#0A7FB8]">{L("मालक व संस्थापक, ए एन फिश", "Owner & Founder, AN Fish", "मालिक व संस्थापक, ए एन फिश")}</span>
+            <span className="mt-1 block text-[0.9375rem] font-semibold text-[#0A7FB8]">{L("मालक / CEO, ए एन फिश", "Owner / CEO, AN Fish", "मालिक / CEO, ए एन फिश")}</span>
           </figcaption>
         </figure>
 
