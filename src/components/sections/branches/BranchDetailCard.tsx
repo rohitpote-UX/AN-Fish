@@ -25,20 +25,20 @@ export function BranchDetailCard({ branch, locale }: { branch: Branch; locale: s
             {name}
           </Link>
         </h3>
-        <span className={`mt-0.5 shrink-0 rounded-full px-2.5 py-1 text-[13px] font-semibold leading-none ${isHq ? "bg-[#0A9AD9] text-white" : "bg-white/10 text-[#E9F7FF]/80"}`}>
+        {(isHq || isPort || branch.districtMr) && <span className={`mt-0.5 shrink-0 rounded-full px-2.5 py-1 text-[13px] font-semibold leading-none ${isHq ? "bg-[#0A9AD9] text-white" : "bg-white/10 text-[#E9F7FF]/80"}`}>
           {isHq ? L("मुख्य दालन", "Flagship", "मुख्य शाखा") : isPort ? L("बंदर केंद्र", "Port centre", "बंदरगाह केंद्र") : en ? branch.districtEn : branch.districtMr}
-        </span>
+        </span>}
       </div>
 
       <div className="mt-2.5 flex-1 space-y-1.5 text-[0.9375rem] leading-snug text-[#E9F7FF]/75">
-        <p className="flex items-start gap-2">
+        {branch.addressMr && <p className="flex items-start gap-2">
           <MapPin className="mt-0.5 size-4 shrink-0 text-[#6EC6F0]" aria-hidden="true" />
           <span>{en ? branch.addressEn : branch.addressMr}</span>
-        </p>
-        <p className="flex items-start gap-2">
+        </p>}
+        {branch.hoursMr && <p className="flex items-start gap-2">
           <Clock className="mt-0.5 size-4 shrink-0 text-[#6EC6F0]" aria-hidden="true" />
           <span>{en ? branch.hoursEn : branch.hoursMr}</span>
-        </p>
+        </p>}
       </div>
 
       {/* sits above the full-card link */}

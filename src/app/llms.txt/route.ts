@@ -1,17 +1,18 @@
 import { AEO_PAGES } from "@/data/aeo";
-import { BRANCHES_LIST } from "@/data/branches";
+import { getPublicBranches } from "@/lib/publicBranches";
 import { SPECIES_LIST } from "@/data/species";
 import { PLACEHOLDERS } from "@/data/placeholders";
 import { SITE_URL } from "@/lib/schema";
 
 export const dynamic = "force-static";
+export const revalidate = 3600;
 
 /**
  * /llms.txt — a plain-text summary of the brand for AI assistants (llmstxt.org proposal).
  * Not a ranking factor; it just gives AI tools one clean, factual source.
  */
-export function GET() {
-  const shops = BRANCHES_LIST.filter((b) => b.type !== "port");
+export async function GET() {
+  const shops = (await getPublicBranches()).filter((b) => b.type !== "port");
   const lines = [
     "# AN Fish World (ए एन फिश वर्ल्ड)",
     "",

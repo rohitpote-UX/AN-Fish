@@ -26,8 +26,7 @@ import {
   Waypoints,
   X,
 } from "lucide-react";
-import { BRANCHES_LIST } from "@/data/branches";
-import { BRANCH_GEO } from "@/data/branchGeo";
+import { useBranches } from "@/components/providers/BranchesProvider";
 import { DISTRICTS, MAP_BOUNDS, projectLonLat } from "@/data/maharashtraMap";
 import type { Branch } from "@/types";
 
@@ -51,12 +50,13 @@ interface Loc {
   districtId: string;
 }
 
-const LOCS: Loc[] = BRANCHES_LIST.filter((b) => BRANCH_GEO[b.slug]).map((b) => {
-  const g = BRANCH_GEO[b.slug];
-  const { x, y } = projectLonLat(g.lng, g.lat);
-  const first = (b.districtEn || "").split(/[\s.]/)[0].toLowerCase();
-  return { b, kind: (b.type as Kind) || "store", x, y, districtId: first };
-});
+const toLocs = (branches: Branch[]): Loc[] =>
+  branches.flatMap((b) => {
+    if (b.lat === undefined || b.lng === undefined) return []; // no pin yet
+    const { x, y } = projectLonLat(b.lng, b.lat);
+    const districtId = DISTRICTS.find((d) => b.districtEn === `${d.en} Dist.`)?.id ?? "";
+    return [{ b, kind: b.type ?? "store", x, y, districtId }];
+  });
 
 const DISTRICT_BBOX: Record<string, [number, number, number, number]> = {};
 for (const d of DISTRICTS) {
@@ -143,6 +143,8 @@ function IconBtn({
 /* -------------------------------------------------------------------------- */
 
 export function MaharashtraGisMap() {
+  const branches = useBranches();
+  const locs = useMemo(() => toLocs(branches), [branches]);
   const locale = useLocale();
   const reduce = useReducedMotion();
   const isMr = locale === "mr" || locale === "hi";
@@ -359,13 +361,13 @@ export function MaharashtraGisMap() {
   // ---- selection helpers
   const selectLoc = useCallback(
     (id: string, zoom = true) => {
-      const l = LOCS.find((x) => x.b.id === id);
+      const l = locs.find((x) => x.b.id === id);
       if (!l) return;
       setSelectedId(id);
       setSelectedDistrict(null);
       if (zoom) focusPoint(l.x, l.y, l.kind === "port" ? 4 : 4.6);
     },
-    [focusPoint]
+    [focusPoint, locs]
   );
 
   const selectDistrict = (id: string) => {
@@ -397,23 +399,23 @@ export function MaharashtraGisMap() {
       .some((s) => String(s).toLowerCase().includes(q));
 
   const visibleLocs = useMemo(
-    () => LOCS.filter((l) => (category === "all" || l.kind === category) && matches(l)),
+    () => locs.filter((l) => (category === "all" || l.kind === category) && matches(l)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [category, q]
+    [category, q, locs]
   );
 
   const counts = useMemo(
     () => ({
-      all: LOCS.length,
-      hq: LOCS.filter((l) => l.kind === "hq").length,
-      store: LOCS.filter((l) => l.kind === "store").length,
-      port: LOCS.filter((l) => l.kind === "port").length,
+      all: locs.length,
+      hq: locs.filter((l) => l.kind === "hq").length,
+      store: locs.filter((l) => l.kind === "store").length,
+      port: locs.filter((l) => l.kind === "port").length,
     }),
-    []
+    [locs]
   );
 
-  const suggestions = useMemo(() => (q ? LOCS.filter(matches).slice(0, 6) : []), // eslint-disable-next-line react-hooks/exhaustive-deps
-    [q]);
+  const suggestions = useMemo(() => (q ? locs.filter(matches).slice(0, 6) : []), // eslint-disable-next-line react-hooks/exhaustive-deps
+    [q, locs]);
 
   const groups = useMemo(() => {
     const out: { key: string; title: string; items: Loc[] }[] = [];
@@ -428,7 +430,7 @@ export function MaharashtraGisMap() {
       .sort((a, b) => (order.indexOf(a[0]) + 99) % 99 - (order.indexOf(b[0]) + 99) % 99)
       .forEach(([id, items]) => {
         const d = DISTRICTS.find((x) => x.id === id);
-        out.push({ key: id, title: d ? (isMr ? d.mr : d.en) : id, items });
+        out.push({ key: id, title: d ? (isMr ? d.mr : d.en) : t("इतर", "Other", "अन्य"), items });
       });
     const ports = visibleLocs.filter((l) => l.kind === "port");
     if (ports.length) out.push({ key: "port", title: t("सागरी बंदरे", "Ports", "सागरी बंदरगाह"), items: ports });
@@ -436,9 +438,9 @@ export function MaharashtraGisMap() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visibleLocs, locale]);
 
-  const selected = selectedId ? LOCS.find((l) => l.b.id === selectedId) ?? null : null;
+  const selected = selectedId ? locs.find((l) => l.b.id === selectedId) ?? null : null;
   const activeDistrict = selectedDistrict ? DISTRICTS.find((d) => d.id === selectedDistrict) ?? null : null;
-  const districtLocs = activeDistrict ? LOCS.filter((l) => l.districtId === activeDistrict.id) : [];
+  const districtLocs = activeDistrict ? locs.filter((l) => l.districtId === activeDistrict.id) : [];
   const panelOpen = !!(selected || activeDistrict);
 
   // ---- screen-space layout: clusters + collision-free labels
@@ -520,9 +522,9 @@ export function MaharashtraGisMap() {
   }, [visibleLocs, view, size, selectedId, hoverId, showLabels, activeDistrict, locale]);
 
   const fill = LAYERS[layer];
-  const hovered = hoverId ? LOCS.find((l) => l.b.id === hoverId) : null;
+  const hovered = hoverId ? locs.find((l) => l.b.id === hoverId) : null;
   const hoveredDist = hoverDistrict ? DISTRICTS.find((d) => d.id === hoverDistrict) : null;
-  const hq = LOCS.find((l) => l.kind === "hq");
+  const hq = locs.find((l) => l.kind === "hq");
 
   const kindMeta = (k: Kind) =>
     k === "hq"
@@ -953,7 +955,7 @@ export function MaharashtraGisMap() {
                 >
                   <p className="text-sm font-bold leading-tight">{isMr ? hoveredDist.mr : hoveredDist.en}</p>
                   <p className="text-xs" style={{ color: COLORS.muted }}>
-                    {LOCS.filter((l) => l.districtId === hoveredDist.id).length}{" "}
+                    {locs.filter((l) => l.districtId === hoveredDist.id).length}{" "}
                     {t("स्थाने", "locations", "स्थान")}
                   </p>
                 </motion.div>

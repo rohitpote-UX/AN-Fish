@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { widenOpenTime } from "@/lib/branchColumns";
+import { readLatLng } from "@/lib/latLng";
 import { requireSuper } from "@/lib/adminAuth";
 
 export type EState = { ok?: string; error?: string };
@@ -11,7 +13,7 @@ const Schema = z.object({
   name: z.string().trim().min(3).max(160),
   address: z.string().trim().max(400).optional(),
   whatsapp: z.string().trim().regex(/^\d{10,13}$/),
-  openTime: z.string().trim().max(40).optional(),
+  openTime: z.string().trim().max(120).optional(),
   lat: z.string().trim().optional(),
   lng: z.string().trim().optional(),
 });
@@ -20,10 +22,11 @@ export async function updateBranchAction(branchId: number, _p: EState, form: For
   await requireSuper();
   const p = Schema.safeParse(Object.fromEntries(form));
   if (!p.success) return { error: "नाव (किमान ३ अक्षरे) आणि WhatsApp नंबर (देशकोडासह, फक्त आकडे) तपासा" };
-  const lat = p.data.lat ? Number(p.data.lat) : null, lng = p.data.lng ? Number(p.data.lng) : null;
-  if ((p.data.lat && !Number.isFinite(lat)) || (p.data.lng && !Number.isFinite(lng))) return { error: "Latitude / Longitude चुकीचे आहे" };
-  await db().query("UPDATE branches SET name=?, address=?, whatsapp=?, open_time=?, lat=?, lng=? WHERE id=?", [p.data.name, p.data.address || null, p.data.whatsapp, p.data.openTime || null, lat, lng, branchId]);
+  const loc = readLatLng(p.data.lat, p.data.lng);
+  if (loc === "bad") return { error: "नकाशावरील लोकेशन चुकीचे आहे, पिन पुन्हा लावा" };
+  await widenOpenTime(p.data.openTime);
+  await db().query("UPDATE branches SET name=?, address=?, whatsapp=?, open_time=?, lat=?, lng=? WHERE id=?", [p.data.name, p.data.address || null, p.data.whatsapp, p.data.openTime || null, loc?.lat ?? null, loc?.lng ?? null, branchId]);
   revalidatePath("/admin", "layout");
-  revalidatePath("/", "layout"); // public branch pages show the WhatsApp number
+  revalidatePath("/", "layout"); // the public website shows this store's name, address, timings and pin
   return { ok: "शाखेची माहिती सेव्ह झाली" };
 }

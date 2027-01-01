@@ -1,13 +1,16 @@
 import type { MetadataRoute } from "next";
 import { SPECIES_LIST } from "@/data/species";
-import { BRANCHES_LIST } from "@/data/branches";
+import { getPublicBranches } from "@/lib/publicBranches";
 import { AEO_SLUGS } from "@/data/aeo";
 import { SITE_URL } from "@/lib/schema";
 
 const LOCALES = ["mr", "en", "hi"] as const;
 
+export const revalidate = 3600;
+
 /** Every public page in all three languages, each listing its language versions (hreflang). */
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const branches = await getPublicBranches();
   const pages: { path: string; priority: number; freq: MetadataRoute.Sitemap[number]["changeFrequency"] }[] = [
     { path: "", priority: 1, freq: "daily" },
     { path: "/catch", priority: 0.9, freq: "daily" },
@@ -23,7 +26,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/privacy", priority: 0.2, freq: "yearly" },
     { path: "/terms", priority: 0.2, freq: "yearly" },
     ...AEO_SLUGS.map((s) => ({ path: `/${s}`, priority: 0.8, freq: "monthly" as const })),
-    ...BRANCHES_LIST.map((b) => ({ path: `/branches/${b.slug}`, priority: 0.7, freq: "daily" as const })),
+    ...branches.map((b) => ({ path: `/branches/${b.slug}`, priority: 0.7, freq: "daily" as const })),
     ...SPECIES_LIST.map((s) => ({ path: `/catch/${s.slug}`, priority: 0.7, freq: "daily" as const })),
   ];
   const now = new Date();

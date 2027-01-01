@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { BRANCHES_LIST } from "@/data/branches";
+import { getPublicBranch, getPublicBranches } from "@/lib/publicBranches";
 import { MASALAS } from "@/data/masalas";
 import { shortBranchName } from "@/components/sections/branches/BranchDetailCard";
 import { PLACEHOLDERS } from "@/data/placeholders";
@@ -52,14 +53,14 @@ export async function generateMetadata({
   params: Promise<{ locale: string; slug: string }>;
 }) {
   const { locale, slug } = await params;
-  const branch = BRANCHES_LIST.find((b) => b.slug === slug);
+  const branch = await getPublicBranch(slug);
   if (!branch) return {};
 
   const isMarathi = locale === "mr";
   const isHindi = locale === "hi";
   return {
     title: `${isMarathi || isHindi ? branch.nameMr : branch.nameEn} | AN Fish World`,
-    description: isMarathi || isHindi ? branch.taglineMr : branch.taglineEn,
+    description: isMarathi || isHindi ? branch.taglineMr ?? branch.addressMr : branch.taglineEn ?? branch.addressEn,
   };
 }
 
@@ -72,7 +73,7 @@ export default async function BranchDetailPage({
   if (!routing.locales.includes(locale as "mr" | "en" | "hi")) notFound();
   setRequestLocale(locale);
 
-  const branch = BRANCHES_LIST.find((b) => b.slug === slug);
+  const branch = await getPublicBranch(slug);
   if (!branch) notFound();
   const [live, showPrices] = await Promise.all([getLiveBranch(slug), showFishPrices()]);
 
@@ -286,9 +287,10 @@ export default async function BranchDetailPage({
   ];
 
   const imgFor = (src: string) => (/(pomfret|surmai|prawns|rawas)-free\.webp$/.test(src) ? src.replace("-free.webp", "-large.webp") : src);
-  const storeCount = BRANCHES_LIST.filter((b) => b.type !== "port").length;
+  const branches = await getPublicBranches();
+  const storeCount = branches.filter((b) => b.type !== "port").length;
   const storeCountTxt = isMr ? storeCount.toLocaleString("mr-IN") : String(storeCount);
-  const otherBranches = BRANCHES_LIST.filter((b) => b.slug !== branch.slug).slice(0, 4);
+  const otherBranches = branches.filter((b) => b.slug !== branch.slug).slice(0, 4);
 
   return (
     <div className="min-h-screen bg-[#F4F7F5] text-[#071C2C]">
@@ -342,9 +344,11 @@ export default async function BranchDetailPage({
               <h1 className="mt-5 font-marathi-display text-[clamp(2rem,4.4vw,3.6rem)] font-extrabold leading-[1.12] tracking-tight">
                 {shortBranchName(name)}
               </h1>
-              <p className="mt-4 max-w-2xl font-marathi-body text-lg leading-relaxed text-[#7DD3FC]">
-                {isMr ? branch.taglineMr : branch.taglineEn}
-              </p>
+              {branch.taglineMr && (
+                <p className="mt-4 max-w-2xl font-marathi-body text-lg leading-relaxed text-[#7DD3FC]">
+                  {isMr ? branch.taglineMr : branch.taglineEn}
+                </p>
+              )}
 
               {/* key details: clean rows, no boxes */}
               <dl className="mt-8 grid gap-x-8 gap-y-5 sm:grid-cols-2">
@@ -405,13 +409,13 @@ export default async function BranchDetailPage({
                   className={(branch.image || "/media/gallery/").startsWith("/media/gallery/") ? "scale-[1.37] object-cover" : "object-cover"}
                 />
                 <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#071C2C]/70 via-transparent to-transparent" />
-                <div className="absolute inset-x-4 bottom-4 flex items-start gap-3 rounded-2xl border border-white/15 bg-[#071C2C]/80 p-3.5 backdrop-blur-md">
+                {branch.landmarkMr && <div className="absolute inset-x-4 bottom-4 flex items-start gap-3 rounded-2xl border border-white/15 bg-[#071C2C]/80 p-3.5 backdrop-blur-md">
                   <MapPin className="mt-0.5 size-4 shrink-0 text-[#F59E0B]" />
                   <div className="min-w-0">
                     <p className="text-[0.8125rem] font-semibold text-white/60">{t("खूण", "Landmark", "पहचान")}</p>
                     <p className="font-marathi-body text-sm font-medium leading-snug text-white">{isMr ? branch.landmarkMr : branch.landmarkEn}</p>
                   </div>
-                </div>
+                </div>}
               </div>
             </div>
           </div>

@@ -59,6 +59,8 @@ export interface Branch {
   image?: string;
   taglineMr?: string;
   taglineEn?: string;
+  lat?: number;
+  lng?: number;
 }
 
 export interface FAQItem {

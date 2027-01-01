@@ -49,6 +49,7 @@ export default async function BranchDetail({ params }: { params: Promise<{ id: s
           <div>
             <h1 className="text-2xl font-extrabold">{shortBranch(b.name)}</h1>
             <p className="mt-1 flex items-start gap-1.5 text-sm text-[#071C2C]/65"><MapPin className="mt-0.5 size-4 shrink-0" />{b.address || "—"}</p>
+            {b.lat !== null && b.lng !== null && <a href={`https://www.google.com/maps/search/?api=1&query=${Number(b.lat)},${Number(b.lng)}`} target="_blank" rel="noreferrer" className="mt-1 inline-flex !min-h-0 items-center gap-1 pl-5.5 text-sm font-bold text-[#0B7F7B] hover:underline">नकाशावर पहा →</a>}
             <p className="mt-1 flex items-center gap-1.5 text-sm text-[#071C2C]/65"><MessageCircle className="size-4" />WhatsApp: +{b.whatsapp}</p>
           </div>
           <span className={`rounded-full px-3 py-1 text-xs font-bold ${b.is_active ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-700"}`}>

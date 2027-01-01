@@ -11,6 +11,8 @@ import {
   playfair,
 } from "@/app/fonts";
 import "@/app/globals.css";
+import { BranchesProvider } from "@/components/providers/BranchesProvider";
+import { getBranchOverlay } from "@/lib/publicBranches";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
 import { Preloader } from "@/components/layout/Preloader";
 import { Header } from "@/components/layout/Header";
@@ -20,6 +22,9 @@ import { FooterCtaBand } from "@/components/layout/FooterCtaBand";
 import { Footer } from "@/components/layout/Footer";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { founderSchema, graph, organizationSchema, websiteSchema } from "@/lib/schema";
+
+// Header, footer and maps list the stores from the admin panel, so every page refreshes at least this often.
+export const revalidate = 300;
 
 /** Phone browser bar takes the brand colour. */
 export const viewport: Viewport = { themeColor: "#071C2C", width: "device-width", initialScale: 1 };
@@ -88,7 +93,7 @@ export default async function LocaleLayout({
   }
 
   setRequestLocale(locale);
-  const messages = await getMessages();
+  const [messages, overlay] = await Promise.all([getMessages(), getBranchOverlay()]);
 
   return (
     <html
@@ -123,6 +128,7 @@ export default async function LocaleLayout({
         </a>
 
         <NextIntlClientProvider locale={locale} messages={messages}>
+          <BranchesProvider overlay={overlay}>
           <SmoothScrollProvider>
             {/* 70px Fixed Frosted Navigation Header */}
             <Header />
@@ -143,6 +149,7 @@ export default async function LocaleLayout({
             {/* room for the phone bottom action bar */}
             <div aria-hidden="true" className="h-[calc(4.25rem+env(safe-area-inset-bottom))] bg-[#071C2C] sm:hidden" />
           </SmoothScrollProvider>
+          </BranchesProvider>
         </NextIntlClientProvider>
       </body>
     </html>

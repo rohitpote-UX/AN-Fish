@@ -5,12 +5,11 @@ import { createPortal } from "react-dom";
 import { useLocale } from "next-intl";
 import { Loader2, Navigation, Phone, X } from "lucide-react";
 import { Link } from "@/i18n/routing";
-import { BRANCHES_LIST } from "@/data/branches";
-import { BRANCH_GEO } from "@/data/branchGeo";
+import { useBranches } from "@/components/providers/BranchesProvider";
+import { isShop } from "@/lib/branchList";
 import type { Branch } from "@/types";
 
 type Near = { b: Branch; km: number };
-const RETAIL = BRANCHES_LIST.filter((b) => b.type !== "port" && BRANCH_GEO[b.slug]);
 /** straight-line distance in km */
 function km(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
   const r = (d: number) => (d * Math.PI) / 180;
@@ -20,6 +19,7 @@ function km(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
 
 /** Call `findNearest` on click and render `sheet` anywhere in the component. */
 export function useNearestStore() {
+  const branches = useBranches();
   const locale = useLocale();
   const isMarathi = locale === "mr";
   const isHindi = locale === "hi";
@@ -33,7 +33,7 @@ export function useNearestStore() {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const me = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        setNear(RETAIL.map((b) => ({ b, km: km(me, BRANCH_GEO[b.slug]) })).sort((x, y) => x.km - y.km).slice(0, 3));
+        setNear(branches.flatMap((b) => (isShop(b) && b.lat !== undefined && b.lng !== undefined ? [{ b, km: km(me, { lat: b.lat, lng: b.lng }) }] : [])).sort((x, y) => x.km - y.km).slice(0, 3));
         setSheet("result");
       },
       () => setSheet("error"),

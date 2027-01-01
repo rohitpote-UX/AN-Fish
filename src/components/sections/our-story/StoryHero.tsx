@@ -8,13 +8,13 @@ import { ArrowRight, MapPin } from "lucide-react";
 import { gsap } from "@/lib/gsap";
 import { Link } from "@/i18n/routing";
 import { PLACEHOLDERS } from "@/data/placeholders";
-import { BRANCHES_LIST } from "@/data/branches";
-
-/** Facts strip: everything is counted from the stores data (ports are not shops). */
-const STORES = BRANCHES_LIST.filter((b) => b.type !== "port");
-const DISTRICTS = new Set(STORES.map((b) => b.districtEn)).size;
+import { useBranches } from "@/components/providers/BranchesProvider";
+import { isShop } from "@/lib/branchList";
 
 export function StoryHero() {
+  // Facts strip: everything is counted from the stores data (ports are not shops).
+  const stores = useBranches().filter(isShop);
+  const districts = new Set(stores.map((b) => b.districtEn).filter(Boolean)).size;
   const locale = useLocale();
   const L = (mr: string, en: string, hi: string) => (locale === "en" ? en : locale === "hi" ? hi : mr);
   const num = (v: number | string) => (locale === "en" ? String(v) : String(v).replace(/\d/g, (d) => "०१२३४५६७८९"[Number(d)]));
@@ -41,8 +41,8 @@ export function StoryHero() {
 
   const facts = [
     { v: num(PLACEHOLDERS.FOUNDING_YEAR), l: L("पासून तुमच्या सेवेत", "Serving you since", "से आपकी सेवा में") },
-    { v: num(STORES.length), l: L("दालने", "Stores", "शाखाएं") },
-    { v: num(DISTRICTS), l: L("जिल्ह्यांत विस्तार", "Districts", "ज़िलों में विस्तार") },
+    { v: num(stores.length), l: L("दालने", "Stores", "शाखाएं") },
+    { v: num(districts), l: L("जिल्ह्यांत विस्तार", "Districts", "ज़िलों में विस्तार") },
     { v: num("0") + "°C", l: L("शीतसाखळी", "Cold chain", "कोल्ड चेन") },
   ];
 

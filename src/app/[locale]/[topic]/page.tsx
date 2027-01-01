@@ -4,7 +4,7 @@ import { setRequestLocale } from "next-intl/server";
 import { ArrowRight, ChevronRight, Clock, MapPin, Phone, Sparkles } from "lucide-react";
 import { Link, routing } from "@/i18n/routing";
 import { AEO_PAGES, type T } from "@/data/aeo";
-import { BRANCHES_LIST } from "@/data/branches";
+import { getPublicBranches } from "@/lib/publicBranches";
 import { SPECIES_LIST } from "@/data/species";
 import { PLACEHOLDERS } from "@/data/placeholders";
 import { generatePageMetadata } from "@/lib/seo";
@@ -47,8 +47,11 @@ export default async function AnswerPage({ params }: { params: Promise<{ locale:
 
   const en = locale === "en";
   const t = (x: T) => (en ? x.en : x.mr);
-  const stores = page.stores ? BRANCHES_LIST.filter(page.stores) : [];
+  const stores = page.stores ? (await getPublicBranches()).filter(page.stores) : [];
   const grouped = DISTRICTS.map((d) => ({ d, list: stores.filter((b) => (b.districtEn ?? "").startsWith(d.en)) })).filter((g) => g.list.length);
+  // stores added from the admin panel in any other district
+  const others = stores.filter((b) => !grouped.some((g) => g.list.includes(b)));
+  if (others.length) grouped.push({ d: { en: "Other", mr: "इतर" }, list: others });
   const species = page.showSpecies ? SPECIES_LIST.filter((s) => s.available) : [];
   const related = AEO_PAGES.filter((p) => p.slug !== page.slug);
   const phone = process.env.NEXT_PUBLIC_PHONE_NUMBER || PLACEHOLDERS.CONTACT_PHONE;
@@ -117,7 +120,7 @@ export default async function AnswerPage({ params }: { params: Promise<{ locale:
             </h2>
             {grouped.map(({ d, list }) => (
               <div key={d.en} className="mt-5">
-                {grouped.length > 1 && <h3 className="mb-3 text-sm font-bold uppercase tracking-wider text-[#071C2C]/50">{en ? `${d.en} district` : d.mr}</h3>}
+                {grouped.length > 1 && <h3 className="mb-3 text-sm font-bold uppercase tracking-wider text-[#071C2C]/50">{en ? (d.en === "Other" ? "Other areas" : `${d.en} district`) : d.mr}</h3>}
                 <ul className="grid gap-3 sm:grid-cols-2">
                   {list.map((b) => (
                     <li key={b.slug} className="rounded-2xl bg-white p-5 ring-1 ring-[#071C2C]/8">

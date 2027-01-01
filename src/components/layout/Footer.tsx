@@ -6,10 +6,10 @@ import { Link } from "@/i18n/routing";
 import { useLocale } from "next-intl";
 import { ArrowUp, ArrowUpRight, Clock, Globe, Mail, MapPin, MessageCircle, Phone, ShieldCheck } from "lucide-react";
 import { PLACEHOLDERS } from "@/data/placeholders";
-import { BRANCHES_LIST } from "@/data/branches";
+import { useBranches } from "@/components/providers/BranchesProvider";
+import { isShop } from "@/lib/branchList";
 import { InstagramIcon, YoutubeIcon } from "@/components/ui/SocialIcons";
 
-const RETAIL_COUNT = BRANCHES_LIST.filter((b) => b.type !== "port").length;
 const devaNum = (n: number) => String(n).replace(/\d/g, (d) => "०१२३४५६७८९"[Number(d)]);
 
 interface L {
@@ -43,6 +43,8 @@ const LEGAL: L[] = [
 ];
 
 export function Footer() {
+  const branches = useBranches();
+  const retailCount = branches.filter(isShop).length;
   const locale = useLocale();
   const isMarathi = locale === "mr";
   const isHindi = locale === "hi";
@@ -58,7 +60,7 @@ export function Footer() {
 
   // Featured stores: flagship first, then a spread across districts (real data, links to each store page)
   const featured = ["karad-hq", "satara-guruwar-peth", "ishwarpur-islampur", "kolhapur-kawala-naka", "pune-hadapsar"]
-    .map((slug) => BRANCHES_LIST.find((b) => b.slug === slug))
+    .map((slug) => branches.find((b) => b.slug === slug))
     .filter((b): b is NonNullable<typeof b> => !!b);
 
   // >= 44px tap target, >= 13px text
@@ -188,7 +190,7 @@ export function Footer() {
           <div className="flex items-center justify-between gap-3">
             <h3 className={heading}>{t("आमची दालने", "Visit a store near you", "अपनी नज़दीकी शाखा")}</h3>
             <Link href="/branches" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[#6EC6F0] transition-colors hover:text-white">
-              {t(`सर्व ${devaNum(RETAIL_COUNT)} दालने पहा`, `View all ${RETAIL_COUNT} stores`, `सभी ${devaNum(RETAIL_COUNT)} शाखाएं देखें`)}
+              {t(`सर्व ${devaNum(retailCount)} दालने पहा`, `View all ${retailCount} stores`, `सभी ${devaNum(retailCount)} शाखाएं देखें`)}
               <ArrowUpRight className="size-4" />
             </Link>
           </div>

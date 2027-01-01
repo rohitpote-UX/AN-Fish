@@ -6,7 +6,7 @@ import { generatePageMetadata } from "@/lib/seo";
 import { PLACEHOLDERS } from "@/data/placeholders";
 import { ContactForm } from "@/components/sections/contact/ContactForm";
 import { MapPin, Phone, Clock, Mail, Navigation, ShieldCheck } from "lucide-react";
-import { BRANCHES_LIST } from "@/data/branches";
+import { getPublicBranches } from "@/lib/publicBranches";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -41,7 +41,7 @@ export default async function ContactPage({
   const isMarathi = locale === "mr" || locale === "hi";
   const L = (mr: string, en: string, hi: string) => (locale === "en" ? en : locale === "hi" ? hi : mr);
   const phone = process.env.NEXT_PUBLIC_PHONE_NUMBER || PLACEHOLDERS.CONTACT_PHONE;
-  const mapsUrl = BRANCHES_LIST.find((b) => b.type === "hq")?.googleMapsUrl || PLACEHOLDERS.GOOGLE_MAPS_EMBED_URL;
+  const mapsUrl = (await getPublicBranches()).find((b) => b.type === "hq")?.googleMapsUrl || PLACEHOLDERS.GOOGLE_MAPS_EMBED_URL;
   const labelCls = "block text-[0.8125rem] font-semibold text-[#6EC6F0]";
 
   return (

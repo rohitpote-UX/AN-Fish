@@ -2,20 +2,21 @@
 
 import React, { useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
-import { BRANCHES_LIST } from "@/data/branches";
+import { useBranches } from "@/components/providers/BranchesProvider";
 import { BranchDetailCard } from "./BranchDetailCard";
 
 /** Stores list with search + district filter, so nobody scrolls through every card. */
 export function BranchesExplorer({ locale }: { locale: string }) {
   const L = (mr: string, en: string, hi: string) => (locale === "en" ? en : locale === "hi" ? hi : mr);
   const num = (n: number) => (locale === "en" ? String(n) : n.toLocaleString("mr-IN"));
+  const branches = useBranches();
   const [query, setQuery] = useState("");
   const [district, setDistrict] = useState<string | null>(null);
 
   // districts in the order they appear in the data, with their store count
   const districts = useMemo(() => {
     const m = new Map<string, { label: string; count: number }>();
-    for (const b of BRANCHES_LIST) {
+    for (const b of branches) {
       const key = b.districtEn ?? "";
       if (!key) continue;
       const label = (locale === "en" ? key.replace(/\s*Dist\.?$/i, "") : (b.districtMr ?? key).replace(/^जि\.\s*/, "")).trim();
@@ -24,11 +25,11 @@ export function BranchesExplorer({ locale }: { locale: string }) {
       else m.set(key, { label, count: 1 });
     }
     return [...m.entries()].map(([key, v]) => ({ key, ...v }));
-  }, [locale]);
+  }, [locale, branches]);
 
   const list = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return BRANCHES_LIST.filter((b) => {
+    return branches.filter((b) => {
       if (district && b.districtEn !== district) return false;
       if (!q) return true;
       return [b.nameMr, b.nameEn, b.villageNameMr, b.addressMr, b.addressEn, b.landmarkMr, b.landmarkEn, b.districtMr, b.districtEn]
@@ -37,7 +38,7 @@ export function BranchesExplorer({ locale }: { locale: string }) {
         .toLowerCase()
         .includes(q);
     });
-  }, [query, district]);
+  }, [query, district, branches]);
 
   const chip = (active: boolean) =>
     `shrink-0 cursor-pointer whitespace-nowrap rounded-full px-4 text-[0.9375rem] font-semibold transition-colors ${
@@ -49,7 +50,7 @@ export function BranchesExplorer({ locale }: { locale: string }) {
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div role="group" aria-label={L("जिल्हा निवडा", "Filter by district", "ज़िला चुनें")} className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
           <button type="button" aria-pressed={!district} onClick={() => setDistrict(null)} className={chip(!district)}>
-            {L("सर्व", "All", "सभी")} <span className="opacity-70">{num(BRANCHES_LIST.length)}</span>
+            {L("सर्व", "All", "सभी")} <span className="opacity-70">{num(branches.length)}</span>
           </button>
           {districts.map((d) => (
             <button key={d.key} type="button" aria-pressed={district === d.key} onClick={() => setDistrict(district === d.key ? null : d.key)} className={chip(district === d.key)}>

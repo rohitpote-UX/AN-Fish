@@ -6,12 +6,11 @@ import { InstagramIcon, YoutubeIcon } from "@/components/ui/SocialIcons";
 import { MapPin, Users } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { PLACEHOLDERS } from "@/data/placeholders";
-import { BRANCHES_LIST } from "@/data/branches";
-
-/** Retail stores (port intake centres are not shops). */
-const STORE_COUNT = BRANCHES_LIST.filter((b) => b.type !== "port").length;
+import { useBranches } from "@/components/providers/BranchesProvider";
+import { isShop } from "@/lib/branchList";
 
 export function CommunityPartners() {
+  const storeCount = useBranches().filter(isShop).length;
   const locale = useLocale();
   const isEn = locale === "en";
   const L = (mr: string, en: string, hi: string) => (locale === "en" ? en : locale === "hi" ? hi : mr);
@@ -73,7 +72,7 @@ export function CommunityPartners() {
           <div className="absolute left-4 top-1/2 -translate-y-1/2 sm:static sm:translate-y-0 w-11 h-11 rounded-2xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center sm:mb-4 group-hover:scale-110 transition-transform">
             <MapPin className="w-5 h-5" />
           </div>
-          <span className="text-xl sm:text-2xl font-black !leading-tight text-[#071A24] block tabular-nums">{locale === "en" ? STORE_COUNT : STORE_COUNT.toLocaleString("mr-IN")}</span>
+          <span className="text-xl sm:text-2xl font-black !leading-tight text-[#071A24] block tabular-nums">{locale === "en" ? storeCount : storeCount.toLocaleString("mr-IN")}</span>
           <span className="text-sm font-bold text-[#071A24] block mt-1">{L("दालने", "Stores", "दुकानें")}</span>
           <span className="text-[0.8125rem] text-[#071A24]/55 block mt-0.5">{L("जवळचे दालन पहा", "Find your nearest", "नज़दीकी दुकान देखें")}</span>
         </Link>

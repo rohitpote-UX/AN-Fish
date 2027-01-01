@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { widenOpenTime } from "@/lib/branchColumns";
+import { readLatLng } from "@/lib/latLng";
 import { adminHref, normalizeLoginId, requireAbnexa, requireSuper } from "@/lib/adminAuth";
 
 export type FormState = { error?: string; ok?: string };
@@ -16,7 +18,7 @@ const Create = z.object({
   lat: z.string().trim().optional(),
   lng: z.string().trim().optional(),
   whatsapp: z.string().trim().regex(/^\d{10,13}$/, "whatsapp"),
-  openTime: z.string().trim().max(40).optional(),
+  openTime: z.string().trim().max(120).optional(),
   loginId: z.string().trim().toLowerCase().min(5).max(160),
   password: z.string().min(8).max(100),
   monthlyFee: z.coerce.number().min(0).max(10000000).default(0),
@@ -37,17 +39,17 @@ export async function createBranchAction(_p: FormState, form: FormData): Promise
     return { error: msg[String(f)] ?? "कृपया माहिती तपासा" };
   }
   const d = p.data;
-  const lat = d.lat ? Number(d.lat) : null;
-  const lng = d.lng ? Number(d.lng) : null;
-  if ((d.lat && Number.isNaN(lat)) || (d.lng && Number.isNaN(lng))) return { error: "Latitude/Longitude चुकीचे आहे" };
+  const loc = readLatLng(d.lat, d.lng);
+  if (loc === "bad") return { error: "नकाशावरील लोकेशन चुकीचे आहे, पिन पुन्हा लावा" };
 
+  await widenOpenTime(d.openTime);
   const conn = await db().getConnection();
   let branchId = 0;
   try {
     await conn.beginTransaction();
     const [res] = await conn.query(
       "INSERT INTO branches (slug, name, address, lat, lng, whatsapp, open_time, monthly_fee) VALUES (?,?,?,?,?,?,?,?)",
-      [d.slug, d.name, d.address || null, lat, lng, d.whatsapp, d.openTime || null, d.monthlyFee],
+      [d.slug, d.name, d.address || null, loc?.lat ?? null, loc?.lng ?? null, d.whatsapp, d.openTime || null, d.monthlyFee],
     );
     branchId = (res as { insertId: number }).insertId;
     await conn.query(
@@ -62,7 +64,7 @@ export async function createBranchAction(_p: FormState, form: FormData): Promise
   } finally {
     conn.release();
   }
-  revalidatePath("/admin", "layout");
+  revalidatePath("/", "layout"); // the new store appears on the public website too
   redirect(await adminHref(`/branches/${branchId}`));
 }
 
@@ -78,7 +80,7 @@ export async function toggleBranchAction(branchId: number) {
   await requireAbnexa();
   await db().query("UPDATE branches SET is_active = 1 - is_active WHERE id=?", [branchId]);
   await db().query("UPDATE users u JOIN branches b ON b.id=u.branch_id SET u.is_active=b.is_active WHERE b.id=?", [branchId]);
-  revalidatePath("/admin", "layout");
+  revalidatePath("/", "layout"); // a closed store disappears from the public website
 }
 
 const Pay = z.object({

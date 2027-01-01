@@ -4,14 +4,14 @@ import React, { useState, useSyncExternalStore } from "react";
 import { useLocale } from "next-intl";
 import { Store, MapPin, Phone, Navigation, Map as MapIcon, ArrowRight, TrendingUp, Clock } from "lucide-react";
 import { Link } from "@/i18n/routing";
-import { BRANCHES_LIST } from "@/data/branches";
+import { useBranches } from "@/components/providers/BranchesProvider";
+import { isShop } from "@/lib/branchList";
 import { PLACEHOLDERS } from "@/data/placeholders";
 import { useNearestStore } from "@/components/layout/NearestStore";
 import { MaharashtraGisMap } from "./MaharashtraGisMap";
 
 /** Main stores shown as cards before the map (one per major town). */
 const FEATURED = ["karad-hq", "satara-guruwar-peth", "sangli-vishrambag"];
-const RETAIL_COUNT = BRANCHES_LIST.filter((b) => b.type !== "port").length;
 
 const DESKTOP_QUERY = "(min-width: 1024px)";
 const subscribeDesktop = (cb: () => void) => {
@@ -38,8 +38,10 @@ export function MaharashtraMapSection() {
   const [mapOpen, setMapOpen] = useState(false);
   const showMap = isDesktop || mapOpen;
 
-  const featured = FEATURED.map((s) => BRANCHES_LIST.find((b) => b.slug === s)).filter((b): b is NonNullable<typeof b> => !!b);
-  const count = isDeva ? deva(RETAIL_COUNT) : String(RETAIL_COUNT);
+  const branches = useBranches();
+  const retailCount = branches.filter(isShop).length;
+  const featured = FEATURED.map((s) => branches.find((b) => b.slug === s)).filter((b): b is NonNullable<typeof b> => !!b);
+  const count = isDeva ? deva(retailCount) : String(retailCount);
   const shortName = (nameMr: string, nameEn: string) =>
     (isDeva ? nameMr : nameEn).replace(/^(AN Fish World|ए एन फिश वर्ल्ड)\s*[—-]\s*/i, "");
 
