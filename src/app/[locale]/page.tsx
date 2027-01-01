@@ -5,6 +5,7 @@ import { Hero, type KhajurTeaser } from "@/components/sections/home/Hero";
 import { getKhajurSettings, loadKhajurProducts } from "@/lib/khajur";
 import { getSitePricing } from "@/lib/sitePricing";
 import { SignatureSection } from "@/components/sections/home/SignatureSection";
+import { MoreFishSection } from "@/components/sections/MoreFishSection";
 import { MasalaShowcase } from "@/components/sections/MasalaShowcase";
 import { ServicesSection } from "@/components/sections/home/ServicesSection";
 import { MaharashtraMapSection } from "@/components/sections/home/MaharashtraMapSection";
@@ -55,6 +56,9 @@ export default async function HomePage({
 
       {/* 02. TODAY'S CATCH (#todays-catch) — live prices & availability, link to /catch */}
       <SignatureSection pricing={pricing} />
+
+      {/* 02b. MORE FISH — the brand's own photos of fish outside the price list */}
+      <MoreFishSection variant="home" />
 
       {/* 03. WHY US (#services) — one compact set of value pillars + founder card */}
       <ServicesSection />

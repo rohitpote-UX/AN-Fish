@@ -6,6 +6,7 @@ import { useLocale } from "next-intl";
 import { Play, X, ArrowRight, ExternalLink } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { REAL_GALLERY_ITEMS, OFFICIAL_PROFILE_INFO, type GalleryMediaItem } from "@/data/galleryData";
+import { GalleryPhotos } from "@/components/sections/home/GalleryPhotos";
 import { PLACEHOLDERS } from "@/data/placeholders";
 
 /** Two videos on the home page (store counter + cleaning/cutting); the rest are on /journal/media. */
@@ -110,6 +111,8 @@ export function GallerySection() {
             <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
+
+        <GalleryPhotos />
       </div>
 
       {/* Video lightbox */}

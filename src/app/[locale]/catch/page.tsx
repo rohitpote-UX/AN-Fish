@@ -6,6 +6,7 @@ import { generatePageMetadata } from "@/lib/seo";
 import { CatchCatalogSection } from "@/components/sections/CatchCatalogSection";
 import { Marquee } from "@/components/ui/Marquee";
 import { getSitePricing } from "@/lib/sitePricing";
+import { MoreFishSection } from "@/components/sections/MoreFishSection";
 import { MasalaShowcase } from "@/components/sections/MasalaShowcase";
 
 // Live prices / availability come from today's admin stock — refresh every minute.
@@ -91,6 +92,7 @@ export default async function CatchPage({
       <div className="relative z-10">
         <Marquee items={marqueeItems} />
         <CatchCatalogSection pricing={pricing} />
+        <MoreFishSection variant="page" />
         <MasalaShowcase variant="full" />
       </div>
     </div>

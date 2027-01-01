@@ -4,6 +4,7 @@ import React from "react";
 import Image from "next/image";
 import { Species } from "@/types";
 import { Link } from "@/i18n/routing";
+import { SPECIES_PHOTO } from "@/data/realPhotos";
 import { PLACEHOLDERS } from "@/data/placeholders";
 import { useNearestStore } from "@/components/layout/NearestStore";
 import { availabilityText, priceText, type SitePricing } from "@/lib/sitePricingShared";
@@ -91,6 +92,16 @@ export function SpeciesDetailView({
             </div>
           )}
         </div>
+
+        {/* The brand's own photo of this fish */}
+        {SPECIES_PHOTO[species.slug] && (
+          <figure className="mt-8">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[#0B2433] sm:aspect-[16/9]">
+              <Image src={SPECIES_PHOTO[species.slug]} alt={name} fill sizes="(max-width: 896px) 90vw, 780px" className="object-cover" />
+            </div>
+            <figcaption className="mt-2 text-sm text-white/65">{L("ए एन फिश वर्ल्डमधला खरा फोटो", "Real photo from AN Fish World", "ए एन फिश वर्ल्ड की असली तस्वीर")}</figcaption>
+          </figure>
+        )}
 
         {/* Taste Profile */}
         <div className="mt-8 space-y-3">

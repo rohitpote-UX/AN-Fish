@@ -4,73 +4,15 @@ import React from "react";
 import Image from "next/image";
 import { useLocale } from "next-intl";
 import { Camera } from "lucide-react";
-
-interface PhotoItem {
-  src: string;
-  titleEn: string;
-  titleMr: string;
-  tagEn: string;
-  tagMr: string;
-}
-
-const SEVEN_PHOTOS: PhotoItem[] = [
-  {
-    src: "/media/harbour-catch.jpg",
-    titleEn: "4:00 AM Harbour Rush at Malvan",
-    titleMr: "मालवण बंदरावरील पहाटेचा लिलाव",
-    tagEn: "01 • SOURCING",
-    tagMr: "०१ • थेट लिलाव",
-  },
-  {
-    src: "/media/counter-landscape.jpg",
-    titleEn: "Malkapur Flagship Counter Display",
-    titleMr: "मलकापूर मुख्य दालन व स्वच्छ मांडणी",
-    tagEn: "02 • DISPLAY",
-    tagMr: "०२ • ताजी मांडणी",
-  },
-  {
-    src: "/media/cutting-hygiene.jpg",
-    titleEn: "RO Washed Precision Kitchen Cuts",
-    titleMr: "आरओ पाण्याची स्वच्छता व कटिंग",
-    tagEn: "03 • HYGIENE",
-    tagMr: "०३ • स्वच्छता",
-  },
-  {
-    src: "/media/fresh-fish-display.jpg",
-    titleEn: "Gleaming Wild Pomfret & Surmai",
-    titleMr: "चमकदार पापलेट व सुरमई",
-    tagEn: "04 • FRESHNESS",
-    tagMr: "०४ • ताजेपणा",
-  },
-  {
-    src: "/media/team-counter.jpg",
-    titleEn: "Our Welcoming Karad Store Team",
-    titleMr: "कराड दालनातील तत्पर कर्मचारी",
-    tagEn: "05 • TEAM",
-    tagMr: "०५ • आमची टीम",
-  },
-  {
-    src: "/media/b2b-chef.jpg",
-    titleEn: "Trusted by Commercial Chefs",
-    titleMr: "हॉटेल्स व शेफ्सचा अखंड विश्वास",
-    tagEn: "06 • PARTNERS",
-    tagMr: "०६ • भागीदार",
-  },
-  {
-    src: "/media/family-dinner.jpg",
-    titleEn: "Joyful Dinners in Karad Homes",
-    titleMr: "घराघरांमध्ये तृप्त जेवणाचा आनंद",
-    tagEn: "07 • FAMILIES",
-    tagMr: "०७ • समाधानी कुटुंबे",
-  },
-];
+import { STORE_PHOTOS } from "@/data/realPhotos";
 
 export function PhotoMarqueeStack() {
   const locale = useLocale();
-  const isMarathi = locale === "mr";
+  const isMarathi = locale === "mr" || locale === "hi";
+  const L = (t: { mr: string; en: string; hi: string }) => (locale === "en" ? t.en : locale === "hi" ? t.hi : t.mr);
 
-  // Duplicate for continuous infinite horizontal scroll
-  const items = [...SEVEN_PHOTOS, ...SEVEN_PHOTOS];
+  // Four copies so each half is wider than large screens, for a continuous infinite horizontal scroll
+  const items = [...STORE_PHOTOS, ...STORE_PHOTOS, ...STORE_PHOTOS, ...STORE_PHOTOS];
 
   return (
     <section
@@ -88,9 +30,7 @@ export function PhotoMarqueeStack() {
             isMarathi ? "font-marathi-display" : "font-latin-display"
           }`}
         >
-          {isMarathi
-            ? "कुटुंबे ज्याची आपुलकीने चर्चा करतात ती ताजी मासोळी."
-            : "Fresh Fish that Families Talk About."}
+          {L({ mr: "कुटुंबे ज्याची आपुलकीने चर्चा करतात ती ताजी मासोळी.", en: "Fresh Fish that Families Talk About.", hi: "ताज़ी मछली, जिसकी चर्चा हर परिवार में है।" })}
         </h2>
 
         <p
@@ -98,34 +38,30 @@ export function PhotoMarqueeStack() {
             isMarathi ? "font-marathi-body" : "font-sans"
           }`}
         >
-          {isMarathi
-            ? "पहाटेच्या बंदरावरील लिलावापासून ते स्वयंपाकघरातील हसऱ्या चेहऱ्यांपर्यंत."
-            : "From dawn harbour bids to sizzling dinner tables."}
+          {L({ mr: "आमच्या दालनांतले आणि रोजच्या आवकेचे खरे फोटो.", en: "Real photos from our stores and our daily catch.", hi: "हमारी शाखाओं और रोज़ की आवक की असली तस्वीरें।" })}
         </p>
       </div>
 
-      {/* Marquee Stack of 7 Real Photos */}
+      {/* The brand's own photos */}
       <div className="flex w-max shrink-0 items-center gap-6 animate-photo-marquee hover:[animation-play-state:paused] cursor-grab">
         {items.map((photo, idx) => (
           <div
             key={idx}
-            className="w-72 sm:w-96 aspect-[4/3] rounded-3xl overflow-hidden bg-[#E9F7FF] relative shadow-[0_24px_48px_-30px_rgba(7,26,36,0.7)] transition-all duration-300 group shrink-0"
+            className="w-60 sm:w-72 aspect-[4/5] rounded-3xl overflow-hidden bg-[#E9F7FF] relative shadow-[0_24px_48px_-30px_rgba(7,26,36,0.7)] transition-all duration-300 group shrink-0"
           >
             <Image
               src={photo.src}
-              alt={photo.titleEn}
+              alt={idx < STORE_PHOTOS.length ? L(photo.name) : ""}
+              style={{ objectPosition: photo.pos }}
               fill
-              sizes="(max-width: 768px) 300px, 400px"
+              sizes="(max-width: 640px) 240px, 288px"
               className="object-cover group-hover:scale-108 transition-transform duration-500"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
 
             <div className="absolute bottom-4 left-4 right-4 text-white space-y-1">
-              <span className="text-[0.8125rem] font-mono-accent text-[#6EC6F0] uppercase font-bold tracking-wider block">
-                {isMarathi ? photo.tagMr : photo.tagEn}
-              </span>
-              <p className="text-sm sm:text-base font-bold leading-snug">
-                {isMarathi ? photo.titleMr : photo.titleEn}
+              <p className="font-marathi-display text-base sm:text-lg font-bold leading-snug">
+                {L(photo.name)}
               </p>
             </div>
           </div>
