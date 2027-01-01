@@ -189,7 +189,7 @@ export function StockEditor({ branchId, rows, day, usesBills = false, prevDay = 
         </p>
       )}
 
-      <form ref={formRef} action={action} onSubmit={pinAuto}>
+      <form ref={formRef} data-dirty={dirty} action={action} onSubmit={pinAuto}>
         {/* every fish is posted from these hidden fields, whatever the search / filter / layout shows */}
         {info.map(({ r, v }) => <HiddenFields key={r.fishId} r={r} v={v} />)}
 

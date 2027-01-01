@@ -27,7 +27,7 @@ export type NavItem = { href: string; label: string; icon: keyof typeof ICONS; b
 export type NavGroup = { title: string; items: NavItem[] };
 
 const CRUMBS: Record<string, string> = {
-  dashboard: "डॅशबोर्ड", purchases: "खरेदी", suppliers: "पुरवठादार", "cash-closing": "रोख बंद करणे", staff: "कर्मचारी", products: "उत्पादने", users: "वापरकर्ते", customers: "ग्राहक", expenses: "खर्च", "stock-summary": "शिल्लक स्टॉक", settings: "बिलिंग सेटिंग्ज", transfers: "स्टॉक हस्तांतरण", fish: "मासे व फोटो", khajur: "खजूर", books: "हिशोब वह्या",
+  dashboard: "डॅशबोर्ड", purchases: "खरेदी", suppliers: "पुरवठादार", "cash-closing": "रोख बंद करणे", staff: "कर्मचारी", products: "उत्पादने", users: "वापरकर्ते", customers: "ग्राहक", expenses: "खर्च", "stock-summary": "शिल्लक स्टॉक", "daily-stock": "रोजचा स्टॉक भरा", "counter-login": "काउंटर लॉगिन", settings: "बिलिंग सेटिंग्ज", transfers: "स्टॉक हस्तांतरण", fish: "मासे व फोटो", khajur: "खजूर", books: "हिशोब वह्या",
   orders: "ऑर्डर्स", pos: "बिलिंग", bills: "बिले", reports: "रिपोर्ट्स", wastage: "वाया गेलेला माल", ledger: "स्टॉक नोंदवही", branches: "शाखा", new: "नवीन शाखा", accounts: "खाती", login: "लॉगिन",
 };
 

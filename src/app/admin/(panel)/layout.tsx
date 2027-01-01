@@ -34,7 +34,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       stockBadge = Number(m[0]?.n ?? 0);
     }
   } catch { /* badges are optional */ }
-  const [home, orders, accounts, wastage, ledger, reports, branchesHref, pos, bills, summary, settingsHref, dashboardHref, productsHref, usersHref, customersHref, expensesHref, purchasesHref, suppliersHref, cashHref, staffHref, transfersHref, fishHref, khajurHref, khajurProductsHref, khajurAccountsHref, booksHref] = await Promise.all([adminHref("/"), adminHref("/orders"), adminHref("/accounts"), adminHref("/wastage"), adminHref("/ledger"), adminHref("/reports"), adminHref("/branches"), adminHref("/pos"), adminHref("/bills"), adminHref("/stock-summary"), adminHref("/settings"), adminHref("/dashboard"), adminHref("/products"), adminHref("/users"), adminHref("/customers"), adminHref("/expenses"), adminHref("/purchases"), adminHref("/suppliers"), adminHref("/cash-closing"), adminHref("/staff"), adminHref("/transfers"), adminHref("/fish"), adminHref("/khajur"), adminHref("/khajur/products"), adminHref("/khajur/accounts"), adminHref("/books")]);
+  const [home, orders, accounts, wastage, ledger, reports, branchesHref, pos, bills, summary, settingsHref, dashboardHref, productsHref, usersHref, customersHref, expensesHref, purchasesHref, suppliersHref, cashHref, staffHref, transfersHref, fishHref, khajurHref, khajurProductsHref, khajurAccountsHref, booksHref, dailyHref, counterLoginHref] = await Promise.all([adminHref("/"), adminHref("/orders"), adminHref("/accounts"), adminHref("/wastage"), adminHref("/ledger"), adminHref("/reports"), adminHref("/branches"), adminHref("/pos"), adminHref("/bills"), adminHref("/stock-summary"), adminHref("/settings"), adminHref("/dashboard"), adminHref("/products"), adminHref("/users"), adminHref("/customers"), adminHref("/expenses"), adminHref("/purchases"), adminHref("/suppliers"), adminHref("/cash-closing"), adminHref("/staff"), adminHref("/transfers"), adminHref("/fish"), adminHref("/khajur"), adminHref("/khajur/products"), adminHref("/khajur/accounts"), adminHref("/books"), adminHref("/daily-stock"), adminHref("/counter-login")]);
   const inv: NavGroup = { title: tr("स्टॉक"), items: [
     { href: fishHref, label: tr("मासे व फोटो"), icon: "fish", match: "/fish" },
     { href: wastage, label: tr("वाया गेलेला माल"), icon: "wastage", match: "/wastage" },
@@ -68,6 +68,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           { href: reports, label: tr("रिपोर्ट्स"), icon: "reports", match: "/reports" },
         ] },
         { title: tr("इतर"), items: [
+          { href: counterLoginHref, label: tr("काउंटर लॉगिन"), icon: "accounts", match: "/counter-login" },
           { href: staffHref, label: tr("कर्मचारी"), icon: "staff", match: "/staff" },
           { href: customersHref, label: tr("ग्राहक"), icon: "customers", match: "/customers" },
           { href: settingsHref, label: tr("बिलिंग सेटिंग्ज"), icon: "settings", match: "/settings" },
@@ -77,9 +78,10 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     : [
         { title: tr("व्यवसाय"), items: [
           { href: home, label: tr("डॅशबोर्ड"), icon: "dashboard", match: "/" },
+          { href: dailyHref, label: tr("रोजचा स्टॉक भरा"), icon: "stock", badge: stockBadge, match: "/daily-stock" },
           { href: branchesHref, label: tr("शाखा"), icon: "branches", match: "/branches" },
           ...orderItem,
-          { href: summary, label: tr("शिल्लक स्टॉक"), icon: "summary", badge: stockBadge, match: "/stock-summary" },
+          { href: summary, label: tr("शिल्लक स्टॉक"), icon: "summary", match: "/stock-summary" },
           { href: bills, label: tr("बिले"), icon: "bills", match: "/bills" },
           { href: reports, label: tr("रिपोर्ट्स"), icon: "reports", match: "/reports" },
           { href: booksHref, label: tr("हिशोब वह्या (CA)"), icon: "books", match: "/books" },
@@ -119,7 +121,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     : [
         { href: home, label: tr("डॅशबोर्ड"), icon: "dashboard", match: "/" },
         ...orderItem,
-        { href: summary, label: tr("स्टॉक"), icon: "summary", badge: stockBadge, match: "/stock-summary" },
+        { href: dailyHref, label: tr("स्टॉक भरा"), icon: "stock", badge: stockBadge, match: "/daily-stock" },
         { href: bills, label: tr("बिले"), icon: "bills", match: "/bills" },
       ];
   let branchLabel = tr("मुख्य कार्यालय");

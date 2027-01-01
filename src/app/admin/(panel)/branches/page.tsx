@@ -1,7 +1,7 @@
 import { getTr } from "@/lib/adminLang";
 import Link from "next/link";
 import { shortBranch } from "@/lib/branchName";
-import { ChevronRight, Plus, Store } from "lucide-react";
+import { ChevronRight, PackageCheck, Plus, Store } from "lucide-react";
 import type { RowDataPacket } from "mysql2";
 import { db } from "@/lib/db";
 import { showFishOrders } from "@/lib/siteSettings";
@@ -23,6 +23,7 @@ export default async function BranchesPage() {
     [todayIST(), todayIST()],
   );
   const ordersOn = await showFishOrders();
+  const dailyBase = await adminHref("/daily-stock");
   const ordersBase = await adminHref("/orders");
   return (
     <div className="space-y-6">
@@ -52,7 +53,7 @@ export default async function BranchesPage() {
                 </span>
                 <ChevronRight className="size-5 shrink-0 text-[#071C2C]/35" />
               </Link>
-            
+              {!!b.is_active && <Link href={`${dailyBase}?branch=${b.id}`} className="mt-2 flex h-11 items-center justify-center gap-2 rounded-xl bg-[#0EA5A0]/10 text-sm font-bold text-[#0B7F7B] hover:bg-[#0EA5A0]/20"><PackageCheck className="size-4" />{tr("रोजचा स्टॉक भरा")}</Link>}
               {ordersOn && (
               <div className="mt-2 flex items-center justify-between rounded-xl bg-white px-4 py-2.5 text-sm ring-1 ring-[#071C2C]/10">
                 <span className="font-semibold text-[#071C2C]/70">

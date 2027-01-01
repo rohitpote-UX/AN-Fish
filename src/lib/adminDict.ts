@@ -1302,4 +1302,12 @@ export const EN: Record<string, string> = {
   "सारांश": "Summary",
   "कालावधी: {0} ते {1}": "Period: {0} to {1}",
   "तयार केले:": "Made on:",
+  "रोजचा स्टॉक भरा": "Enter daily stock",
+  "स्टॉक भरा": "Add stock",
+  "शाखा निवडा आणि तिचे आजचे मासे, भाव आणि kg भरा.": "Choose a branch and enter today's fish, prices and kg.",
+  "वर शाखा निवडा. तिचा आजचा स्टॉक इथे उघडेल.": "Choose a branch above. Its stock for today opens here.",
+  "चालू शाखा नाही.": "No active branch.",
+  "या शाखेचे बदल अजून सेव्ह केलेले नाहीत. सेव्ह न करता दुसरी शाखा उघडायची?": "The changes for this branch are not saved yet. Open another branch without saving?",
+  "काउंटर लॉगिन": "Counter login",
+  "या शाखेचे काउंटर लॉगिन बदलण्याची परवानगी नाही": "You are not allowed to change the counter logins of this branch",
 };
