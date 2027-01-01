@@ -17,7 +17,7 @@ export function TrustStatement() {
         <figure className="relative mx-auto w-full max-w-sm lg:max-w-none">
           <div aria-hidden="true" className="absolute -left-4 -top-4 hidden size-40 rounded-3xl bg-[#E9F7FF] sm:block" />
           <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-[#E9F7FF] shadow-[0_40px_80px_-45px_rgba(7,26,36,0.7)]">
-            <Image src="/media/founder-owner.jpg" alt={L("अमीर नदाफ", "Ameer Nadaf", "अमीर नदाफ")} fill sizes="(max-width: 1024px) 90vw, 460px" className="object-cover" />
+            <Image src="/media/team/amir-nadaf.webp" alt={L("अमीर नदाफ", "Ameer Nadaf", "अमीर नदाफ")} fill sizes="(max-width: 1024px) 90vw, 460px" className="object-cover" />
           </div>
           <figcaption className="relative mx-4 -mt-12 rounded-2xl bg-white p-4 text-center shadow-[0_20px_45px_-25px_rgba(7,26,36,0.6)] ring-1 ring-[#071A24]/6 sm:mx-8 sm:p-5">
             <span className="block font-marathi-display text-xl font-extrabold !leading-tight text-[#071A24]">{L("अमीर नदाफ", "Ameer Nadaf", "अमीर नदाफ")}</span>
