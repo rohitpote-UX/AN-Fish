@@ -23,7 +23,7 @@ export const DOTS_PER_MM = 8; // 203 dpi
 export const paperDots = (mm: 58 | 80) => (mm === 58 ? 384 : 576);
 /** Characters per line in the printer's normal font (Font A). */
 const charsPerLine = (mm: 58 | 80) => (mm === 58 ? 32 : 48);
-/** Column widths in characters: item | qty | amount (the rate is printed under the item name). */
+/** Column widths in characters: item | qty | amount (the rate per kg is left off the bill at the client's request). */
 const COLS: Record<58 | 80, number[]> = { 58: [16, 6, 10], 80: [27, 9, 12] };
 
 const T = {
@@ -46,7 +46,6 @@ type Line =
   | { t: "gap"; mm: number };
 
 const money = (n: number) => n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const rate = (n: number) => n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
 /** "मलकापूर, पुणे-बंगलोर हायवे, …, कराड" → "मलकापूर, कराड" (first and last part only). */
 export const shortAddress = (a: string) => {
   const p = a.split(",").map((x) => x.trim()).filter(Boolean);
@@ -94,7 +93,6 @@ function layout(bill: BillData, o: PrintOpts, rs: string): Line[] {
     const name = lang === "en" ? it.nameEn ?? it.name : it.name;
     const sub: string[] = [];
     if (lang === "both" && it.nameEn) sub.push(it.nameEn);
-    sub.push(`${rs}${rate(it.rate)}/kg`);
     if (it.cut) sub.push(lang === "mr" ? it.cut : lang === "en" ? CUT_EN[it.cut] ?? it.cut : CUT_EN[it.cut] ? `${it.cut} / ${CUT_EN[it.cut]}` : it.cut);
     out.push({ t: "cols", c: [name, kg(it.qty), money(it.amount)], sub });
   }

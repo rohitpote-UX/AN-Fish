@@ -12,10 +12,10 @@ export const PLACEHOLDERS = {
   MANAGEMENT: [
     { id: "amir-nadaf", nameEn: "Amir Nadaf", nameMr: "अमीर नदाफ", roleEn: "Owner", roleMr: "मालक", roleHi: "मालिक", photo: "/media/team/amir-nadaf.webp" },
     { id: "samir-nadaf", nameEn: "Samir Nadaf", nameMr: "समीर नदाफ", roleEn: "Founder", roleMr: "संस्थापक", roleHi: "संस्थापक", photo: "/media/team/samir-nadaf.webp" },
-    { id: "gafer-shikalgar", nameEn: "Gafer Shikalgar", nameMr: "गफर शिकलगार", roleEn: "Managing Director (MD)", roleMr: "व्यवस्थापकीय संचालक (MD)", roleHi: "प्रबंध निदेशक (MD)", photo: null },
+    { id: "gafur-shikalgar", nameEn: "Gafur Shikalgar", nameMr: "गफूर शिकलगार", roleEn: "Managing Director (MD)", roleMr: "व्यवस्थापकीय संचालक (MD)", roleHi: "प्रबंध निदेशक (MD)", photo: "/media/team/gafur-shikalgar.webp" },
     { id: "arshad-shikalgar", nameEn: "Arshad Shikalgar", nameMr: "अर्शद शिकलगार", roleEn: "Co-Founder", roleMr: "सह-संस्थापक", roleHi: "सह-संस्थापक", photo: "/media/team/arshad-shikalgar.webp" },
-    { id: "ayyub-mulla", nameEn: "Ayyub Mulla", nameMr: "अय्युब मुल्ला", roleEn: "Head of Accounts", roleMr: "लेखा विभाग प्रमुख", roleHi: "लेखा विभाग प्रमुख", photo: null },
-    { id: "parvez-jamadar", nameEn: "Parvez Jamadar", nameMr: "परवेज जमादार", roleEn: "Co-Founder", roleMr: "सह-संस्थापक", roleHi: "सह-संस्थापक", photo: null },
+    { id: "ayyub-mujawar", nameEn: "Ayyub Mujawar", nameMr: "अय्युब मुजावर", roleEn: "Head of Accounts", roleMr: "लेखा विभाग प्रमुख", roleHi: "लेखा विभाग प्रमुख", photo: "/media/team/ayyub-mujawar.webp" },
+    { id: "parvej-jamadar", nameEn: "Parvej Jamadar", nameMr: "परवेज जमादार", roleEn: "Co-Founder", roleMr: "सह-संस्थापक", roleHi: "सह-संस्थापक", photo: "/media/team/parvej-jamadar.webp" },
     { id: "firoz-jamadar", nameEn: "Firoz Jamadar", nameMr: "फिरोज जमादार", roleEn: "Co-Founder", roleMr: "सह-संस्थापक", roleHi: "सह-संस्थापक", photo: "/media/team/firoz-jamadar.webp" },
   ] as { id: string; nameEn: string; nameMr: string; roleEn: string; roleMr: string; roleHi: string; photo: string | null }[],
   FOUNDING_YEAR: "2018",
