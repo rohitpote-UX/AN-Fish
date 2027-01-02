@@ -117,7 +117,7 @@ export function AboutSection() {
             <motion.div {...reveal()}>
               <p className={`flex items-center gap-3 text-xs font-bold uppercase ${isMarathi || isHindi ? "tracking-normal" : "tracking-[0.2em]"} text-[#0A9AD9]`}>
                 <span className="h-px w-8 bg-[#0A9AD9]" />
-                {t("कराडची लाडकी मासोळी परंपरा", "Our Heritage & Freshness Pledge", "कराड की चहेती मछली परंपरा")}
+                {t("लाडक्या ग्राहकांची लाडकी फिश कंपनी", "Our Heritage & Freshness Pledge", "चहेते ग्राहकों की चहेती फिश कंपनी")}
               </p>
               <h2 className="mt-4 font-marathi-display text-[clamp(2.2rem,4.6vw,3.6rem)] font-extrabold leading-[1.1] tracking-tight text-[#071A24]">
                 {t("आमच्याबद्दल", "About AN Fish World", "हमारे बारे में")}

@@ -133,7 +133,7 @@ export function StyleguideClient({ locale }: StyleguideClientProps) {
       mobile: "36px",
       tracking: "-0.05em",
       sampleEn: "The Science of Cold-Chain",
-      sampleMr: "कराडची लाडकी मासोळी",
+      sampleMr: "लाडक्या ग्राहकांची लाडकी फिश कंपनी",
     },
     {
       role: "Card H4 / Feature",

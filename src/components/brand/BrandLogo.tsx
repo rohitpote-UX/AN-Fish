@@ -56,7 +56,7 @@ export function BrandLogo({
           </div>
           <div className="flex items-center gap-1.5 mt-1">
             <span className="text-[10px] tracking-widest uppercase font-semibold text-[#6EC6F0]/80">
-              {isMarathi ? "कराड • लाडकी मासोळी" : "KARAD • EST. 2024"}
+              {isMarathi ? "लाडक्या ग्राहकांची लाडकी फिश कंपनी" : "KARAD • EST. 2024"}
             </span>
             <span className="w-1.5 h-1.5 rounded-full bg-[#0A9AD9] inline-block animate-pulse" />
           </div>

@@ -101,7 +101,7 @@ export function MenuOverlay({ isOpen, onClose }: MenuOverlayProps) {
       href: "/",
       en: "Home",
       mr: "मुखपृष्ठ (The Dive)",
-      subMr: "कराडची लाडकी मासोळी • ० ते १०० मी. प्रवास",
+      subMr: "लाडक्या ग्राहकांची लाडकी फिश कंपनी • ० ते १०० मी. प्रवास",
     },
     {
       href: "/catch",

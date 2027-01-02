@@ -5,7 +5,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useLocale } from "next-intl";
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
-import { ArrowRight, MapPin, Scissors, ShieldCheck, ChevronDown, Snowflake, Heart } from "lucide-react";
+import { ArrowRight, MapPin, Scissors, ShieldCheck, ChevronDown, Snowflake } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { useNearestStore } from "@/components/layout/NearestStore";
 import { availabilityText, priceText, type SitePricing } from "@/lib/sitePricingShared";
@@ -49,7 +49,7 @@ const ROTATE_MS = 4500;
 const HEADLINE_MS = 3200;
 
 /**
- * Big gold headline that alternates between phrases: "कराडची लाडकी मासोळी" ⇄ "खुश राहा आणि मासे खावा!".
+ * Big gold headline that alternates between phrases: "लाडक्या ग्राहकांची लाडकी फिश कंपनी" ⇄ "खुश राहा आणि मासे खावा!".
  * An invisible stack of all phrases reserves the tallest height so nothing below jumps.
  * Static (first phrase only) for reduced-motion users.
  */
@@ -356,7 +356,7 @@ export function Hero({ khajur, pricing = null }: { khajur?: KhajurTeaser | null;
               <RotatingHeadline
                 reduce={!!reduce}
                 phrases={[
-                  t({ mr: "कराडची लाडकी मासोळी", hi: "कराड की चहेती मछली", en: "Karad's Beloved Seafood" }),
+                  t({ mr: "लाडक्या ग्राहकांची लाडकी फिश कंपनी", hi: "चहेते ग्राहकों की चहेती फिश कंपनी", en: "Our Customers' Beloved Fish Company" }),
                   t({ mr: "खुश राहा आणि मासे खावा!", hi: "मछली खाएं, खुश रहें!", en: "Eat Fresh Fish, Stay Happy!" }),
                 ]}
               />
@@ -437,15 +437,6 @@ export function Hero({ khajur, pricing = null }: { khajur?: KhajurTeaser | null;
                 </li>
               ))}
             </motion.ul>
-
-            <p className="mt-4 inline-flex items-center gap-2 font-marathi-display text-[13px] font-semibold text-white/70 sm:text-sm">
-              <Heart className="size-3.5 shrink-0 fill-[#FB7185] text-[#FB7185]" aria-hidden="true" />
-              {t({
-                mr: "आमच्या लाडक्या ग्राहकांची लाडकी फिश कंपनी",
-                hi: "हमारे चहेते ग्राहकों की चहेती फिश कंपनी",
-                en: "The most loved seafood store for our beloved patrons",
-              })}
-            </p>
           </div>
         </div>
 

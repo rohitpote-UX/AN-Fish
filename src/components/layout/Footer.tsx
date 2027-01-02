@@ -82,7 +82,7 @@ export function Footer() {
               <span className="leading-tight">
                 <span className="block font-latin-display text-xl font-extrabold tracking-tight">AN FISH WORLD</span>
                 <span className="mt-0.5 block font-marathi-display text-sm font-semibold text-[#6EC6F0]">
-                  {t("कराडची लाडकी मासोळी", "Karad's Beloved Seafood", "कराड की चहेती मछली")}
+                  {t("लाडक्या ग्राहकांची लाडकी फिश कंपनी", "Our Beloved Customers' Beloved Fish Company", "चहेते ग्राहकों की चहेती फिश कंपनी")}
                 </span>
               </span>
             </Link>

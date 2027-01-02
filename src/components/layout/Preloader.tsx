@@ -155,7 +155,7 @@ export function Preloader() {
 
         {/* Tagline (Marathi-first) */}
         <p className="mt-4 animate-[splash-in_700ms_cubic-bezier(0.22,1,0.36,1)_380ms_both] text-center font-marathi-display text-base font-semibold text-[#7DD3FC] sm:text-lg">
-          कराडची लाडकी मासोळी
+          लाडक्या ग्राहकांची लाडकी फिश कंपनी
         </p>
       </div>
 

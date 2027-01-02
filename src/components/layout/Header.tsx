@@ -249,7 +249,7 @@ export function Header() {
                 AN FISH WORLD
               </span>
               <span className={`text-[13px] sm:text-[0.8rem] text-[#0A9AD9] font-bold block leading-none font-marathi-display ${locale === "en" ? "tracking-wider uppercase" : ""}`}>
-                {locale === "mr" ? "कराडची लाडकी मासोळी" : locale === "hi" ? "कराड की चहेती मछली" : "Karad's Fresh Seafood"}
+                {locale === "mr" ? "लाडक्या ग्राहकांची लाडकी फिश कंपनी" : locale === "hi" ? "चहेते ग्राहकों की चहेती फिश कंपनी" : "Loved by Our Customers"}
               </span>
             </div>
           </a>

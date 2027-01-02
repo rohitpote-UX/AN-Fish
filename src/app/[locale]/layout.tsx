@@ -43,10 +43,10 @@ export async function generateMetadata({
   const isHindi = locale === "hi";
 
   const title = isMarathi
-    ? "ए एन फिश वर्ल्ड | कराडची लाडकी मासोळी — Fresh Fish Retail"
+    ? "ए एन फिश वर्ल्ड, कराड | लाडक्या ग्राहकांची लाडकी फिश कंपनी — Fresh Fish Retail"
     : isHindi
-    ? "ए एन फिश वर्ल्ड | कराड की चहेती मछली — Fresh Fish Retail"
-    : "AN Fish World | Karad's Beloved Fresh Catch — Fresh Fish Retail";
+    ? "ए एन फिश वर्ल्ड, कराड | चहेते ग्राहकों की चहेती फिश कंपनी — Fresh Fish Retail"
+    : "AN Fish World, Karad | Our Beloved Customers' Beloved Fish Company — Fresh Fish Retail";
 
   const description = isMarathi
     ? "रत्नागिरी आणि मालवणच्या पहाटे ४:०० AM लिलावातून थेट निवडलेली, ०°C लिक्विड आईसमध्ये सुरक्षित आणलेली, १००% फॉर्मेलिनमुक्त ताजी मासोळी आता कराडमध्ये."
