@@ -3,6 +3,7 @@
 import { getTr } from "@/lib/adminLang";
 import type { RowDataPacket } from "mysql2";
 import { db } from "@/lib/db";
+import { newKhajurCount } from "@/lib/khajurQueue";
 import { getSession } from "@/lib/session";
 import { adminHref, todayIST } from "@/lib/adminAuth";
 import { showFishOrders } from "@/lib/siteSettings";
@@ -19,7 +20,7 @@ export async function newOrderCount(): Promise<number> {
   );
   let n = Number(r[0]?.n ?? 0);
   if (!isBranch) {
-    try { const [k] = await db().query<RowDataPacket[]>("SELECT COUNT(*) n FROM khajur_orders WHERE status='new'"); n += Number(k[0]?.n ?? 0); } catch { /* table may not exist yet */ }
+    n += await newKhajurCount();
   }
   return n;
 }

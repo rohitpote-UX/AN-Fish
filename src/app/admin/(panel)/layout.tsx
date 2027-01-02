@@ -1,6 +1,7 @@
 import { getTr } from "@/lib/adminLang";
 import type { RowDataPacket } from "mysql2";
 import { db } from "@/lib/db";
+import { newKhajurCount } from "@/lib/khajurQueue";
 import { adminHref, requireAnySession, todayIST } from "@/lib/adminAuth";
 import { showFishOrders } from "@/lib/siteSettings";
 import { getLowStock } from "@/lib/lowStock";
@@ -23,7 +24,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   // New online khajur orders (head office only)
   let newKhajur = 0;
   if (s.role === "abnexa" || s.role === "super_admin") {
-    try { const [k] = await db().query<RowDataPacket[]>("SELECT COUNT(*) n FROM khajur_orders WHERE status='new'"); newKhajur = Number(k[0]?.n ?? 0); } catch {}
+    newKhajur = await newKhajurCount();
   }
   // Stock alerts: branch manager = fish running low/out; head office = branches that have not entered today's stock
   let stockBadge = 0;

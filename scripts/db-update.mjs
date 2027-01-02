@@ -9,6 +9,17 @@ import { pathToFileURL } from "node:url";
 export const UPDATES = [
   // The month's fee when it was paid, so part payments show what is left. NULL (older rows) = settled in full.
   `ALTER TABLE branch_payments ADD COLUMN IF NOT EXISTS month_fee DECIMAL(10,2) NULL AFTER amount`,
+  // Khajur home delivery and Shadowfax courier (the app also adds these itself, see src/lib/khajurColumns.ts).
+  `ALTER TABLE khajur_orders ADD COLUMN IF NOT EXISTS pincode CHAR(6) NULL`,
+  `ALTER TABLE khajur_orders ADD COLUMN IF NOT EXISTS city VARCHAR(50) NULL`,
+  `ALTER TABLE khajur_orders ADD COLUMN IF NOT EXISTS sfx_ref VARCHAR(60) NULL`,
+  `ALTER TABLE khajur_orders ADD COLUMN IF NOT EXISTS sfx_awb VARCHAR(30) NULL`,
+  `ALTER TABLE khajur_orders ADD COLUMN IF NOT EXISTS sfx_status VARCHAR(60) NULL`,
+  `ALTER TABLE khajur_orders ADD COLUMN IF NOT EXISTS sfx_text VARCHAR(160) NULL`,
+  `ALTER TABLE khajur_orders ADD COLUMN IF NOT EXISTS sfx_at DATETIME NULL`,
+  `ALTER TABLE khajur_orders ADD COLUMN IF NOT EXISTS sfx_track_url VARCHAR(300) NULL`,
+  `ALTER TABLE khajur_orders ADD COLUMN IF NOT EXISTS sfx_test TINYINT(1) NOT NULL DEFAULT 0`,
+  `ALTER TABLE khajur_products ADD COLUMN IF NOT EXISTS pack_weight_g INT NULL`,
 ];
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
