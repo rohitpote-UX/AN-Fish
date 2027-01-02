@@ -2,7 +2,9 @@
  * JSON-LD (schema.org) builders. Everything here comes from the real business data in
  * `@/data/*` — never add ratings, reviews or prices that are not shown on the page.
  */
+import { pick, type Hotel } from "@/data/hotels";
 import { PLACEHOLDERS } from "@/data/placeholders";
+import type { KhajurProduct } from "@/lib/khajur";
 import type { Branch, Species } from "@/types";
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://anfishworld.com").replace(/\/$/, "");
@@ -161,6 +163,64 @@ export function webPageSchema(locale: string, path: string, name: string, descri
     isPartOf: { "@id": SITE_ID },
     about: { "@id": ORG_ID },
     publisher: { "@id": ORG_ID },
+  };
+}
+
+/** Dates (khajur) on sale, with the same price and stock the page shows. */
+export function khajurListSchema(products: KhajurProduct[], isOpen: boolean, locale: string): Json | null {
+  if (!products.length) return null;
+  const url = `${SITE_URL}/${locale}/khajur`;
+  return {
+    "@type": "ItemList",
+    "@id": `${url}#dates`,
+    numberOfItems: products.length,
+    itemListElement: products.map((p, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      item: {
+        "@type": "Product",
+        "@id": `${SITE_URL}/en/khajur#${p.slug}`,
+        name: `${locale === "en" ? p.nameEn : p.nameMr} (${p.unit})`,
+        alternateName: locale === "en" ? p.nameMr : p.nameEn,
+        ...(p.description ? { description: p.description } : {}),
+        ...(p.image ? { image: new URL(p.image, SITE_URL).href } : {}),
+        category: locale === "en" ? "Dates (Khajur)" : "खजूर",
+        sku: p.slug,
+        offers: {
+          "@type": "Offer",
+          url,
+          price: p.price,
+          priceCurrency: "INR",
+          availability: `https://schema.org/${isOpen && (p.stock === null || p.stock > 0) ? "InStock" : "OutOfStock"}`,
+          seller: { "@id": ORG_ID },
+        },
+      },
+    })),
+  };
+}
+
+/** A partner hotel (restaurant). Opening hours only when the client has given them. */
+export function hotelSchema(h: Hotel, locale: string): Json {
+  return {
+    "@type": "Restaurant",
+    "@id": `${SITE_URL}/en/hotels/${h.slug}#restaurant`,
+    name: h.name.en,
+    alternateName: h.name.mr,
+    description: pick(h.intro, locale),
+    url: `${SITE_URL}/${locale}/hotels/${h.slug}`,
+    ...(h.menu.length ? { image: `${SITE_URL}${h.image}`, hasMenu: `${SITE_URL}/${locale}/hotels/${h.slug}#menu-card` } : {}),
+    telephone: h.phones.map((p) => `+91${p.number.replace(/\D/g, "")}`),
+    servesCuisine: "Seafood",
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: h.address.en,
+      addressLocality: h.place.en,
+      addressRegion: "Maharashtra",
+      postalCode: h.pin,
+      addressCountry: "IN",
+    },
+    hasMap: h.mapUrl,
+    ...(h.hours ? { openingHoursSpecification: { "@type": "OpeningHoursSpecification", opens: `${h.hours.open}:00`, closes: `${h.hours.close}:00` } } : {}),
   };
 }
 

@@ -24,6 +24,7 @@ const EXPLORE: L[] = [
   { href: "/catch", mr: "आजची ताजी आवक", en: "Today's Catch", hi: "आज की ताज़ा आवक" },
   { href: "/branches", mr: "आमची दालने", en: "Our Stores", hi: "हमारी शाखाएं" },
   { href: "/khajur", mr: "खजूर", en: "Dates", hi: "खजूर" },
+  { href: "/hotels", mr: "आमची हॉटेल्स", en: "Our Hotels", hi: "हमारे होटल्स" },
   { href: "/wholesale", mr: "हॉटेल्स व व्यवसायासाठी", en: "For Your Business", hi: "होटल व व्यवसाय के लिए" },
   { href: "/contact", mr: "संपर्क साधा", en: "Contact Us", hi: "संपर्क करें" },
 ];

@@ -14,8 +14,9 @@ export function StickyActions() {
   const isMarathi = locale === "mr";
   const isHindi = locale === "hi";
   const isMenuOpen = useScrollStore((state) => state.isMenuOpen);
-  // the dates shop has its own checkout bar at the bottom of the screen
-  const hideBar = (usePathname() || "").includes("/khajur");
+  const path = usePathname() || "";
+  // the dates shop has its own checkout bar, and each hotel page its own call bar
+  const hideBar = path.includes("/khajur") || path.includes("/hotels/");
 
   const phoneTel = PLACEHOLDERS.CONTACT_PHONE.replace(/[^0-9+]/g, "");
   const hide = isMenuOpen || hideBar;

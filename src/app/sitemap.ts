@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { SPECIES_LIST } from "@/data/species";
 import { getPublicBranches } from "@/lib/publicBranches";
 import { AEO_SLUGS } from "@/data/aeo";
+import { HOTELS } from "@/data/hotels";
 import { SITE_URL } from "@/lib/schema";
 
 const LOCALES = ["mr", "en", "hi"] as const;
@@ -15,7 +16,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "", priority: 1, freq: "daily" },
     { path: "/catch", priority: 0.9, freq: "daily" },
     { path: "/branches", priority: 0.9, freq: "weekly" },
-    { path: "/khajur", priority: 0.7, freq: "daily" },
+    { path: "/khajur", priority: 0.9, freq: "daily" },
+    { path: "/hotels", priority: 0.8, freq: "monthly" },
+    ...HOTELS.map((h) => ({ path: `/hotels/${h.slug}`, priority: 0.8, freq: "monthly" as const })),
     { path: "/our-story", priority: 0.7, freq: "monthly" },
     { path: "/our-freshness/the-fresh-chain", priority: 0.6, freq: "monthly" },
     { path: "/our-freshness/clean-and-cut", priority: 0.6, freq: "monthly" },

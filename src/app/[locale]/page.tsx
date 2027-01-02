@@ -7,6 +7,7 @@ import { getSitePricing } from "@/lib/sitePricing";
 import { SignatureSection } from "@/components/sections/home/SignatureSection";
 import { MoreFishSection } from "@/components/sections/MoreFishSection";
 import { MasalaShowcase } from "@/components/sections/MasalaShowcase";
+import { HotelsHomeSection } from "@/components/sections/hotels/HotelPanels";
 import { ServicesSection } from "@/components/sections/home/ServicesSection";
 import { MaharashtraMapSection } from "@/components/sections/home/MaharashtraMapSection";
 import { GallerySection } from "@/components/sections/home/GallerySection";
@@ -68,6 +69,9 @@ export default async function HomePage({
 
       {/* 04b. AN SPICES (#masale) — masala packs teaser, link to full range on /catch */}
       <MasalaShowcase variant="teaser" />
+
+      {/* 04c. HOTELS (#hotels) — the two hotels powered by AN Fish */}
+      <HotelsHomeSection locale={locale} />
 
       {/* 05. VIDEOS (#gallery) — 2 videos + link to all videos */}
       <GallerySection />

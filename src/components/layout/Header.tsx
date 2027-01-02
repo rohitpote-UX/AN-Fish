@@ -28,6 +28,7 @@ const NAV_LINKS: NavLinkItem[] = [
   { href: "#about", labelMr: "आमच्याबद्दल", labelEn: "About", labelHi: "हमारे बारे में", page: "/about" },
   { href: "#menu", labelMr: "मेनू", labelEn: "Menu", labelHi: "मेनू", page: "/catch" },
   { href: "/khajur", labelMr: "खजूर", labelEn: "Dates", labelHi: "खजूर" },
+  { href: "/hotels", labelMr: "हॉटेल्स", labelEn: "Hotels", labelHi: "होटल्स" },
   { href: "#services", labelMr: "का निवडाल?", labelEn: "Why Us", labelHi: "हमें क्यों चुनें?" },
   { href: "#gallery", labelMr: "गॅलरी", labelEn: "Gallery", labelHi: "गैलरी" },
   { href: "#masale", labelMr: "मसाले", labelEn: "Masalas", labelHi: "मसाले" },
@@ -225,7 +226,7 @@ export function Header() {
         }`}
       >
         <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#0A9AD9]/40 to-transparent" />
-        <div className="w-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        <div className="w-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 min-[1400px]:gap-4">
           
           {/* Logo & Brand Emblem */}
           <a
@@ -259,7 +260,7 @@ export function Header() {
             {NAV_LINKS.map((link) => {
               const id = link.href.replace("#", "");
               // scroll-spy only applies on the home page (sections exist there)
-              const active = pathname === "/" && activeId === id;
+              const active = link.href === "/hotels" ? pathname.startsWith("/hotels") : pathname === "/" && activeId === id;
               if (link.href === "/khajur") {
                 const here = pathname === "/khajur";
                 return (
@@ -285,7 +286,7 @@ export function Header() {
                   href={linkUrl(link)}
                   onClick={(e) => handleNavClick(e, link)}
                   aria-current={active || pathname === link.href || pathname === link.page ? "page" : undefined}
-                  className={`relative inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 py-2 font-marathi-display text-[0.92rem] font-semibold leading-none transition-colors duration-200 ${
+                  className={`relative inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-2 py-2 font-marathi-display text-[0.9rem] min-[1400px]:px-3 min-[1400px]:text-[0.92rem] font-semibold leading-none transition-colors duration-200 ${
                     link.href === "/khajur"
                       ? `mx-0.5 bg-[#B7791F]/12 text-[#8A5A12] ring-1 ring-[#B7791F]/30 hover:bg-[#B7791F] hover:text-white ${pathname === "/khajur" ? "!bg-[#B7791F] !text-white" : ""}`
                       : active ? "text-[#0A7FB8]" : "text-[#071A24]/80 hover:text-[#071A24]"
@@ -306,7 +307,7 @@ export function Header() {
                     <motion.span
                       layoutId="nav-active-underline"
                       aria-hidden="true"
-                      className="absolute bottom-1 left-3 right-3 h-[3px] rounded-full bg-gradient-to-r from-[#0A9AD9] to-[#0A6FA8] shadow-[0_2px_8px_rgba(10,154,217,0.45)]"
+                      className="absolute bottom-1 left-2 right-2 h-[3px] min-[1400px]:left-3 min-[1400px]:right-3 rounded-full bg-gradient-to-r from-[#0A9AD9] to-[#0A6FA8] shadow-[0_2px_8px_rgba(10,154,217,0.45)]"
                       transition={{ type: "spring", stiffness: 420, damping: 34 }}
                     />
                   )}

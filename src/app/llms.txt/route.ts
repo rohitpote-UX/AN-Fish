@@ -2,6 +2,7 @@ import { AEO_PAGES } from "@/data/aeo";
 import { getPublicBranches } from "@/lib/publicBranches";
 import { SPECIES_LIST } from "@/data/species";
 import { PLACEHOLDERS } from "@/data/placeholders";
+import { HOTELS } from "@/data/hotels";
 import { SITE_URL } from "@/lib/schema";
 
 export const dynamic = "force-static";
@@ -37,13 +38,16 @@ export async function GET() {
     "## Stores",
     ...shops.map((b) => `- [${b.nameEn}](${SITE_URL}/en/branches/${b.slug}): ${b.addressEn}. Hours: ${b.hoursEn}.`),
     "",
+    "## Hotels powered by AN Fish",
+    ...HOTELS.map((h) => `- [${h.name.en}, ${h.place.en}](${SITE_URL}/en/hotels/${h.slug}): ${h.address.en}. Phone: ${h.phones.map((p) => p.number).join(", ")}.`),
+    "",
     "## Fish varieties",
     ...SPECIES_LIST.map((s) => `- [${s.nameEn} (${s.nameMr})](${SITE_URL}/en/catch/${s.slug})`),
     "",
     "## Optional",
     `- [Our story](${SITE_URL}/en/our-story)`,
     `- [The fresh chain](${SITE_URL}/en/our-freshness/the-fresh-chain)`,
-    `- [Premium dates (khajur) home delivery](${SITE_URL}/en/khajur)`,
+    `- [Buy dates (khajur) online, with today's prices and home delivery](${SITE_URL}/en/khajur)`,
     `- [For hotels & businesses](${SITE_URL}/en/wholesale)`,
     `- [Contact](${SITE_URL}/en/contact)`,
     "",

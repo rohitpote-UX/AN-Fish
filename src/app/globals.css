@@ -304,3 +304,9 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .anf-khajur-shine { animation: none; display: none; }
 }
+
+/* Hotel Surmai: slow evening waves (one wave length = 1/4 of the strip) */
+@keyframes anf-wave { to { transform: translateX(-25%); } }
+.anf-wave { animation: anf-wave 14s linear infinite; }
+.anf-wave-slow { animation-duration: 22s; animation-direction: reverse; }
+@media (prefers-reduced-motion: reduce) { .anf-wave { animation: none; } }
